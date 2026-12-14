@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "readOnly": true,
+  "workers": 20,
+  "rounds": 10,
+  "concurrentLogicalRequests": 1200,
+  "sessionCache": {
+    "getSessionResolved": 200,
+    "total": 200,
+    "getUserResolved": 200
+  },
+  "rls": {
+    "wrongBranchRows": 0,
+    "crossBranchRows": 0,
+    "protectedInternalObservations": 200,
+    "unexpectedErrors": []
+  },
+  "latencyMs": {
+    "p50": 195,
+    "p95": 389,
+    "max": 750
+  },
+  "failures": [],
+  "note": "Prueba de lectura; no insertó, modificó ni eliminó datos. No fuerza refresh concurrente del mismo refresh token para evitar rotación destructiva de Auth."
+}

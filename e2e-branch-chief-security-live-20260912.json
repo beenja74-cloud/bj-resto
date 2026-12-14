@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "role": "encargado",
+  "branch": "los-angeles-casa-matriz",
+  "tokenIssued": true,
+  "allowed": {
+    "tables": {
+      "rows": 5,
+      "error": null,
+      "message": null
+    },
+    "kitchen": {
+      "rows": 0,
+      "error": null,
+      "message": null
+    },
+    "menu": {
+      "rows": 5,
+      "error": null,
+      "message": null
+    },
+    "inventory": {
+      "rows": 1,
+      "error": null,
+      "message": null
+    }
+  },
+  "isolation": {
+    "crossBranch": {
+      "rows": 0,
+      "error": null,
+      "message": null
+    },
+    "internalTable": {
+      "rows": 0,
+      "error": "42501",
+      "message": "permission denied for table saas_clientes_privados"
+    },
+    "passed": true
+  },
+  "readOnly": true,
+  "developerAccountsUntouched": true
+}

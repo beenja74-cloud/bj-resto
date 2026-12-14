@@ -1,0 +1,26 @@
+import { create } from "zustand";
+
+import { createInventorySlice } from "@/store/pos/slices/inventory";
+import { createKitchenSlice } from "@/store/pos/slices/kitchen";
+import { createMenuSlice } from "@/store/pos/slices/menu";
+import { createOrdersSlice } from "@/store/pos/slices/orders";
+import { createPaymentsSlice } from "@/store/pos/slices/payments";
+import { createSyncSlice } from "@/store/pos/slices/sync";
+import { createTablesSlice } from "@/store/pos/slices/tables";
+import type { PosState } from "@/store/pos/types";
+
+export type { PayDetail, PosActor, PosState } from "@/store/pos/types";
+
+/**
+ * Estado global del POS. La implementación vive en `src/store/pos/slices/*`:
+ * este archivo sólo compone los dominios en un único store.
+ */
+export const usePos = create<PosState>((...a) => ({
+  ...createSyncSlice(...a),
+  ...createTablesSlice(...a),
+  ...createMenuSlice(...a),
+  ...createOrdersSlice(...a),
+  ...createKitchenSlice(...a),
+  ...createPaymentsSlice(...a),
+  ...createInventorySlice(...a),
+}));

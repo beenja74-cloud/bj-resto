@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "branch": "los-angeles-casa-matriz",
+  "customer": {
+    "id": "9afa31d1-8565-4a2c-9e07-64cacd4a1eef",
+    "avatarSeed": "1926eb25ed9a8f848725538b0b17016a",
+    "consent": true
+  },
+  "discount": {
+    "tipo": "porcentaje",
+    "valor": 15,
+    "motivo": "QA familiar/influencer"
+  },
+  "benefit": {
+    "threshold": 3,
+    "minimum": 20000,
+    "reward": "Bebida de litro",
+    "granted": true
+  },
+  "qaOnly": true
+}

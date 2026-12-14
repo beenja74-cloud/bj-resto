@@ -1,0 +1,84 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "email": "redacted@example.invalid",
+      "login": true,
+      "userId": "bc0cb1e3-07b3-4763-96cf-8fc8a5bfcfc8",
+      "role": {
+        "value": "superadmin",
+        "error": null
+      },
+      "superadmin": {
+        "value": true,
+        "error": null
+      },
+      "tenantAdmin": {
+        "value": false,
+        "error": null
+      },
+      "owner": {
+        "value": null,
+        "error": "permission denied for function saas_es_dueno"
+      },
+      "totalScope": {
+        "value": true,
+        "error": null
+      },
+      "direct": {
+        "pos_cliente_beneficios": {
+          "rows": 0,
+          "error": "42501"
+        },
+        "saas_clientes_privados": {
+          "rows": 0,
+          "error": "42501"
+        },
+        "staff_login_attempts": {
+          "rows": 0,
+          "error": "42501"
+        }
+      }
+    },
+    {
+      "email": "redacted@example.invalid",
+      "login": true,
+      "userId": "17665961-915a-439e-b1b2-24759b6c72e7",
+      "role": {
+        "value": "superadmin",
+        "error": null
+      },
+      "superadmin": {
+        "value": true,
+        "error": null
+      },
+      "tenantAdmin": {
+        "value": false,
+        "error": null
+      },
+      "owner": {
+        "value": null,
+        "error": "permission denied for function saas_es_dueno"
+      },
+      "totalScope": {
+        "value": true,
+        "error": null
+      },
+      "direct": {
+        "pos_cliente_beneficios": {
+          "rows": 0,
+          "error": "42501"
+        },
+        "saas_clientes_privados": {
+          "rows": 0,
+          "error": "42501"
+        },
+        "staff_login_attempts": {
+          "rows": 0,
+          "error": "42501"
+        }
+      }
+    }
+  ],
+  "note": "Sólo autenticación, RPC de identidad y lecturas directas; no se modificaron datos."
+}

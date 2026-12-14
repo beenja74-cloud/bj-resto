@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "branch": "los-angeles-casa-matriz",
+  "results": [
+    {
+      "role": "garzon-1",
+      "staffId": null,
+      "session": {
+        "branch": null,
+        "tokenIssued": true
+      },
+      "tables": {
+        "restaurantTables": {
+          "rows": 1,
+          "error": null
+        },
+        "kitchenTickets": {
+          "rows": 0,
+          "error": null
+        },
+        "menuItems": {
+          "rows": 1,
+          "error": null
+        }
+      }
+    },
+    {
+      "role": "garzon-2",
+      "staffId": null,
+      "session": {
+        "branch": null,
+        "tokenIssued": true
+      },
+      "tables": {
+        "restaurantTables": {
+          "rows": 1,
+          "error": null
+        },
+        "kitchenTickets": {
+          "rows": 0,
+          "error": null
+        },
+        "menuItems": {
+          "rows": 1,
+          "error": null
+        }
+      }
+    },
+    {
+      "role": "encargado-jefe-sucursal",
+      "staffId": null,
+      "session": {
+        "branch": null,
+        "tokenIssued": true
+      },
+      "tables": {
+        "restaurantTables": {
+          "rows": 1,
+          "error": null
+        },
+        "kitchenTickets": {
+          "rows": 0,
+          "error": null
+        },
+        "menuItems": {
+          "rows": 1,
+          "error": null
+        }
+      }
+    }
+  ],
+  "note": "Sólo login POS y lecturas limitadas; no se crearon ni modificaron datos."
+}

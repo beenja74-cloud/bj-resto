@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "menuMismatchRejected": true,
+  "identityRpcBlocked": true,
+  "staffSessionRows": 0,
+  "staffSessionCrossTenant": 0,
+  "note": "No se modificaron datos; el intento de tenant_id inválido fue rechazado por trigger/FK/RLS."
+}

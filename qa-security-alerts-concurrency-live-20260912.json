@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "workers": 10,
+  "rounds": 20,
+  "requests": 200,
+  "ok": 200,
+  "errors": [],
+  "latencyMs": 1812,
+  "alert": {
+    "id": "c0e2bed2-0648-49d1-b4d6-db16cd7426d2",
+    "severity": "critical",
+    "occurrences": 200,
+    "resolved": true
+  },
+  "readOnlyBusinessData": true,
+  "developerAccountsUntouched": true,
+  "note": "Carga limitada al emisor de alertas; no se ejecutaron DML sobre mesas, pedidos, caja, inventario ni credenciales."
+}

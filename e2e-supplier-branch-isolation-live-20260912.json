@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "sameCommercialSupplierName": true,
+  "branches": [
+    {
+      "branch": "Los Ángeles",
+      "ownRows": 1,
+      "ownError": null,
+      "otherRows": 0,
+      "otherError": null
+    },
+    {
+      "branch": "QA Dos",
+      "ownRows": 1,
+      "ownError": null,
+      "otherRows": 0,
+      "otherError": null
+    }
+  ],
+  "cleanup": {
+    "created": 2,
+    "deleted": 2
+  },
+  "readWriteWasOnlyQA": true,
+  "developerAccountsUntouched": true
+}

@@ -1,0 +1,75 @@
+name: Supabase keep-alive
+
+on:
+  # Mantiene actividad real de API/DB mientras RESTO-SAAS esté en Free.
+  # Se puede retirar al pasar el proyecto a Supabase Pro, que no se pausa
+  # automáticamente por inactividad.
+  schedule:
+    - cron: "0 12 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-keep-alive
+  cancel-in-progress: false
+
+jobs:
+  healthcheck:
+    name: Supabase y app disponibles
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      APP_HEALTH_URL: ${{ secrets.APP_HEALTH_URL }}
+    steps:
+      - name: Validar configuración
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_URL" || { echo "Falta el secret SUPABASE_URL" >&2; exit 1; }
+          test -n "$SUPABASE_ANON_KEY" || { echo "Falta el secret SUPABASE_ANON_KEY" >&2; exit 1; }
+
+      - name: Consultar PostgreSQL mediante la RPC de salud
+        shell: bash
+        run: |
+          set -euo pipefail
+          auth_headers=()
+          if [[ "$SUPABASE_ANON_KEY" != sb_* ]]; then
+            auth_headers=(-H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          fi
+          status="$(curl --fail-with-body --silent --show-error --max-time 5 \
+            -o /tmp/supabase-health.json -w '%{http_code}' \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/healthcheck" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            "${auth_headers[@]}" \
+            -H "Content-Type: application/json" \
+            --data '{}')"
+          test "$status" = "200" || { cat /tmp/supabase-health.json >&2; exit 1; }
+          node -e 'const fs = require("node:fs"); if (JSON.parse(fs.readFileSync("/tmp/supabase-health.json", "utf8")).ok !== true) process.exit(1)'
+          echo "Supabase PostgreSQL respondió 200"
+
+      - name: Consultar Auth de Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(curl --fail-with-body --silent --show-error --max-time 5 \
+            -o /tmp/auth-health.json -w '%{http_code}' \
+            "$SUPABASE_URL/auth/v1/health" \
+            -H "apikey: $SUPABASE_ANON_KEY")"
+          test "$status" = "200" || { cat /tmp/auth-health.json >&2; exit 1; }
+          echo "Supabase Auth respondió 200"
+
+      - name: Consultar endpoint de salud de la app
+        if: ${{ env.APP_HEALTH_URL != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(curl --fail-with-body --silent --show-error --max-time 5 \
+            -o /tmp/app-health.json -w '%{http_code}' \
+            "$APP_HEALTH_URL")"
+          test "$status" = "200" || { cat /tmp/app-health.json >&2; exit 1; }
+          grep -q '"ok":true' /tmp/app-health.json
+          echo "La aplicación respondió 200 y reportó ok=true"

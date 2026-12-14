@@ -1,0 +1,1398 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BarChart3,
+  Boxes,
+  Check,
+  ChefHat,
+  ClipboardList,
+  Gauge,
+  LayoutDashboard,
+  LockKeyhole,
+  MonitorSmartphone,
+  QrCode,
+  ReceiptText,
+  ShieldCheck,
+  Sparkles,
+  Store,
+  Users,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { SAAS_LOGO_URL } from "@/components/brand-assets";
+import { EntryAccessLink } from "@/components/pos/EntryAccessLink";
+import { LogoServicio } from "@/components/pos/LogoServicio";
+import { Button } from "@/components/ui/button";
+import restaurantPhoto from "@/assets/restaurante-turno.webp.asset.json";
+import menuPhoto from "@/assets/carta-platos.webp.asset.json";
+import kitchenPhoto from "@/assets/equipo-cocina.webp.asset.json";
+import {
+  differentiatorCards,
+  differentiators,
+  faqItems,
+  featureCards,
+} from "@/components/public/marketing-content";
+
+export const Route = createFileRoute("/presentacion")({
+  head: () => ({
+    meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { title: "BJresto · Software de gestión para restaurantes, cafés y bares" },
+      {
+        name: "description",
+        content:
+          "Software para restaurantes, cafés y bares: carta QR, reservas para empresas y cumpleaños, landing tipo blog, eventos, promociones, tarjeta de beneficios, POS, caja, inventario y finanzas.",
+      },
+      { name: "robots", content: "index, follow" },
+      {
+        name: "keywords",
+        content:
+          "software para restaurantes, sistema de gestión gastronómica, POS para restaurantes, carta QR, reservas para empresas, reservas para cumpleaños, agenda de eventos, tarjeta de beneficios para clientes, fidelización gastronómica, control de inventario gastronómico, caja y mesas",
+      },
+      { property: "og:title", content: "BJresto · Gestión integral para restaurantes" },
+      {
+        property: "og:description",
+        content:
+          "Carta QR, landing tipo blog, reservas corporativas y para celebraciones, eventos, tarjeta de beneficios y gestión integral para restaurantes.",
+      },
+    ],
+    links: [{ rel: "canonical", href: "/presentacion" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: "BJresto",
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Web",
+          description:
+            "Software de gestión para restaurantes, cafés y bares con carta QR, landing tipo blog, agenda de eventos, reservas corporativas y para celebraciones, tarjeta de beneficios, mesas, pedidos, cocina, caja, inventario y finanzas.",
+          offers: {
+            "@type": "Offer",
+            price: "0",
+            priceCurrency: "CLP",
+            description: "Demo inicial de 7 días",
+          },
+          audience: {
+            "@type": "BusinessAudience",
+            audienceType: "Dueños y encargados de restaurantes, cafés y bares",
+          },
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "¿Qué es BJresto?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "BJresto es un sistema para restaurantes, cafés y bares que conecta carta QR y una landing tipo blog por sucursal con eventos, reservas, mesas, pedidos, cocina, caja, inventario y finanzas.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "¿Puedo recibir reservas de empresas, cumpleaños y eventos?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Sí. La landing pública permite publicar eventos y recibir solicitudes de reserva para reuniones de empresa, cumpleaños, celebraciones, cenas grupales y otras experiencias del restaurante.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "¿BJresto incluye beneficios y fidelización de clientes?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Sí. Puedes comunicar premios, descuentos y una tarjeta de beneficios para reconocer a tus clientes frecuentes y apoyar campañas de fidelización desde la experiencia de tu marca.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "¿Cómo funciona BJresto?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "El cliente consulta la carta, el equipo toma y envía pedidos, cocina recibe comandas, caja concilia pagos y el encargado revisa la operación desde un mismo sistema.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "¿Qué vistas incluye BJresto?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Incluye resumen, mesas, carta, cocina, caja, inventario, finanzas, equipo, premios, registros y carta pública personalizada por sucursal.",
+              },
+            },
+          ],
+        }),
+      },
+    ],
+  }),
+  component: PresentacionPage,
+});
+
+const roleSteps: Array<{ icon: LucideIcon; role: string; action: string; tone: string }> = [
+  {
+    icon: Users,
+    role: "Garzón",
+    action: "Toma el pedido en la mesa y lo envía con contexto",
+    tone: "bg-lime/20",
+  },
+  {
+    icon: ChefHat,
+    role: "Cocina",
+    action: "Recibe la comanda correcta y actualiza el estado",
+    tone: "bg-coral/18",
+  },
+  {
+    icon: ReceiptText,
+    role: "Caja",
+    action: "Concilia pagos, propinas y cierre sin cruces",
+    tone: "bg-butter/30",
+  },
+  {
+    icon: BarChart3,
+    role: "Encargado",
+    action: "Monitorea el turno y coordina el local en vivo",
+    tone: "bg-sky/20",
+  },
+];
+
+export function ProductFaq() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-[0.72fr_1.28fr] lg:items-start">
+      <div>
+        <SlideHeading
+          eyebrow="Preguntas que importan"
+          title="Todo lo que tu negocio necesita, explicado sin letra chica."
+          text="Si eres dueño o encargado de un restaurante, café o bar, aquí tienes el mapa completo: qué es, cómo funciona y qué puede ver cada persona del equipo."
+        />
+        <div className="mt-5 grid grid-cols-2 gap-2 text-[10px] font-bold sm:grid-cols-4 lg:grid-cols-2">
+          {[
+            "Carta QR",
+            "Mesas y pedidos",
+            "Cocina y barra",
+            "Caja y finanzas",
+            "Inventario",
+            "Multi-sucursal",
+            "Reservas y eventos",
+            "Beneficios y premios",
+          ].map((item) => (
+            <div key={item} className="rounded-lg border-2 border-ink bg-lime/25 px-2.5 py-2">
+              {item}
+            </div>
+          ))}
+        </div>
+        <img
+          src={restaurantPhoto.url}
+          alt="Atención cercana en el salón de un restaurante"
+          loading="lazy"
+          decoding="async"
+          width={1792}
+          height={1008}
+          className="mt-5 aspect-[16/7] w-full rounded-lg object-cover object-right"
+        />
+      </div>
+      <div className="space-y-2" aria-label="Preguntas frecuentes sobre BJresto">
+        {faqItems.map((item, index) => (
+          <details
+            key={item.question}
+            className="group rounded-xl border-2 border-ink bg-card p-3.5 open:bg-butter/25"
+          >
+            <summary className="flex cursor-pointer list-none items-start justify-between gap-3 font-display text-sm font-bold leading-tight [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="mr-2 text-coral">{String(index + 1).padStart(2, "0")}</span>
+                {item.question}
+              </span>
+              <span className="grid size-6 shrink-0 place-items-center rounded-md border-2 border-ink text-base leading-none transition-transform group-open:rotate-45">
+                +
+              </span>
+            </summary>
+            <p className="mt-2 max-w-2xl pr-8 text-xs leading-relaxed text-ink/70">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function WindowChrome({ children, label }: { children: React.ReactNode; label: string }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border-2 border-ink/80 bg-card shadow-[4px_4px_0_0_rgba(0,0,0,0.12)]">
+      <div className="flex items-center justify-between gap-3 border-b-2 border-ink bg-canvas px-3.5 py-2 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/55">
+        <span className="flex items-center gap-2">
+          <span className="flex gap-1">
+            <i className="size-1.5 rounded-full bg-coral" />
+            <i className="size-1.5 rounded-full bg-butter" />
+            <i className="size-1.5 rounded-full bg-lime" />
+          </span>
+          {label}
+        </span>
+        <span className="hidden sm:inline">BJresto / demo en vivo</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Anima un número hacia `target` con easing; sube solo de forma incremental. */
+function useCountUp(target: number, duration = 900) {
+  const [value, setValue] = useState(0);
+  const prev = useRef(0);
+  useEffect(() => {
+    const from = prev.current;
+    prev.current = target;
+    if (from === target) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setValue(Math.round(from + (target - from) * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+  return value;
+}
+
+const clp = (n: number) => `$${n.toLocaleString("es-CL")}`;
+
+/** Tarjeta de métrica con número que cuenta solo y brillo que sigue el cursor. */
+function StatCard({ value, label, money }: { value: number; label: string; money?: boolean }) {
+  const shown = useCountUp(value);
+  const ref = useRef<HTMLDivElement>(null);
+  const [glow, setGlow] = useState({ x: 50, y: 50, on: false });
+  return (
+    <div
+      ref={ref}
+      onPointerMove={(e) => {
+        const r = ref.current?.getBoundingClientRect();
+        if (!r) return;
+        setGlow({
+          x: ((e.clientX - r.left) / r.width) * 100,
+          y: ((e.clientY - r.top) / r.height) * 100,
+          on: true,
+        });
+      }}
+      onPointerLeave={() => setGlow((g) => ({ ...g, on: false }))}
+      className="relative overflow-hidden rounded-lg border-2 border-ink/15 bg-canvas p-2 transition-transform duration-200 hover:-translate-y-0.5 hover:border-ink/40"
+    >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          opacity: glow.on ? 1 : 0,
+          background: `radial-gradient(90px circle at ${glow.x}% ${glow.y}%, color-mix(in oklab, var(--color-lime) 45%, transparent), transparent 70%)`,
+        }}
+      />
+      <strong
+        className={`relative block truncate whitespace-nowrap font-display leading-none tabular-nums ${money ? "text-xs sm:text-sm" : "text-sm sm:text-base"}`}
+      >
+        {money ? clp(shown) : shown}
+      </strong>
+      <span className="relative mt-1 block truncate text-[9px] font-semibold text-ink/50">
+        {label}
+      </span>
+    </div>
+  );
+}
+
+type EstadoMesa = "Libre" | "Ocupada" | "Por pagar";
+const mesaTone: Record<EstadoMesa, string> = {
+  Libre: "bg-card",
+  Ocupada: "bg-coral/75",
+  "Por pagar": "bg-butter",
+};
+
+const COMANDA_ESTADOS = ["Cola", "Preparación", "Listo"] as const;
+type EstadoComanda = (typeof COMANDA_ESTADOS)[number];
+const comandaTone: Record<EstadoComanda, string> = {
+  Cola: "bg-canvas",
+  Preparación: "bg-butter/70",
+  Listo: "bg-lime",
+};
+
+type Comanda = {
+  id: number;
+  mesa: string;
+  items: [string, number][];
+  estado: EstadoComanda;
+  min: number;
+};
+type TicketCaja = { id: number; mesa: string; total: number; metodo: string; propina: number };
+type ItemInv = { nombre: string; unidad: string; nivel: number; minimo: number };
+
+export function OperationsScreen() {
+  const TABS = [
+    {
+      label: "Resumen",
+      icon: LayoutDashboard,
+      win: "Resumen del turno",
+      head: "El salón, en una mirada.",
+    },
+    { label: "Mesas", icon: Utensils, win: "Mapa de mesas", head: "Cada mesa, en tiempo real." },
+    { label: "Cocina", icon: ChefHat, win: "Comandas de cocina", head: "Comandas que fluyen." },
+    { label: "Caja", icon: ReceiptText, win: "Caja y pagos", head: "Pagos claros, cierre limpio." },
+    { label: "Inventario", icon: Boxes, win: "Inventario", head: "Stock bajo control." },
+  ];
+
+  const [tab, setTab] = useState(0);
+  const [stats, setStats] = useState({ mesas: 18, pedidos: 42, ventas: 1240800, porPagar: 3 });
+  const [attention, setAttention] = useState(6);
+  const [clock, setClock] = useState("13:42");
+  const [mesas, setMesas] = useState<[string, EstadoMesa][]>([
+    ["Mesa 01", "Ocupada"],
+    ["Mesa 04", "Ocupada"],
+    ["Mesa 07", "Por pagar"],
+    ["Mesa 09", "Libre"],
+    ["Mesa 11", "Libre"],
+    ["Terraza 02", "Ocupada"],
+    ["Barra 03", "Ocupada"],
+    ["Terraza 05", "Por pagar"],
+  ]);
+  const [comandas, setComandas] = useState<Comanda[]>([
+    {
+      id: 21,
+      mesa: "Mesa 04",
+      items: [
+        ["Bao de cerdo", 2],
+        ["Ramen miso", 1],
+      ],
+      estado: "Preparación",
+      min: 6,
+    },
+    { id: 22, mesa: "Barra 03", items: [["Mojito", 3]], estado: "Cola", min: 2 },
+    {
+      id: 23,
+      mesa: "Terraza 02",
+      items: [
+        ["Ceviche", 1],
+        ["Chorrillana", 1],
+        ["IPA", 2],
+      ],
+      estado: "Listo",
+      min: 11,
+    },
+  ]);
+  const [caja, setCaja] = useState({
+    cobrado: 486900,
+    propinas: 18400,
+    tickets: [
+      { id: 104, mesa: "Mesa 07", total: 42300, metodo: "Tarjeta", propina: 4200 },
+      { id: 105, mesa: "Terraza 05", total: 28900, metodo: "Efectivo", propina: 2000 },
+      { id: 106, mesa: "Mesa 12", total: 51600, metodo: "Mixto", propina: 5100 },
+    ] as TicketCaja[],
+  });
+  const [inv, setInv] = useState<ItemInv[]>([
+    { nombre: "Cervecera IPA", unidad: "latas", nivel: 72, minimo: 40 },
+    { nombre: "Panco", unidad: "kg", nivel: 24, minimo: 30 },
+    { nombre: "Noodles ramen", unidad: "paq.", nivel: 58, minimo: 40 },
+    { nombre: "Limones", unidad: "kg", nivel: 88, minimo: 50 },
+  ]);
+
+  // Vida simulada: cada pocos segundos entra un pedido y todo avanza.
+  useEffect(() => {
+    const id = setInterval(() => {
+      setStats((s) => ({
+        mesas: Math.min(22, s.mesas + (Math.random() > 0.6 ? 1 : 0)),
+        pedidos: s.pedidos + 1,
+        ventas: s.ventas + 8500 + Math.floor(Math.random() * 14000),
+        porPagar: Math.max(1, s.porPagar + (Math.random() > 0.5 ? 1 : -1)),
+      }));
+      setAttention((a) => (a >= 9 ? 3 : a + 1));
+
+      setMesas((ms) => {
+        const next = ms.map((m) => [...m] as [string, EstadoMesa]);
+        const i = Math.floor(Math.random() * next.length);
+        const estados: EstadoMesa[] = ["Libre", "Ocupada", "Por pagar"];
+        const row = next[i];
+        if (row) row[1] = estados[Math.floor(Math.random() * estados.length)] ?? "Libre";
+        return next;
+      });
+
+      setComandas((cs) => {
+        const idx = cs.findIndex((c) => c.estado !== "Listo");
+        if (idx === -1) {
+          const items = (
+            [
+              ["Bao de cerdo", 2],
+              ["Mojito", 2],
+              ["Chorrillana", 1],
+              ["Ramen miso", 1],
+            ] as [string, number][]
+          )
+            .filter(() => Math.random() > 0.45)
+            .slice(0, 3);
+          const nuevo: Comanda = {
+            id: cs.length ? Math.max(...cs.map((c) => c.id)) + 1 : 21,
+            mesa: `Mesa ${String(1 + Math.floor(Math.random() * 12)).padStart(2, "0")}`,
+            items: items.length ? items : [["Bao de cerdo", 1]],
+            estado: "Cola",
+            min: 0,
+          };
+          return [...cs.slice(-3), nuevo];
+        }
+        return cs.map((c, i) =>
+          i === idx
+            ? { ...c, estado: COMANDA_ESTADOS[COMANDA_ESTADOS.indexOf(c.estado) + 1] ?? "Listo" }
+            : { ...c, min: c.min + 1 },
+        );
+      });
+
+      setCaja((c) => {
+        if (Math.random() > 0.55) {
+          const total = 9000 + Math.floor(Math.random() * 26000);
+          const propina = Math.round(total * 0.1);
+          const metodos = ["Tarjeta", "Efectivo", "Mixto"];
+          const t: TicketCaja = {
+            id: c.tickets.length ? (c.tickets[c.tickets.length - 1]?.id ?? 103) + 1 : 104,
+            mesa: `Mesa ${String(1 + Math.floor(Math.random() * 12)).padStart(2, "0")}`,
+            total,
+            metodo: metodos[Math.floor(Math.random() * metodos.length)] ?? "Tarjeta",
+            propina,
+          };
+          return {
+            cobrado: c.cobrado + total,
+            propinas: c.propinas + propina,
+            tickets: [...c.tickets.slice(-3), t],
+          };
+        }
+        return c;
+      });
+
+      setInv((items) =>
+        items.map((it) =>
+          Math.random() > 0.7
+            ? {
+                ...it,
+                nivel: Math.max(6, Math.min(96, it.nivel - 4 + Math.floor(Math.random() * 9))),
+              }
+            : it,
+        ),
+      );
+    }, 3000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Las secciones rotan solas como demo; un clic reinicia la cuenta.
+  useEffect(() => {
+    const id = setInterval(() => setTab((t) => (t + 1) % TABS.length), 7000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+
+  // Reloj en vivo.
+  useEffect(() => {
+    const update = () =>
+      setClock(new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }));
+    update();
+    const id = setInterval(update, 20000);
+    return () => clearInterval(id);
+  }, []);
+
+  const activo = TABS[tab] ?? TABS[0]!;
+  return (
+    <WindowChrome label={`${activo.win} · Casa Matriz`}>
+      <div className="grid gap-0 md:grid-cols-[130px_1fr]">
+        <aside className="hidden border-r-2 border-ink/10 bg-canvas/75 p-3 md:block">
+          <div className="mb-4 flex items-center gap-2 font-display text-sm font-bold">
+            <LogoServicio className="size-7 text-xs" /> BJresto
+          </div>
+          <div className="space-y-1 text-[11px] font-semibold">
+            {TABS.map((t, index) => (
+              <button
+                key={t.label}
+                type="button"
+                onClick={() => setTab(index)}
+                className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors duration-150 ${index === tab ? "bg-ink text-canvas" : "text-ink/55 hover:bg-ink/10"}`}
+              >
+                <t.icon className="size-3 shrink-0" />
+                <span className="truncate">{t.label}</span>
+              </button>
+            ))}
+          </div>
+        </aside>
+        <div className="min-w-0 p-3.5 sm:p-4">
+          {/* Pestañas para pantallas pequeñas */}
+          <div className="mb-2 flex gap-1.5 overflow-x-auto md:hidden">
+            {TABS.map((t, index) => (
+              <button
+                key={t.label}
+                type="button"
+                onClick={() => setTab(index)}
+                className={`shrink-0 rounded-full border-2 border-ink px-2.5 py-1 text-[9px] font-bold transition-colors ${index === tab ? "bg-ink text-canvas" : "bg-card"}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/45">
+                <span className="relative flex size-1.5">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-coral opacity-75" />
+                  <span className="relative inline-flex size-1.5 rounded-full bg-coral" />
+                </span>
+                Turno almuerzo · Hoy <span className="tabular-nums">{clock}</span>
+              </p>
+              <h3
+                key={activo.head}
+                className="mt-0.5 animate-fade-in font-display text-lg font-bold sm:text-xl"
+              >
+                {activo.head}
+              </h3>
+            </div>
+            <span className="rounded-full border-2 border-ink bg-lime px-2 py-0.5 text-[9px] font-bold">
+              Caja abierta
+            </span>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            <StatCard value={stats.mesas} label="Mesas activas" />
+            <StatCard value={stats.pedidos} label="Pedidos hoy" />
+            <StatCard value={stats.ventas} label="Ventas" money />
+            <StatCard value={stats.porPagar} label="Por pagar" />
+          </div>
+
+          {/* ---- Sección: Resumen ---- */}
+          {tab === 0 && (
+            <div className="animate-fade-in">
+              <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                {mesas.slice(0, 4).map(([name, status]) => (
+                  <div
+                    key={name}
+                    className={`min-h-16 rounded-xl border-2 border-ink p-2.5 transition-transform duration-200 hover:-translate-y-0.5 hover:rotate-[-0.5deg] ${mesaTone[status]}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="truncate font-display text-[11px] font-bold">{name}</span>
+                      <span
+                        className={`size-1.5 shrink-0 rounded-full border border-ink bg-lime ${status === "Ocupada" ? "pulse" : ""}`}
+                      />
+                    </div>
+                    <span className="mt-4 block text-[9px] font-bold text-ink/60">{status}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-ink bg-lila/35 px-3 py-2">
+                <span className="flex items-center gap-2 text-[11px] font-bold">
+                  <ClipboardList className="size-3.5" />
+                  <span key={attention} className="animate-scale-in inline-block tabular-nums">
+                    {attention}
+                  </span>
+                  pedidos requieren atención
+                </span>
+                <span className="text-[9px] font-bold underline underline-offset-2">
+                  Abrir operación →
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* ---- Sección: Mapa de mesas ---- */}
+          {tab === 1 && (
+            <div className="animate-fade-in">
+              <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                {mesas.map(([name, status]) => (
+                  <div
+                    key={name}
+                    className={`min-h-16 rounded-xl border-2 border-ink p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:rotate-[-0.5deg] ${mesaTone[status]} ${status === "Por pagar" ? "shadow-[3px_3px_0_0_var(--color-ink)]" : ""}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="truncate font-display text-[11px] font-bold">{name}</span>
+                      <span
+                        className={`size-1.5 shrink-0 rounded-full border border-ink bg-lime ${status === "Ocupada" ? "pulse" : ""}`}
+                      />
+                    </div>
+                    <span
+                      key={status}
+                      className="mt-4 block animate-scale-in text-[9px] font-bold text-ink/60"
+                    >
+                      {status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2.5 flex flex-wrap gap-3 text-[9px] font-bold text-ink/60">
+                {(["Libre", "Ocupada", "Por pagar"] as EstadoMesa[]).map((e) => (
+                  <span key={e} className="flex items-center gap-1.5">
+                    <i className={`size-2 rounded-full border border-ink ${mesaTone[e]}`} /> {e}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ---- Sección: Cocina ---- */}
+          {tab === 2 && (
+            <div className="mt-3 grid animate-fade-in gap-1.5 sm:grid-cols-2">
+              {comandas.map((c) => (
+                <div
+                  key={c.id}
+                  className={`rounded-xl border-2 border-ink p-2.5 transition-colors duration-500 ${comandaTone[c.estado]} ${c.estado === "Listo" ? "shadow-[3px_3px_0_0_var(--color-ink)]" : ""}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-display text-[11px] font-bold">
+                      Nº {c.id} · {c.mesa}
+                    </span>
+                    <span className="shrink-0 text-[9px] font-bold tabular-nums text-ink/55">
+                      {c.min} min
+                    </span>
+                  </div>
+                  <div className="mt-1.5 space-y-0.5">
+                    {c.items.map(([nombre, cant]) => (
+                      <p key={nombre} className="truncate text-[10px] font-semibold text-ink/75">
+                        <span className="tabular-nums">{cant}×</span> {nombre}
+                      </p>
+                    ))}
+                  </div>
+                  <span
+                    key={c.estado}
+                    className="mt-2 inline-block animate-scale-in rounded-full border-2 border-ink bg-card px-2 py-0.5 text-[8px] font-bold"
+                  >
+                    {c.estado}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* ---- Sección: Caja ---- */}
+          {tab === 3 && (
+            <div className="mt-3 grid animate-fade-in gap-1.5 sm:grid-cols-[1.3fr_1fr]">
+              <div className="rounded-xl border-2 border-ink bg-canvas/60 p-2.5">
+                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-ink/45">
+                  Últimos cobros
+                </p>
+                <div className="mt-1.5 space-y-1">
+                  {caja.tickets.map((t) => (
+                    <div
+                      key={t.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-ink/15 bg-card px-2 py-1.5"
+                    >
+                      <span className="min-w-0 truncate text-[10px] font-bold">
+                        {t.mesa} <span className="font-semibold text-ink/50">· {t.metodo}</span>
+                      </span>
+                      <span className="shrink-0 text-[10px] font-bold tabular-nums">
+                        {clp(t.total)}
+                        <span className="ml-1 font-semibold text-ink/45">
+                          +{clp(t.propina)} prop.
+                        </span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <CajaTotal value={caja.cobrado} label="Cobrado hoy" />
+                <CajaTotal value={caja.propinas} label="Propinas" />
+                <div className="rounded-lg border-2 border-ink bg-butter/60 px-2.5 py-1.5">
+                  <strong className="block font-display text-sm tabular-nums">
+                    {stats.porPagar}
+                  </strong>
+                  <span className="text-[9px] font-bold text-ink/50">Mesas por pagar</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ---- Sección: Inventario ---- */}
+          {tab === 4 && (
+            <div className="mt-3 animate-fade-in space-y-1.5">
+              {inv.map((it) => (
+                <div
+                  key={it.nombre}
+                  className="rounded-lg border-2 border-ink bg-card px-2.5 py-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-[10px] font-bold">{it.nombre}</span>
+                    <span className="shrink-0 text-[9px] font-bold tabular-nums text-ink/55">
+                      {it.nivel}% · {it.unidad}
+                      {it.nivel < it.minimo && (
+                        <span className="ml-1.5 rounded-full border-2 border-ink bg-coral/80 px-1.5 py-px text-[8px] font-bold text-ink">
+                          Bajo mínimo
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full border border-ink/20 bg-canvas">
+                    <div
+                      className={`h-full rounded-full transition-[width] duration-700 ${it.nivel < it.minimo ? "bg-coral" : "bg-lime"}`}
+                      style={{ width: `${it.nivel}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </WindowChrome>
+  );
+}
+
+/** Línea de total de caja con número que cuenta solo. */
+function CajaTotal({ value, label }: { value: number; label: string }) {
+  const shown = useCountUp(value);
+  return (
+    <div className="rounded-lg border-2 border-ink bg-canvas px-2.5 py-1.5">
+      <strong className="block truncate whitespace-nowrap font-display text-sm tabular-nums">
+        {clp(shown)}
+      </strong>
+      <span className="text-[9px] font-bold text-ink/50">{label}</span>
+    </div>
+  );
+}
+
+export function BrandScreen() {
+  return (
+    <WindowChrome label="Personalización · Sucursal Las Condes">
+      <div className="grid gap-3 p-3.5 sm:p-4 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="rounded-xl border-2 border-ink bg-lime/15 p-3">
+          <div className="flex items-center justify-between">
+            <span className="rounded-full border border-ink bg-card px-2 py-0.5 text-[8px] font-bold">
+              Vista cliente · QR
+            </span>
+            <QrCode className="size-4" />
+          </div>
+          <div className="mt-4 text-center">
+            <div className="mx-auto grid size-11 place-items-center rounded-xl border-2 border-ink bg-butter font-display text-lg font-bold shadow-[3px_3px_0_0_var(--color-ink)]">
+              B
+            </div>
+            <h3 className="mt-2 font-display text-xl font-bold">Bambú</h3>
+            <p className="text-[11px] text-ink/60">cocina de barrio · Las Condes</p>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-1.5">
+            <div className="rounded-lg border-2 border-ink bg-card p-1.5">
+              <img
+                src={menuPhoto.url}
+                alt="Bao de cerdo en una mesa gastronómica"
+                loading="lazy"
+                width={1536}
+                height={1024}
+                className="h-16 w-full rounded-md object-cover object-left"
+              />
+              <span className="mt-1.5 block text-[9px] font-bold">Bao de cerdo</span>
+            </div>
+            <div className="rounded-lg border-2 border-ink bg-card p-1.5">
+              <img
+                src={menuPhoto.url}
+                alt="Platos frescos de la carta del restaurante"
+                loading="lazy"
+                width={1536}
+                height={1024}
+                className="h-16 w-full rounded-md object-cover object-right"
+              />
+              <span className="mt-1.5 block text-[9px] font-bold">Ramen miso</span>
+            </div>
+          </div>
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/45">
+                Identidad del local
+              </p>
+              <h3 className="mt-0.5 font-display text-lg font-bold">Tu marca, dentro del flujo.</h3>
+            </div>
+            <Sparkles className="size-4 text-coral" />
+          </div>
+          {[
+            ["Logo y portada", "Bambú · cocina de barrio"],
+            ["Paleta activa", "Verde jardín + coral"],
+            ["Carta pública", "7 categorías · 42 productos"],
+            ["Landing tipo blog", "Eventos · novedades · reservas"],
+            ["Clientes frecuentes", "Tarjeta de beneficios activa"],
+          ].map(([name, value], index) => (
+            <div
+              key={name}
+              className="flex items-center justify-between gap-3 rounded-lg border-2 border-ink/10 bg-canvas px-3 py-2"
+            >
+              <div>
+                <span className="block text-[9px] font-bold uppercase tracking-wide text-ink/45">
+                  {name}
+                </span>
+                <span className="mt-0.5 block text-xs font-bold">{value}</span>
+              </div>
+              <span
+                className={`grid size-6 place-items-center rounded-md border-2 border-ink ${index === 3 ? "bg-lime" : "bg-card"}`}
+              >
+                <Check className="size-3" />
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </WindowChrome>
+  );
+}
+
+function RoleFlow() {
+  return (
+    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      {roleSteps.map(({ icon: Icon, role, action, tone }, index) => (
+        <div
+          key={role}
+          className="relative rounded-xl border-2 border-ink bg-card p-3.5 shadow-[3px_3px_0_0_var(--color-ink)]"
+        >
+          <div className={`grid size-9 place-items-center rounded-lg border-2 border-ink ${tone}`}>
+            <Icon className="size-4" />
+          </div>
+          <p className="mt-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/45">
+            Paso 0{index + 1}
+          </p>
+          <h3 className="mt-0.5 font-display text-lg font-bold">{role}</h3>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-ink/65">{action}.</p>
+          {index < roleSteps.length - 1 ? (
+            <ArrowRight className="absolute -right-3 top-8 z-10 hidden size-5 rounded-full border-2 border-ink bg-card p-0.5 lg:block" />
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RealAppFrame() {
+  return (
+    <div className="overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[5px_5px_0_0_var(--color-ink)]">
+      <div className="flex items-center justify-between border-b-2 border-ink bg-canvas px-3.5 py-2 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/55">
+        <span className="flex items-center gap-2">
+          <span className="flex gap-1">
+            <i className="size-1.5 rounded-full bg-coral" />
+            <i className="size-1.5 rounded-full bg-butter" />
+            <i className="size-1.5 rounded-full bg-lime" />
+          </span>
+          Captura real · carta pública
+        </span>
+        <span className="hidden sm:inline">Demo QA · datos de prueba</span>
+      </div>
+      <div className="bg-[#efece3] p-2">
+        <img
+          src="/marketing/carta-real-demo.webp"
+          alt="Captura real de la carta pública de la demo"
+          loading="lazy"
+          decoding="async"
+          width={1200}
+          height={800}
+          className="h-[200px] w-full rounded-lg border-2 border-ink/15 object-cover object-top sm:h-[260px]"
+        />
+      </div>
+    </div>
+  );
+}
+
+export function SlideHeading({
+  eyebrow,
+  title,
+  text,
+  dark,
+}: {
+  eyebrow: string;
+  title: string;
+  text?: string;
+  dark?: boolean;
+}) {
+  return (
+    <div className="max-w-2xl">
+      <p
+        className={`text-[10px] font-bold uppercase tracking-[0.2em] ${dark ? "text-butter" : "text-coral"}`}
+      >
+        {eyebrow}
+      </p>
+      <h2 className="mt-2 font-display text-3xl font-bold leading-[1.02] sm:text-4xl lg:text-[2.6rem]">
+        {title}
+      </h2>
+      {text ? (
+        <p
+          className={`mt-3 max-w-lg text-sm leading-relaxed ${dark ? "text-canvas/65" : "text-ink/65"}`}
+        >
+          {text}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+const slideLabels = [
+  "Portada",
+  "El producto",
+  "Tu marca",
+  "Cómo funciona",
+  "Preguntas frecuentes",
+  "La diferencia",
+  "Siguiente paso",
+];
+
+function CreatorSignature({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={`flex items-center gap-3 ${compact ? "mt-6" : "mt-8 border-t border-ink/15 pt-5"}`}
+    >
+      <img
+        src={SAAS_LOGO_URL}
+        alt="Logo de BJ Servicios Informáticos SpA"
+        width={768}
+        height={768}
+        loading={compact ? "eager" : "lazy"}
+        decoding="async"
+        className={`${compact ? "size-16" : "size-24"} shrink-0 rounded-full object-contain`}
+      />
+      <div className="min-w-0">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-ink/60">
+          Un producto creado por
+        </p>
+        <p className="mt-1 font-display text-sm font-bold sm:text-base">
+          BJ Servicios Informáticos SpA
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function PresentacionPage() {
+  const [index, setIndex] = useState(0);
+  const [visualVariant, setVisualVariant] = useState(0);
+  const total = slideLabels.length;
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    setVisualVariant(Math.floor(Math.random() * 3));
+  }, []);
+
+  const go = useCallback(
+    (next: number) => setIndex(Math.min(total - 1, Math.max(0, next))),
+    [total],
+  );
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (event.key === "ArrowRight" || event.key === "PageDown") go(index + 1);
+      if (event.key === "ArrowLeft" || event.key === "PageUp") go(index - 1);
+      if (event.key === "Home") go(0);
+      if (event.key === "End") go(total - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go, index, total]);
+
+  const onTouchStart = (event: React.TouchEvent) => {
+    const touch = event.touches[0];
+    if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const onTouchEnd = (event: React.TouchEvent) => {
+    const start = touchStart.current;
+    const touch = event.changedTouches[0];
+    touchStart.current = null;
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    go(dx < 0 ? index + 1 : index - 1);
+  };
+
+  const slides = [
+    // 1 · Portada
+    <div key="portada" className="relative z-10 mx-auto w-full max-w-6xl py-8 sm:py-12">
+      <div className="max-w-xl">
+        <div className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-butter px-3 py-1 text-[10px] font-bold">
+          <Sparkles className="size-3" /> El sistema operativo de tu restaurante
+        </div>
+        <h1 className="mt-4 font-display text-5xl font-bold leading-none sm:text-6xl lg:text-7xl">
+          BJresto<span className="text-coral">.</span>
+        </h1>
+        <p className="mt-3 max-w-md font-display text-2xl font-bold leading-tight sm:text-3xl">
+          Menos piezas sueltas. Más restaurante.
+        </p>
+        <p className="mt-4 max-w-lg text-sm leading-relaxed text-ink/70 sm:text-base">
+          BJresto conecta carta, mesas, cocina, caja, inventario, reservas y marca para que tu
+          equipo opere con claridad, promociones y eventos, mientras fidelizas clientes.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          <Link
+            to="/demo"
+            className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-ink px-4 py-2.5 text-sm font-bold text-canvas shadow-[4px_4px_0_0_var(--color-coral)] transition-transform hover:-translate-y-0.5"
+          >
+            Ver cómo funciona <ArrowRight className="size-4" />
+          </Link>
+          <Button
+            type="button"
+            onClick={() => go(1)}
+            className="cta-pulse inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-coral px-4 py-2.5 text-sm font-bold text-canvas"
+          >
+            Explorar producto <ArrowRight className="size-4" />
+          </Button>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-[10px] font-bold text-ink/55">
+          <span className="flex items-center gap-1.5">
+            <Check className="size-3 text-lime" /> Multi-sucursal
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Check className="size-3 text-lime" /> Roles y auditoría
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Check className="size-3 text-lime" /> Carta QR
+          </span>
+        </div>
+      </div>
+      <p className="mt-10 flex items-center gap-2 text-xs font-bold text-ink/70">
+        <ArrowRight className="size-4 text-coral" /> A continuación: tu operación, en vivo.
+      </p>
+      <CreatorSignature compact />
+    </div>,
+
+    // 2 · El producto
+    <div key="producto" className="mx-auto w-full max-w-6xl">
+      <div className="grid items-center gap-6 lg:grid-cols-2">
+        <SlideHeading
+          eyebrow="Una sola operación"
+          title="La experiencia del cliente y la del equipo dejan de competir."
+          text="La carta pública alimenta el pedido. El pedido alimenta la cocina. La cocina alimenta la caja. Y cada paso deja contexto para la siguiente decisión."
+        />
+        <OperationsScreen />
+      </div>
+      <div className="mt-5 grid gap-2.5 md:grid-cols-3">
+        {featureCards.map((item, cardIndex) => (
+          <div
+            key={item.title}
+            className={`overflow-hidden rounded-lg border border-ink/20 ${item.tone}`}
+          >
+            <img
+              src={
+                cardIndex === 0
+                  ? menuPhoto.url
+                  : cardIndex === 1
+                    ? kitchenPhoto.url
+                    : restaurantPhoto.url
+              }
+              alt={
+                cardIndex === 0
+                  ? "Platos y bebidas para una carta atractiva"
+                  : cardIndex === 1
+                    ? "Cocina y encargado coordinando el turno"
+                    : "Un restaurante con atención en salón"
+              }
+              loading="lazy"
+              decoding="async"
+              width={1536}
+              height={1024}
+              className="h-28 w-full object-cover sm:h-32"
+            />
+            <div className="p-3.5">
+              <item.icon className="size-6" />
+              <p className="mt-4 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/55">
+                {item.eyebrow}
+              </p>
+              <h3 className="mt-1.5 font-display text-lg font-bold leading-tight">{item.title}</h3>
+              <p className="mt-2 text-xs leading-relaxed text-ink/65">{item.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>,
+
+    // 3 · Tu marca
+    <div
+      key="marca"
+      className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[0.85fr_1.15fr]"
+    >
+      <div>
+        <SlideHeading
+          eyebrow="Tu marca también opera"
+          title="No parezcas un software genérico."
+          text="Cada local puede tener su identidad, su carta, sus reglas y su ritmo. BJresto adapta la tecnología al negocio, no al revés."
+        />
+        <img
+          src={menuPhoto.url}
+          alt="Presentación de platos y bebidas con identidad propia"
+          loading="lazy"
+          decoding="async"
+          width={1536}
+          height={1024}
+          className="mt-5 aspect-[16/6] w-full rounded-lg object-cover"
+        />
+        <div className="mt-5 space-y-2">
+          {differentiators.map((item) => (
+            <div key={item} className="flex items-start gap-2.5 text-xs font-semibold">
+              <span className="mt-0.5 grid size-4.5 shrink-0 place-items-center rounded-full border-2 border-ink bg-lime">
+                <Check className="size-2.5" />
+              </span>
+              {item}
+            </div>
+          ))}
+        </div>
+      </div>
+      <BrandScreen />
+    </div>,
+
+    // 4 · Cómo funciona
+    <div key="flujo" className="mx-auto w-full max-w-6xl">
+      <SlideHeading
+        eyebrow="Flujo E2E · una misma sucursal"
+        title="Del primer toque al cierre, todos ven lo que necesitan."
+        text="Cada rol trabaja sobre el mismo contexto: la carta atrae, el pedido se ordena, cocina produce, caja concilia y el encargado decide."
+      />
+      <img
+        src={kitchenPhoto.url}
+        alt="Chef y encargada coordinando pedidos en la cocina"
+        loading="lazy"
+        decoding="async"
+        width={1536}
+        height={1024}
+        className="mt-5 aspect-[16/6] max-h-56 w-full rounded-lg object-cover object-center"
+      />
+      <div className="mt-7">
+        <RoleFlow />
+      </div>
+    </div>,
+
+    // 5 · FAQ comercial y SEO
+    <div key="faq" className="mx-auto w-full max-w-6xl">
+      <ProductFaq />
+    </div>,
+
+    // 6 · La diferencia
+    <div key="diferencia" className="mx-auto w-full max-w-6xl">
+      <SlideHeading
+        dark
+        eyebrow="Lo que no encuentras junto"
+        title="Un restaurante no necesita más dashboards. Necesita menos fricción."
+        text="La ventaja no es sumar funciones por sumar. Es que la misma sucursal mantenga su contexto desde el QR hasta el cierre de caja, con seguridad y claridad para cada rol."
+      />
+      <img
+        src={kitchenPhoto.url}
+        alt="Equipo del restaurante trabajando con una misma información"
+        loading="lazy"
+        decoding="async"
+        width={1536}
+        height={1024}
+        className="mt-5 aspect-[16/5] max-h-64 w-full rounded-lg object-cover"
+      />
+      <div className="mt-7 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        {differentiatorCards.map(({ icon: Icon, label }) => (
+          <div key={label} className="rounded-xl border-2 border-canvas/20 bg-canvas/5 p-3.5">
+            <Icon className="size-5 text-butter" />
+            <span className="mt-5 block font-display text-base font-bold">{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>,
+
+    // 7 · Siguiente paso
+    <div key="cta" className="mx-auto w-full max-w-4xl">
+      <div>
+        <img
+          src={restaurantPhoto.url}
+          alt="Atención en mesa con una tablet durante el turno"
+          loading="lazy"
+          decoding="async"
+          width={1792}
+          height={1008}
+          className="mb-6 aspect-[16/5] w-full rounded-lg object-cover object-right"
+        />
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink/55">
+          Siguiente paso
+        </p>
+        <h2 className="mt-3 max-w-2xl font-display text-3xl font-bold leading-[1.02] sm:text-5xl">
+          Prueba la operación con tu propio restaurante.
+        </h2>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink/70 sm:text-base">
+          Solicita una demo de 7 días. El equipo prepara una configuración inicial y te acompaña
+          para que veas el valor en el turno real.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link
+            to="/demo"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-ink px-5 py-3 text-sm font-bold text-canvas shadow-[4px_4px_0_0_var(--color-coral)] transition-transform hover:-translate-y-0.5"
+          >
+            Quiero mi demo <ArrowRight className="size-4" />
+          </Link>
+          <span className="text-[11px] font-bold text-ink/55">
+            7 días · configuración incluida · sin compromiso
+          </span>
+        </div>
+        <CreatorSignature />
+      </div>
+    </div>,
+  ];
+
+  const darkSlide = index === 5;
+
+  return (
+    <main
+      className={`presentation-variant-${visualVariant} flex h-dvh flex-col overflow-hidden transition-colors duration-500 ${
+        darkSlide ? "bg-ink text-canvas" : "bg-canvas text-ink"
+      }`}
+    >
+      <nav
+        className={`relative z-20 mx-auto flex w-full max-w-7xl shrink-0 items-center justify-between gap-4 px-5 py-4 sm:px-8 ${
+          darkSlide ? "border-b border-canvas/15" : "border-b border-ink/10"
+        }`}
+      >
+        <Link
+          to="/demo"
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-lg font-bold"
+        >
+          <LogoServicio className="size-8 text-sm shadow-[3px_3px_0_0_var(--color-ink)]" /> BJresto
+        </Link>
+        <div
+          role="tablist"
+          aria-label="Secciones de la presentación"
+          className="hidden items-center gap-2 text-[11px] font-bold xl:flex"
+        >
+          {slideLabels.map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-controls={`slide-${i}`}
+              id={`tab-${i}`}
+              onClick={() => go(i)}
+              className={`rounded-full px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${
+                i === index
+                  ? darkSlide
+                    ? "bg-canvas text-ink"
+                    : "bg-ink text-canvas"
+                  : darkSlide
+                    ? "text-canvas/60 hover:text-canvas"
+                    : "text-ink/60 hover:text-ink"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap justify-end gap-2">
+          <EntryAccessLink />
+          <Link
+            to="/demo"
+            className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-lime px-3 py-2 text-xs font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:-translate-y-0.5"
+          >
+            Solicitar demo <ArrowRight className="size-3.5" />
+          </Link>
+        </div>
+      </nav>
+
+      <div
+        className="relative min-h-0 flex-1 touch-pan-y overflow-x-hidden"
+        role="region"
+        aria-roledescription="carrusel"
+        aria-label={`Presentación BJresto, sección ${index + 1} de ${total}: ${slideLabels[index]}`}
+        tabIndex={0}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
+        {slides.map((slide, i) => (
+          <section
+            key={i}
+            id={`slide-${i}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${i}`}
+            aria-hidden={i !== index}
+            inert={i !== index ? true : undefined}
+            className={`absolute inset-0 overflow-y-auto px-4 py-5 transition-all duration-500 sm:px-8 sm:py-7 ${
+              i === index
+                ? "pointer-events-auto translate-x-0 opacity-100"
+                : i < index
+                  ? "pointer-events-none -translate-x-8 opacity-0"
+                  : "pointer-events-none translate-x-8 opacity-0"
+            }`}
+          >
+            {i === 0 ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden"
+              >
+                <img
+                  src={restaurantPhoto.url}
+                  alt=""
+                  fetchPriority="high"
+                  decoding="async"
+                  width={1792}
+                  height={1008}
+                  className="h-full w-full object-cover object-[65%_center]"
+                />
+                <div className="presentation-photo-veil absolute inset-0" />
+              </div>
+            ) : null}
+            <div className="relative flex min-h-full">
+              <div className="m-auto w-full">{slide}</div>
+            </div>
+          </section>
+        ))}
+      </div>
+      <p aria-live="polite" className="sr-only">
+        Sección {index + 1} de {total}: {slideLabels[index]}
+      </p>
+
+      <div
+        className={`relative z-20 mx-auto flex w-full max-w-7xl shrink-0 items-center justify-between gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-4 ${
+          darkSlide ? "border-t border-canvas/15" : "border-t border-ink/10"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => go(index - 1)}
+          disabled={index === 0}
+          aria-label="Sección anterior"
+          className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral disabled:cursor-not-allowed disabled:opacity-30 ${
+            darkSlide
+              ? "border-canvas/40 text-canvas hover:bg-canvas/10"
+              : "border-ink/70 bg-card text-ink hover:-translate-y-0.5"
+          }`}
+        >
+          <ArrowLeft className="size-3.5" /> <span className="hidden sm:inline">Anterior</span>
+        </button>
+        <div className="flex items-center gap-1.5">
+          {slideLabels.map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => go(i)}
+              aria-label={`Ir a ${label}`}
+              aria-current={i === index ? "true" : undefined}
+              className="group grid min-h-11 min-w-6 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+            >
+              <span
+                className={`h-2 rounded-full border transition-all ${
+                  i === index
+                    ? `w-7 ${darkSlide ? "border-canvas bg-canvas" : "border-ink bg-ink"}`
+                    : `w-2 ${darkSlide ? "border-canvas/40" : "border-ink/40"}`
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-3">
+          <span
+            className={`hidden font-display text-xs font-bold sm:inline ${darkSlide ? "text-canvas/60" : "text-ink/55"}`}
+          >
+            {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+          </span>
+          <button
+            type="button"
+            onClick={() => go(index + 1)}
+            disabled={index === total - 1}
+            aria-label="Sección siguiente"
+            className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral disabled:cursor-not-allowed disabled:opacity-30 ${
+              darkSlide
+                ? "border-canvas/40 bg-canvas text-ink hover:-translate-y-0.5"
+                : "border-ink bg-ink text-canvas hover:-translate-y-0.5"
+            }`}
+          >
+            <span className="hidden sm:inline">Siguiente</span> <ArrowRight className="size-3.5" />
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+}

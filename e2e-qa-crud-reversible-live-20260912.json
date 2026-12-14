@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "branch": "los-angeles-casa-matriz",
+  "item": {
+    "id": "fa2bca46-ccc3-475c-bed8-8becb309009a",
+    "created": true,
+    "renamed": true,
+    "deleted": true
+  },
+  "staff": {
+    "id": "30a4568b-7cac-49bb-80ef-ca2ffdefb083",
+    "created": true,
+    "renamed": true,
+    "deleted": true
+  },
+  "developerAccountsUntouched": true
+}

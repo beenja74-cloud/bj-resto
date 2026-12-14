@@ -1,0 +1,67 @@
+import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { EntryAccessLink } from "@/components/pos/EntryAccessLink";
+import { LogoServicio } from "@/components/pos/LogoServicio";
+
+export function MarketingPage({ children }: { children: ReactNode }) {
+  return (
+    <main className="min-h-screen bg-canvas text-ink">
+      <header className="border-b border-ink/10">
+        <nav
+          className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8"
+          aria-label="Navegación principal"
+        >
+          <Link
+            to="/presentacion"
+            className="flex shrink-0 items-center gap-2 font-display text-lg font-bold"
+          >
+            <LogoServicio className="size-8 text-sm shadow-[3px_3px_0_0_var(--color-ink)]" />{" "}
+            BJresto
+          </Link>
+          <div className="hidden items-center gap-5 text-xs font-bold md:flex">
+            <Link
+              to="/elproducto"
+              activeProps={{ className: "text-coral" }}
+              className="hover:text-coral"
+            >
+              El producto
+            </Link>
+            <Link
+              to="/tumarca"
+              activeProps={{ className: "text-coral" }}
+              className="hover:text-coral"
+            >
+              Tu marca
+            </Link>
+            <Link
+              to="/preguntasfrecuentes"
+              activeProps={{ className: "text-coral" }}
+              className="hover:text-coral"
+            >
+              Preguntas frecuentes
+            </Link>
+          </div>
+          <div className="flex items-center gap-2">
+            <EntryAccessLink />
+            <Link
+              to="/demo"
+              className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-lime px-3 py-2 text-xs font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:-translate-y-0.5"
+            >
+              Solicitar demo <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+        </nav>
+      </header>
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-16">{children}</div>
+      <footer className="border-t border-ink/10 px-5 py-8 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 text-xs font-semibold text-ink/55">
+          <span>BJresto · Gestión para restaurantes, cafés y bares</span>
+          <Link to="/presentacion" className="underline underline-offset-4">
+            Volver a la presentación
+          </Link>
+        </div>
+      </footer>
+    </main>
+  );
+}

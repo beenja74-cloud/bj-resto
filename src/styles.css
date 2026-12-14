@@ -1,0 +1,1047 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+/*
+ * BJresto — design system ("Soft neobrutal ops").
+ * All colors are oklch tokens. Never hardcode colors in components.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-butter: var(--butter);
+  --color-butter-foreground: var(--butter-foreground);
+  --color-coral: var(--coral);
+  --color-coral-foreground: var(--coral-foreground);
+  --color-lime: var(--lime);
+  --color-lime-foreground: var(--lime-foreground);
+  --color-sky: var(--sky);
+  --color-sky-foreground: var(--sky-foreground);
+  --color-lila: var(--lila);
+  --color-lila-foreground: var(--lila-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --shadow-pop: 4px 4px 0 0 var(--ink);
+  --shadow-pop-lg: 7px 7px 0 0 var(--ink);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  --ink: oklch(0.222 0.008 70);
+  --canvas: oklch(0.949 0.014 85);
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: oklch(0.992 0.008 95);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+
+  --primary: var(--ink);
+  --primary-foreground: var(--canvas);
+  --secondary: oklch(0.93 0.016 85);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.93 0.016 85);
+  --muted-foreground: oklch(0.52 0.012 75);
+  --accent: oklch(0.9 0.02 85);
+  --accent-foreground: var(--ink);
+
+  --butter: oklch(0.862 0.157 88);
+  --butter-foreground: var(--ink);
+  --coral: oklch(0.703 0.183 33);
+  --coral-foreground: var(--canvas);
+  --lime: oklch(0.668 0.166 141);
+  --lime-foreground: var(--canvas);
+  --sky: oklch(0.75 0.11 230);
+  --sky-foreground: var(--ink);
+  --lila: oklch(0.74 0.12 310);
+  --lila-foreground: var(--ink);
+
+  --destructive: var(--coral);
+  --destructive-foreground: var(--canvas);
+  --border: var(--ink);
+  --input: var(--ink);
+  --ring: var(--ink);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --ink: oklch(0.93 0.008 85);
+  --canvas: oklch(0.18 0.016 85);
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: oklch(0.235 0.014 85);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+
+  --primary: var(--ink);
+  --primary-foreground: var(--canvas);
+  --secondary: oklch(0.29 0.018 85);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.29 0.018 85);
+  --muted-foreground: oklch(0.65 0.012 75);
+  --accent: oklch(0.32 0.022 85);
+  --accent-foreground: var(--ink);
+
+  --butter: oklch(0.78 0.157 88);
+  --butter-foreground: var(--ink);
+  --coral: oklch(0.68 0.183 33);
+  --coral-foreground: var(--canvas);
+  --lime: oklch(0.65 0.166 141);
+  --lime-foreground: var(--canvas);
+  --sky: oklch(0.68 0.11 230);
+  --sky-foreground: var(--canvas);
+  --lila: oklch(0.66 0.12 310);
+  --lila-foreground: var(--canvas);
+
+  --destructive: var(--coral);
+  --destructive-foreground: var(--canvas);
+  --border: oklch(0.35 0.012 85);
+  --input: oklch(0.35 0.012 85);
+  --ring: var(--ink);
+}
+
+@layer base {
+  * {
+    border-color: var(--ink);
+  }
+
+  html {
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  button,
+  a {
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    line-height: 1.2;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@utility pop {
+  box-shadow: var(--shadow-pop);
+}
+
+@utility pop-lg {
+  box-shadow: var(--shadow-pop-lg);
+}
+
+/* Presentación comercial: escenas compactas, navegables y con lectura estable. */
+.presentation-photo-veil {
+  background: linear-gradient(90deg, var(--canvas) 0%, color-mix(in oklab, var(--canvas) 94%, transparent) 24%, color-mix(in oklab, var(--canvas) 72%, transparent) 44%, transparent 72%);
+}
+
+/* Variaciones ligeras por carga: cambia el tratamiento de portada, no el flujo. */
+.presentation-variant-1 .presentation-photo-veil {
+  background: linear-gradient(110deg, var(--canvas) 0%, color-mix(in oklab, var(--canvas) 88%, transparent) 38%, transparent 78%);
+}
+
+.presentation-variant-2 .presentation-photo-veil {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--canvas) 96%, transparent) 0%, color-mix(in oklab, var(--canvas) 70%, transparent) 58%, transparent 100%);
+}
+
+@media (max-width: 767px) {
+  .presentation-photo-veil {
+    background: color-mix(in oklab, var(--canvas) 88%, transparent);
+  }
+}
+
+.marketing-story {
+  display: flex;
+  width: 100vw;
+  height: 100svh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+.marketing-story::-webkit-scrollbar { display: none; }
+
+.marketing-story > nav,
+.marketing-story > section,
+.marketing-story > footer {
+  flex: 0 0 100vw;
+  width: 100vw;
+  min-width: 100vw;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
+.marketing-story > nav {
+  position: fixed;
+  inset: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.marketing-story > section {
+  text-wrap: balance;
+}
+
+.marketing-story h1,
+.marketing-story h2,
+.marketing-story h3,
+.marketing-story p {
+  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .marketing-story > section {
+    display: flex;
+    align-items: center;
+  }
+
+  .marketing-story > section > div {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marketing-story .story-reveal {
+    animation: story-reveal 520ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+}
+
+@keyframes story-reveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes loading-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(120%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+/* Entrada suave de cada sección: hace sentir la app instantánea al navegar. */
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility route-in {
+  animation: route-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Entrada escalonada de las mesas del mapa. */
+@keyframes table-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility table-in {
+  animation: table-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Latido suave para mesas por pagar: llama la atención sin saturar. */
+@keyframes table-pulse {
+  0%,
+  100% {
+    box-shadow: var(--shadow-pop);
+  }
+  50% {
+    box-shadow:
+      var(--shadow-pop),
+      0 0 0 6px color-mix(in oklab, var(--butter) 45%, transparent);
+  }
+}
+
+@utility table-pulse {
+  animation: table-pulse 1.8s ease-in-out infinite;
+}
+
+/* Llamado de atención en el botón guía de la presentación: rojo que palpita. */
+@keyframes cta-pulse {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow:
+      4px 4px 0 0 var(--ink),
+      0 0 0 0 color-mix(in oklab, var(--coral) 55%, transparent);
+  }
+  50% {
+    transform: translateY(-1px) scale(1.025);
+    box-shadow:
+      5px 5px 0 0 var(--ink),
+      0 0 0 10px color-mix(in oklab, var(--coral) 0%, transparent);
+  }
+}
+
+@utility cta-pulse {
+  animation: cta-pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+
+/* Tarjetas de mesa: elevación corta y sin alterar la lectura de cada estado. */
+.table-tile {
+  isolation: isolate;
+  transform: translateZ(0);
+}
+
+.table-tile:hover {
+  filter: saturate(1.06) brightness(1.015);
+}
+
+.skin-glass .table-tile {
+  backdrop-filter: blur(14px) saturate(145%);
+}
+
+.skin-spatial .table-tile {
+  box-shadow: var(--shadow-pop);
+}
+
+.skin-spatial .table-tile:hover {
+  filter: saturate(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-in,
+  .table-in,
+  .table-pulse,
+  .cta-pulse {
+    animation: none;
+  }
+}
+
+
+/* ============================================================
+ * Impresión de tickets: sólo se imprime el contenedor del recibo,
+ * nunca la pantalla completa de la app.
+ * ========================================================== */
+#pos-print-root {
+  display: none;
+}
+
+@media print {
+  body > *:not(#pos-print-root) {
+    display: none !important;
+  }
+
+  #pos-print-root {
+    display: block !important;
+    position: static !important;
+    margin: 0 auto;
+    background: #fff;
+    color: #111;
+  }
+}
+
+/* ============================================================
+ * Personalización de la carta pública: animaciones de entrada de
+ * los platos y detalles dulces del encabezado.
+ * ========================================================== */
+@keyframes carta-suave {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes carta-flotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes carta-rebote {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes carta-brillo {
+  0%,
+  100% {
+    box-shadow: var(--shadow-pop);
+  }
+  50% {
+    box-shadow:
+      var(--shadow-pop),
+      0 0 0 6px color-mix(in oklab, var(--butter) 45%, transparent);
+  }
+}
+
+@keyframes carta-dulce {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) rotate(-8deg);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) rotate(8deg);
+  }
+}
+
+.carta-anim-suave {
+  animation: carta-suave 0.45s ease-out both;
+}
+
+.carta-anim-flotar {
+  animation: carta-flotar 3.2s ease-in-out infinite;
+}
+
+.carta-anim-rebote {
+  animation: carta-rebote 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.carta-anim-brillo {
+  animation: carta-brillo 2.4s ease-in-out infinite;
+}
+
+.carta-dulce {
+  animation: carta-dulce 3.4s ease-in-out infinite;
+}
+
+/* Saludo flotante: entra suave desde abajo y respira apenas. */
+@keyframes carta-saludo-entra {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes carta-saludo-sale {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+.carta-saludo {
+  animation: carta-saludo-entra 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.carta-saludo-sale {
+  animation: carta-saludo-sale 0.3s ease-in both;
+}
+
+/* Respuesta táctil breve, inspirada en interfaces nativas; no mueve layout. */
+.carta-apple button {
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.carta-apple button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.carta-apple button:focus-visible {
+  outline: 3px solid color-mix(in oklab, var(--coral) 70%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carta-anim-suave,
+  .carta-anim-flotar,
+  .carta-anim-rebote,
+  .carta-anim-brillo,
+  .carta-dulce,
+  .carta-saludo,
+  .carta-saludo-sale,
+  .carta-apple button {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ============================================================
+ * Estilos visuales ("skins") — se activan con una clase en <html>.
+ * Sólo cambian apariencia (bordes, sombras, transparencias, radios);
+ * los componentes siguen usando los mismos tokens semánticos.
+ * ========================================================== */
+
+/* ---------- Vidrio (glassmorphism) ---------- */
+.skin-glass {
+  --radius: 1.1rem;
+  --glass-line: color-mix(in oklab, var(--ink) 16%, transparent);
+  --card: color-mix(in oklab, oklch(1 0 0) 62%, transparent);
+  --popover: color-mix(in oklab, oklch(1 0 0) 82%, transparent);
+  --secondary: color-mix(in oklab, oklch(1 0 0) 45%, transparent);
+  --muted: color-mix(in oklab, oklch(1 0 0) 45%, transparent);
+  --shadow-pop: 0 10px 30px -14px color-mix(in oklab, var(--ink) 55%, transparent);
+  --shadow-pop-lg: 0 26px 60px -24px color-mix(in oklab, var(--ink) 60%, transparent);
+}
+
+.dark.skin-glass {
+  --card: color-mix(in oklab, oklch(1 0 0) 10%, transparent);
+  --popover: color-mix(in oklab, oklch(0.24 0.014 85) 88%, transparent);
+  --secondary: color-mix(in oklab, oklch(1 0 0) 8%, transparent);
+  --muted: color-mix(in oklab, oklch(1 0 0) 8%, transparent);
+  --glass-line: color-mix(in oklab, oklch(1 0 0) 22%, transparent);
+}
+
+.skin-glass *,
+.skin-glass *::before,
+.skin-glass *::after {
+  border-color: var(--glass-line) !important;
+}
+
+.skin-glass body {
+  background-image:
+    radial-gradient(
+      60% 45% at 12% 8%,
+      color-mix(in oklab, var(--sky) 55%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      55% 40% at 88% 4%,
+      color-mix(in oklab, var(--lila) 45%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      60% 50% at 70% 92%,
+      color-mix(in oklab, var(--butter) 45%, transparent),
+      transparent
+    );
+  background-attachment: fixed;
+}
+
+.skin-glass [class*="bg-card"],
+.skin-glass [class*="bg-popover"],
+.skin-glass [class*="bg-secondary"],
+.skin-glass [class*="bg-muted"] {
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+/* ---------- Spatial UI (neumorfismo) ---------- */
+.skin-spatial {
+  --radius: 1.35rem;
+  --canvas: oklch(0.945 0.008 85);
+  --card: oklch(0.945 0.008 85);
+  --popover: oklch(0.955 0.008 85);
+  --secondary: oklch(0.93 0.008 85);
+  --muted: oklch(0.93 0.008 85);
+  --neu-dark: color-mix(in oklab, var(--ink) 22%, transparent);
+  --neu-light: color-mix(in oklab, oklch(1 0 0) 92%, transparent);
+  --shadow-pop: 7px 7px 16px var(--neu-dark), -7px -7px 16px var(--neu-light);
+  --shadow-pop-lg: 12px 12px 28px var(--neu-dark), -10px -10px 24px var(--neu-light);
+}
+
+.dark.skin-spatial {
+  --canvas: oklch(0.215 0.012 85);
+  --card: oklch(0.215 0.012 85);
+  --popover: oklch(0.235 0.012 85);
+  --secondary: oklch(0.25 0.014 85);
+  --muted: oklch(0.25 0.014 85);
+  --neu-dark: oklch(0.13 0.01 85 / 0.8);
+  --neu-light: color-mix(in oklab, oklch(1 0 0) 8%, transparent);
+}
+
+.skin-spatial *,
+.skin-spatial *::before,
+.skin-spatial *::after {
+  border-color: transparent !important;
+}
+
+.skin-spatial [class*="bg-card"],
+.skin-spatial [class*="bg-popover"] {
+  box-shadow: var(--shadow-pop);
+}
+
+.skin-spatial [data-status="active"],
+.skin-spatial [data-pending="true"],
+.skin-spatial button:active {
+  box-shadow:
+    inset 5px 5px 12px var(--neu-dark),
+    inset -5px -5px 12px var(--neu-light);
+}
+
+/* ---------- Tech Skeuo (relieve, textura técnica y paneles metálicos) ---------- */
+.skin-skeuo-tech {
+  --radius: 0.9rem;
+  --tech-line: color-mix(in oklab, var(--ink) 30%, transparent);
+  --tech-dark: color-mix(in oklab, var(--ink) 28%, transparent);
+  --tech-light: color-mix(in oklab, oklch(1 0 0) 82%, transparent);
+  --shadow-pop: 0 5px 0 var(--tech-dark), 0 10px 22px -14px var(--tech-dark);
+  --shadow-pop-lg: 0 7px 0 var(--tech-dark), 0 18px 30px -18px var(--tech-dark);
+}
+
+.skin-skeuo-tech body {
+  background-image:
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--sky) 14%, transparent) 25%,
+      transparent 25%,
+      transparent 50%,
+      color-mix(in oklab, var(--sky) 14%, transparent) 50%,
+      color-mix(in oklab, var(--sky) 14%, transparent) 75%,
+      transparent 75%
+    ),
+    radial-gradient(
+      circle at 15% 10%,
+      color-mix(in oklab, var(--butter) 24%, transparent),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 85% 90%,
+      color-mix(in oklab, var(--lila) 22%, transparent),
+      transparent 38%
+    );
+  background-size:
+    18px 18px,
+    auto,
+    auto;
+  background-attachment: fixed;
+}
+
+.skin-skeuo-tech *,
+.skin-skeuo-tech *::before,
+.skin-skeuo-tech *::after {
+  border-color: var(--tech-line) !important;
+}
+
+.skin-skeuo-tech [class*="bg-card"],
+.skin-skeuo-tech [class*="bg-popover"],
+.skin-skeuo-tech [class*="bg-secondary"],
+.skin-skeuo-tech [class*="bg-muted"] {
+  background-image: linear-gradient(
+    155deg,
+    color-mix(in oklab, var(--tech-light) 42%, var(--card)),
+    var(--card) 58%,
+    color-mix(in oklab, var(--tech-dark) 8%, var(--card))
+  );
+  box-shadow: var(--shadow-pop);
+}
+
+.skin-skeuo-tech button,
+.skin-skeuo-tech [role="button"],
+.skin-skeuo-tech input,
+.skin-skeuo-tech select,
+.skin-skeuo-tech textarea {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.skin-skeuo-tech button:hover,
+.skin-skeuo-tech [role="button"]:hover {
+  filter: saturate(1.08);
+  transform: translateY(-1px);
+}
+
+.skin-skeuo-tech button:active,
+.skin-skeuo-tech [role="button"]:active {
+  box-shadow: inset 2px 2px 5px var(--tech-dark);
+  transform: translateY(1px);
+}
+
+/* ============================================================
+ * Superficies con degradado + modales legibles.
+ * Cada estilo visual define su propio degradado de tarjeta y de
+ * modal; los modales nunca quedan translúcidos al punto de
+ * confundirse con lo que hay detrás.
+ * ========================================================== */
+
+:root {
+  --surface-grad: linear-gradient(
+    160deg,
+    color-mix(in oklab, oklch(1 0 0) 70%, var(--card)),
+    var(--card) 55%,
+    color-mix(in oklab, var(--butter) 12%, var(--card))
+  );
+  --modal-grad: linear-gradient(
+    155deg,
+    color-mix(in oklab, oklch(1 0 0) 78%, var(--card)),
+    var(--card) 48%,
+    color-mix(in oklab, var(--sky) 10%, var(--card))
+  );
+  --modal-scrim: color-mix(in oklab, var(--ink) 62%, transparent);
+  --modal-blur: 6px;
+}
+
+.dark {
+  --surface-grad: linear-gradient(
+    160deg,
+    color-mix(in oklab, oklch(1 0 0) 6%, var(--card)),
+    var(--card) 55%,
+    color-mix(in oklab, var(--ink) 12%, var(--card))
+  );
+  --modal-grad: linear-gradient(
+    155deg,
+    color-mix(in oklab, oklch(1 0 0) 8%, var(--card)),
+    var(--card) 50%,
+    color-mix(in oklab, var(--sky) 8%, var(--card))
+  );
+  --modal-scrim: color-mix(in oklab, oklch(0 0 0) 72%, transparent);
+}
+
+/* Vidrio: tarjetas translúcidas, pero modales sólidos y con degradado. */
+.skin-glass {
+  --surface-grad: linear-gradient(
+    150deg,
+    color-mix(in oklab, oklch(1 0 0) 55%, transparent),
+    color-mix(in oklab, oklch(1 0 0) 32%, transparent)
+  );
+  --modal-grad: linear-gradient(
+    150deg,
+    oklch(0.995 0.006 95),
+    color-mix(in oklab, var(--sky) 12%, oklch(0.985 0.008 95)) 60%,
+    color-mix(in oklab, var(--lila) 14%, oklch(0.98 0.008 95))
+  );
+  --modal-scrim: color-mix(in oklab, var(--ink) 78%, transparent);
+  --modal-blur: 14px;
+}
+
+.dark.skin-glass {
+  --surface-grad: linear-gradient(
+    150deg,
+    color-mix(in oklab, oklch(1 0 0) 14%, transparent),
+    color-mix(in oklab, oklch(1 0 0) 6%, transparent)
+  );
+  --modal-grad: linear-gradient(
+    150deg,
+    oklch(0.265 0.016 85),
+    color-mix(in oklab, var(--sky) 12%, oklch(0.23 0.014 85)) 60%,
+    oklch(0.215 0.012 85)
+  );
+  --modal-scrim: color-mix(in oklab, oklch(0 0 0) 70%, transparent);
+}
+
+.skin-spatial {
+  --surface-grad: linear-gradient(
+    150deg,
+    color-mix(in oklab, oklch(1 0 0) 55%, var(--card)),
+    var(--card) 60%,
+    color-mix(in oklab, var(--ink) 6%, var(--card))
+  );
+  --modal-grad: linear-gradient(
+    150deg,
+    color-mix(in oklab, oklch(1 0 0) 60%, var(--popover)),
+    var(--popover) 55%,
+    color-mix(in oklab, var(--ink) 7%, var(--popover))
+  );
+}
+
+/* El degradado se aplica sobre el color de fondo ya resuelto por el token,
+ * así que sirve para los tres estilos sin tocar los componentes. */
+.surface-grad {
+  background-image: var(--surface-grad);
+}
+
+.modal-scrim {
+  background-color: var(--modal-scrim);
+  backdrop-filter: blur(var(--modal-blur)) saturate(115%);
+  animation: modal-scrim-in 0.16s ease-out both;
+}
+
+.modal-panel {
+  background-color: var(--card);
+  background-image: var(--modal-grad);
+  animation: modal-panel-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* En vidrio el panel del modal es opaco: nada de ver la pantalla anterior. */
+.skin-glass .modal-panel {
+  background-image: var(--modal-grad);
+  backdrop-filter: none;
+}
+
+@keyframes modal-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-scrim,
+  .modal-panel {
+    animation: none;
+  }
+}
+
+/* Degradado suave en todas las tarjetas y menús, en los tres estilos.
+ * (El panel del modal usa su propio degradado, definido arriba.) */
+[class*="bg-card"]:not(.modal-panel),
+[class*="bg-popover"]:not(.modal-panel) {
+  background-image: var(--surface-grad);
+}
+
+/* Vidrio: menos difuminado = scroll y aperturas más fluidas. */
+.skin-glass [class*="bg-card"],
+.skin-glass [class*="bg-popover"],
+.skin-glass [class*="bg-secondary"],
+.skin-glass [class*="bg-muted"] {
+  backdrop-filter: blur(10px) saturate(135%);
+}
+
+@keyframes bj-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Landing pública: la imagen ambienta sin competir con la lectura. El
+ * componente WebGPU/WebGL sólo se monta desde React en escritorio. */
+.landing-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--canvas);
+}
+
+.landing-backdrop__static,
+.landing-backdrop__parallax,
+.landing-backdrop__veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.landing-backdrop__static,
+.landing-backdrop__parallax {
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.52;
+}
+
+.landing-backdrop__veil {
+  background: color-mix(in oklab, var(--canvas) 72%, transparent);
+}
+
+main > :not(.landing-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-backdrop__parallax {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .landing-backdrop--parallax .landing-backdrop__static {
+    display: none;
+  }
+
+  .landing-backdrop--parallax .landing-backdrop__parallax {
+    display: block;
+  }
+}
+
+.seasonal-banner {
+  border-block: 2px solid var(--ink);
+  background: var(--butter);
+  color: var(--ink);
+}
+
+.seasonal-banner--coral { background: var(--coral); color: var(--coral-foreground); }
+.seasonal-banner--butter { background: var(--butter); color: var(--butter-foreground); }
+.seasonal-banner--lime { background: var(--lime); color: var(--lime-foreground); }
+.seasonal-banner--sky { background: var(--sky); color: var(--sky-foreground); }
+.seasonal-banner--lila { background: var(--lila); color: var(--lila-foreground); }
+
+.seasonal-banner__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+}
+
+.seasonal-banner__eyebrow,
+.seasonal-banner__title,
+.seasonal-banner__description {
+  margin: 0;
+}
+
+.seasonal-banner__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.seasonal-banner__title {
+  margin-top: 0.1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.seasonal-banner__description {
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  opacity: 0.78;
+}
+
+.seasonal-banner__action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 2px solid currentColor;
+  border-radius: 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.seasonal-banner__action:hover,
+.seasonal-banner__action:focus-visible {
+  background: color-mix(in oklab, currentColor 12%, transparent);
+}
+
+.seasonal-banner__action:active { transform: translateY(1px); }
+
+.seasonal-banner--compact .seasonal-banner__description { display: none; }
+
+@media (max-width: 640px) {
+  .seasonal-banner > div { align-items: flex-start; }
+  .seasonal-banner__action { padding-inline: 0.7rem; }
+  .seasonal-banner__eyebrow { font-size: 0.66rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-banner__action { transition: none; }
+}

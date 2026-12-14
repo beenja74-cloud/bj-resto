@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "branch": {
+    "id": "d2b9f95c-892b-425c-91a8-07b2391b69d7",
+    "slug": "los-angeles-casa-matriz",
+    "diaPagado": false
+  },
+  "malformedConfig": {
+    "rejected": true,
+    "code": "22023"
+  },
+  "oversizedConfig": {
+    "rejected": true,
+    "code": "22023"
+  },
+  "directTable": {
+    "blocked": true,
+    "code": "42501"
+  },
+  "publicFallback": {
+    "noServerError": true,
+    "returned": "null"
+  },
+  "resetIdempotence": {
+    "first": true,
+    "second": true
+  },
+  "note": "Ejercicio controlado: no simula caída real ni altera cuentas DevTeam; sólo usa errores de validación y reset QA."
+}

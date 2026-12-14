@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "branch": "los-angeles-casa-matriz",
+  "supplier": {
+    "created": true,
+    "isolated": true
+  },
+  "purchase": {
+    "created": true,
+    "received": true,
+    "stockDelta": 1,
+    "cleaned": true
+  },
+  "deliveryId": "18cc5baa-08ed-473e-849e-8bd4caf75ad8",
+  "cleanup": {
+    "supplierDeleted": true,
+    "developerAccountsUntouched": true
+  }
+}

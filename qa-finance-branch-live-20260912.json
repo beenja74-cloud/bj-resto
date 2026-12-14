@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "slug": "los-angeles-casa-matriz",
+      "viewError": null,
+      "viewRows": 1,
+      "rawError": null,
+      "rawRows": 52,
+      "crossTenantRows": 0
+    },
+    {
+      "slug": "demo-qa-uno-69397d62",
+      "viewError": null,
+      "viewRows": 2,
+      "rawError": null,
+      "rawRows": 5,
+      "crossTenantRows": 0
+    }
+  ],
+  "note": "La vista financiera y pagos se consultan con contexto de sucursal activo; no se exponen filas de otra sucursal."
+}
