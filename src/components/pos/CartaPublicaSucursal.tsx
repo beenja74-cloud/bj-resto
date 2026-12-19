@@ -82,14 +82,10 @@ export function CartaPublicaSucursal({ sucursal }: { sucursal: string }) {
         </div>
       )}
       {sucursal !== "bdm-lounge" && <SeasonalBanner surface="carta" slug={sucursal} compact />}
-      {local && sucursal !== "bdm-lounge" && (
-        <LocalAgenda key={sucursal} slug={sucursal} compact />
-      )}
+      {local && sucursal !== "bdm-lounge" && <LocalAgenda key={sucursal} slug={sucursal} compact />}
       <CartaView sucursal={sucursal} />
       {sucursal === "bdm-lounge" && <SeasonalBanner surface="carta" slug={sucursal} compact />}
-      {local && sucursal === "bdm-lounge" && (
-        <LocalAgenda key={sucursal} slug={sucursal} compact />
-      )}
+      {local && sucursal === "bdm-lounge" && <LocalAgenda key={sucursal} slug={sucursal} compact />}
     </>
   );
 }

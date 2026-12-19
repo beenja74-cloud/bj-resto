@@ -329,10 +329,7 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
               >
                 <ShieldCheck className="mr-1 inline size-3.5" /> Permisos
               </button>
-              <button
-                className={chip}
-                onClick={() => setPerfil((v) => (v === f.id ? null : f.id))}
-              >
+              <button className={chip} onClick={() => setPerfil((v) => (v === f.id ? null : f.id))}>
                 <Eye className="mr-1 inline size-3.5" /> Perfil
               </button>
               <button className={chip} disabled={busy} onClick={() => pedirPin(f)}>
@@ -459,8 +456,8 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
                 </dl>
                 <p className="mt-3 rounded-lg border border-ink/15 bg-card p-2 text-[11px] text-ink/65">
                   Por seguridad, el PIN nunca se puede recuperar desde su hash y el RUT no se puede
-                  reconstruir desde su HMAC. Usa los botones <strong>PIN</strong> y <strong>RUT</strong>{" "}
-                  para restablecerlos o volver a registrarlos.
+                  reconstruir desde su HMAC. Usa los botones <strong>PIN</strong> y{" "}
+                  <strong>RUT</strong> para restablecerlos o volver a registrarlos.
                 </p>
               </div>
             )}

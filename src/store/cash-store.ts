@@ -194,7 +194,9 @@ export const useCash = create<CashState>((set, get) => ({
     try {
       const branch = await supabase.rpc("pos_sucursal_actual");
       if (branch.error || !branch.data) {
-        throw new Error(branch.error?.message ?? "No se pudo confirmar la sucursal activa para cargar la caja.");
+        throw new Error(
+          branch.error?.message ?? "No se pudo confirmar la sucursal activa para cargar la caja.",
+        );
       }
       if (requestVersion !== cashLoadVersion || scope !== (sucursalSlug() ?? "")) return;
       const from = new Date(Date.now() - Math.max(1, days) * 86400000).toISOString();
@@ -281,7 +283,8 @@ export const useCash = create<CashState>((set, get) => ({
   async closeSession(actor, input) {
     const scope = sucursalSlug() ?? "";
     if (get().tenantScope !== scope) await get().load();
-    if (get().tenantScope !== scope) throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
+    if (get().tenantScope !== scope)
+      throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
     const active = openSessionOf(get().sessions);
     if (!active) throw new Error("No hay caja abierta.");
     const expected = summarize(
@@ -305,7 +308,8 @@ export const useCash = create<CashState>((set, get) => ({
   async addMovement(actor, input) {
     const scope = sucursalSlug() ?? "";
     if (get().tenantScope !== scope) await get().load();
-    if (get().tenantScope !== scope) throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
+    if (get().tenantScope !== scope)
+      throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
     const active = openSessionOf(get().sessions);
     if (!active) throw new Error("Caja no abierta.");
     const { error } = await supabase.rpc("pos_cash_movement", {
@@ -325,7 +329,8 @@ export const useCash = create<CashState>((set, get) => ({
   async handover(actor, input) {
     const scope = sucursalSlug() ?? "";
     if (get().tenantScope !== scope) await get().load();
-    if (get().tenantScope !== scope) throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
+    if (get().tenantScope !== scope)
+      throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
     const active = openSessionOf(get().sessions);
     if (!active) throw new Error("Caja no abierta.");
     const expected = summarize(

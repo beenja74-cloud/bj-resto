@@ -14,7 +14,8 @@ export function entryDestination(session: AppSession, requested?: string | null)
     requested &&
     requested.startsWith("/") &&
     !requested.startsWith("//") &&
-    !/[\\\u0000-\u0020]/.test(requested)
+    !requested.includes("\\") &&
+    ![...requested].some((char) => char.charCodeAt(0) <= 0x20)
   ) {
     const path = requested.split(/[?#]/)[0];
     if (
