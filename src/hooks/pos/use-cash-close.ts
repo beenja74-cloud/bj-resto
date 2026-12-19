@@ -15,6 +15,7 @@ import {
   differenceTotal,
 } from "@/lib/cash-close";
 import { useCash } from "@/store/cash-store";
+import { usePos } from "@/store/pos-store";
 import type { PosActor } from "@/store/pos/types";
 
 interface Args {
@@ -22,13 +23,14 @@ interface Args {
   active: CashSession | null;
   summary: ReturnType<typeof summarize>;
   porRevisar: CashPayment[];
+  openTables: ReturnType<typeof usePos.getState>["tables"];
 }
 
 /**
  * Apertura y cierre del turno: fondo inicial, arqueo por denominaciones,
  * montos contados y diferencias contra lo esperado.
  */
-export function useCashClose({ actor, active, summary, porRevisar }: Args) {
+export function useCashClose({ actor, active, summary, porRevisar, openTables }: Args) {
   const [opening, setOpening] = useState("50000");
   const [countCash, setCountCash] = useState("");
   const [countCard, setCountCard] = useState("");
@@ -76,6 +78,15 @@ export function useCashClose({ actor, active, summary, porRevisar }: Args) {
     confirmClose,
     setConfirmClose,
     closingNotes,
+    openTables,
+    async liberarMesa(tableId: string) {
+      await usePos.getState().freeTable(tableId, "Mesa abierta al intentar cerrar la caja");
+    },
+    async liberarMesasAbiertas() {
+      for (const table of openTables) {
+        await usePos.getState().freeTable(table.id, "Mesa abierta al intentar cerrar la caja");
+      }
+    },
     async abrir() {
       try {
         await useCash.getState().openSession(actor, Number(opening || 0));

@@ -283,7 +283,7 @@ export function MesasAdmin() {
                                   : `${t.code} ahora es ${c.label.toLowerCase()}`,
                               )
                             }
-                            className={`size-3.5 rounded-full border border-ink/60 transition-transform hover:scale-125 ${c.swatch} ${
+                            className={`size-11 rounded-full border-2 border-ink/60 p-2 transition-transform hover:scale-105 ${c.swatch} ${
                               t.color === c.id
                                 ? "ring-2 ring-ink ring-offset-1 ring-offset-canvas"
                                 : "opacity-45"
@@ -304,8 +304,10 @@ export function MesasAdmin() {
                       </button>
                       <BusyButton
                         busyLabel="…"
+                        aria-label={`Eliminar mesa ${t.code}`}
+                        title={`Eliminar mesa ${t.code}`}
                         onClick={() => run(() => deleteTable(t.id), "Mesa eliminada")}
-                        className="text-[11px] font-bold text-ink/50"
+                        className="min-h-11 min-w-11 text-lg font-bold text-ink/50"
                       >
                         ×
                       </BusyButton>

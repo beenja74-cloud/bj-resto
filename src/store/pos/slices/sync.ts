@@ -2,6 +2,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { readPosCache, writePosCache } from "@/lib/pos-cache";
 import { flushQueue, isNetworkFailure, isOffline, reportNetwork } from "@/lib/offline-queue";
 import { setOfflineSyncHandler } from "@/lib/offline-queue";
+import { sucursalSlug } from "@/lib/sucursal";
+import { listOperationalNotices } from "@/lib/operational-notices";
 
 import { cacheOwner, fetchStaffRoster } from "../helpers";
 import {
@@ -56,11 +58,13 @@ let liveStop: (() => void) | null = null;
  * demás dominios (salón, carta, pedidos, cocina, caja, inventario).
  */
 export const createSyncSlice: PosSlice<SyncSlice> = (set, get) => ({
+  tenantScope: sucursalSlug() ?? "",
   loaded: false,
   loading: false,
   error: null,
   syncedAt: 0,
   staff: [],
+  operationalNotices: [],
   actor: null,
 
   setActor: (actor) => set({ actor }),
@@ -199,7 +203,8 @@ export const createSyncSlice: PosSlice<SyncSlice> = (set, get) => ({
   },
 });
 
-const runLoadFactory = (set: Parameters<PosSlice<SyncSlice>>[0], get: Parameters<PosSlice<SyncSlice>>[1]) =>
+const runLoadFactory =
+  (set: Parameters<PosSlice<SyncSlice>>[0], get: Parameters<PosSlice<SyncSlice>>[1]) =>
   async () => {
     // Primer arranque: si hay foto local se pinta ya y la red sólo refresca.
     const cold = !get().loaded;
@@ -240,13 +245,14 @@ const runLoadFactory = (set: Parameters<PosSlice<SyncSlice>>[0], get: Parameters
           )
           .order("created_at"),
         supabase.from("payments").select("*").order("created_at", { ascending: false }).limit(50),
+        supabase.from("menu_items").select("*").order("name"),
+        listOperationalNotices(),
       ]);
 
       const slowData = slow
         ? await Promise.all([
             supabase.from("sections").select("*").order("sort"),
             supabase.from("menu_categories").select("*").order("sort"),
-            supabase.from("menu_items").select("*").order("name"),
             supabase.from("inventory_items").select("*").order("name"),
             supabase.from("menu_item_recipes").select("*"),
             supabase
@@ -258,7 +264,7 @@ const runLoadFactory = (set: Parameters<PosSlice<SyncSlice>>[0], get: Parameters
           ])
         : null;
 
-      const [tbl, ord, kt, pay] = await hot;
+      const [tbl, ord, kt, pay, hotMenu, notices] = await hot;
 
       // Sólo las líneas de los pedidos abiertos: antes se descargaba el
       // historial completo de la mesa en cada actualización.
@@ -278,11 +284,11 @@ const runLoadFactory = (set: Parameters<PosSlice<SyncSlice>>[0], get: Parameters
       // Sólo el fallo de restaurant_tables bloquea la pantalla.
       if (tbl.error) throw new Error(tbl.error.message);
       if (slowData) lastSlowAt = Date.now();
-      const [sec, cat, itm, inv, rec, mov] = slowData ?? [];
+      const [sec, cat, inv, rec, mov] = slowData ?? [];
       const roster = slowData
-        ? (slowData[6] as Awaited<ReturnType<typeof fetchStaffRoster>>)
+        ? (slowData[5] as Awaited<ReturnType<typeof fetchStaffRoster>>)
         : null;
-      const sideErrors = [cat, itm, ord, lin, kt, inv, pay]
+      const sideErrors = [cat, hotMenu, ord, lin, kt, inv, pay]
         .map((r) => r?.error?.message)
         .filter(Boolean) as string[];
       const warn = [sec?.error?.message, ...sideErrors].filter(Boolean).join(" · ");
@@ -296,7 +302,7 @@ const runLoadFactory = (set: Parameters<PosSlice<SyncSlice>>[0], get: Parameters
         sections: sec ? rows(sec.data).map(mapSection) : prev.sections,
         tables: rows(tbl.data).map(mapTable),
         categories: cat ? rows(cat.data).map(mapCategory) : prev.categories,
-        menu: itm ? rows(itm.data).map(mapMenu) : prev.menu,
+        menu: hotMenu?.data ? rows(hotMenu.data).map(mapMenu) : prev.menu,
         orders,
         tickets: rows(kt.data).map((t) => mapTicket(t, orders)),
         inventory: inv ? rows(inv.data).map(mapInventory) : prev.inventory,
@@ -304,6 +310,7 @@ const runLoadFactory = (set: Parameters<PosSlice<SyncSlice>>[0], get: Parameters
         recipes: rec ? rows(rec.data).map(mapRecipe) : prev.recipes,
         movements: mov ? rows(mov.data).map(mapMovement) : prev.movements,
         staff: roster ?? prev.staff,
+        operationalNotices: notices ?? prev.operationalNotices,
       };
       // Si nada cambió desde la última vuelta no se toca el estado: evita
       // que toda la pantalla se vuelva a dibujar cada pocos segundos.

@@ -24,3 +24,30 @@ export const usePos = create<PosState>((...a) => ({
   ...createPaymentsSlice(...a),
   ...createInventorySlice(...a),
 }));
+
+if (typeof window !== "undefined") {
+  window.addEventListener("bjresto:tenant-change", () => {
+    usePos.setState({
+      loaded: false,
+      loading: false,
+      error: null,
+      syncedAt: 0,
+      staff: [],
+      actor: null,
+      sections: [],
+      tables: [],
+      categories: [],
+      menu: [],
+      orders: [],
+      tickets: [],
+      payments: [],
+      history: [],
+      historyLoading: false,
+      staffStats: null,
+      staffStatsLoading: false,
+      inventory: [],
+      movements: [],
+      recipes: [],
+    });
+  });
+}

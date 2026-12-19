@@ -7,6 +7,27 @@
     "text": null
   },
   {
+    "kind": "hero",
+    "name": "bdm-lounge-hero",
+    "source_url": "https://drive.google.com/file/d/1PfmOoVSBVCoT-Se2XoTDs3HlFBeGiwem/view?pli=1",
+    "local_path": "/public/assets/bdm-lounge/bdm-lounge-hero.jpg",
+    "text": "Bar · Dining · Moments · Los Ángeles"
+  },
+  {
+    "kind": "club",
+    "name": "bdm-lounge-club",
+    "source_url": "https://drive.google.com/file/d/1Kfz_92ZPAxK6KnMdNLnJwE_1fJIqBsTQ/view",
+    "local_path": "/public/assets/bdm-lounge/bdm-lounge-club.jpg",
+    "text": "Un lugar para quedarse · Terraza · Barra · Segundo piso"
+  },
+  {
+    "kind": "beverages",
+    "name": "bdm-lounge-bebestibles",
+    "source_url": "https://drive.google.com/file/d/1I_Y4fsH-jEnw_q0G7hgjGG8edMh01Pp0/view",
+    "local_path": "/public/assets/bdm-lounge/bdm-lounge-bebestibles.jpg",
+    "text": "Tragos con oficio · Happy Hour 2x$9.000"
+  },
+  {
     "kind": "product",
     "name": "product-3d504a6e59e06f54c9e23e8b3838ceb1",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/3d504a6e59e06f54c9e23e8b3838ceb1.jpeg",

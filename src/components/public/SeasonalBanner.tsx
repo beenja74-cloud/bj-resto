@@ -10,28 +10,50 @@ const accentClass = {
   lila: "seasonal-banner--lila",
 } as const;
 
-export function SeasonalBanner({ surface, slug, compact = false }: { surface: SeasonalSurface; slug?: string; compact?: boolean }) {
+export function SeasonalBanner({
+  surface,
+  slug,
+  compact = false,
+  showAction = true,
+  className = "",
+}: {
+  surface: SeasonalSurface;
+  slug?: string;
+  compact?: boolean;
+  showAction?: boolean;
+  className?: string;
+}) {
   const campaign = seasonalCampaignFor(surface);
   if (!campaign) return null;
 
   return (
-    <aside className={`seasonal-banner ${accentClass[campaign.accent]} ${compact ? "seasonal-banner--compact" : ""}`}>
+    <aside
+      className={`seasonal-banner ${accentClass[campaign.accent]} ${compact ? "seasonal-banner--compact" : ""} ${className}`}
+    >
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-8">
-        <span className="seasonal-banner__icon" aria-hidden><Sparkles className="size-4" /></span>
+        <span className="seasonal-banner__icon" aria-hidden>
+          <Sparkles className="size-4" />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="seasonal-banner__eyebrow">{campaign.eyebrow} · {campaign.label}</p>
+          <p className="seasonal-banner__eyebrow">
+            {campaign.eyebrow} · {campaign.label}
+          </p>
           <p className="seasonal-banner__title">{campaign.title}</p>
           {!compact && <p className="seasonal-banner__description">{campaign.description}</p>}
         </div>
-        {slug ? (
-          <Link to="/carta/$sucursal" params={{ sucursal: slug }} className="seasonal-banner__action">
+        {showAction && slug && !(compact && surface === "carta") ? (
+          <Link
+            to="/carta/$sucursal"
+            params={{ sucursal: slug }}
+            className="seasonal-banner__action"
+          >
             Ver carta <ArrowRight className="size-4" aria-hidden />
           </Link>
-        ) : (
+        ) : showAction && !slug ? (
           <Link to="/carta" className="seasonal-banner__action">
             Explorar <ArrowRight className="size-4" aria-hidden />
           </Link>
-        )}
+        ) : null}
       </div>
     </aside>
   );

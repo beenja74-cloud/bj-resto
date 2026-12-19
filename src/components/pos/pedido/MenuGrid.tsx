@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState } from "react";
-import { LayoutGrid, List } from "lucide-react";
+import { LayoutGrid, List, Search, X } from "lucide-react";
 import { formatCLP, type MenuCategory, type MenuItem, type OrderLine } from "@/lib/pos-data";
 
 interface Props {
@@ -12,15 +12,26 @@ interface Props {
 }
 
 type MenuView = "grid" | "list";
-
 const VIEW_KEY = "pos-menu-view";
 
-/** Categorías + grilla/lista de productos con foto y aviso de "ya en comanda". */
-export function MenuGrid({ categories, activeCategory, onCategory, items, lines, onPick }: Props) {
+/** Menú del garzón: búsqueda global por nombre, descripción, detalle o estación. */
+export function MenuGrid({ items, lines, onPick }: Props) {
   const [view, setView] = useState<MenuView>("list");
+  const [query, setQuery] = useState("");
   const selectedItemIds = useMemo(() => new Set(lines.map((line) => line.itemId)), [lines]);
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const visibleItems = useMemo(
+    () =>
+      normalizedQuery
+        ? items.filter((item) =>
+            [item.name, item.description, item.details, item.station]
+              .filter(Boolean)
+              .some((value) => value!.toLocaleLowerCase().includes(normalizedQuery)),
+          )
+        : items,
+    [items, normalizedQuery],
+  );
 
-  // La preferencia de vista vive en localStorage; se lee tras hidratar.
   useEffect(() => {
     const saved = window.localStorage.getItem(VIEW_KEY);
     if (saved === "grid" || saved === "list") setView(saved);
@@ -33,26 +44,42 @@ export function MenuGrid({ categories, activeCategory, onCategory, items, lines,
 
   return (
     <>
-      <div className="mb-2 flex flex-wrap items-center gap-1.5">
-        {categories.map((cat) => (
-          <button
-            key={cat.id}
-            onClick={() => onCategory(cat.id)}
-            className={`pop rounded-lg border-2 border-ink px-2.5 py-1 text-xs font-semibold ${
-              cat.id === activeCategory ? "bg-ink text-canvas" : "bg-card"
-            }`}
-          >
-            {cat.name}
-          </button>
-        ))}
-        <div className="ml-auto flex overflow-hidden rounded-lg border-2 border-ink bg-card">
+      <div className="sticky top-0 z-10 mb-3 rounded-xl border-2 border-ink bg-card/95 p-2 backdrop-blur">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink/45" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Buscar producto…"
+            aria-label="Buscar producto"
+            autoComplete="off"
+            className="w-full rounded-lg border-2 border-ink bg-canvas py-2.5 pl-9 pr-9 text-sm outline-none focus:ring-2 focus:ring-lime"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Limpiar búsqueda de productos"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink/55 hover:bg-ink/10"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
+        <p className="px-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/45">
+          {normalizedQuery
+            ? `${visibleItems.length} resultado(s)`
+            : `${items.length} productos · escribe para filtrar`}
+        </p>
+      </div>
+
+      <div className="mb-2 flex justify-end">
+        <div className="flex overflow-hidden rounded-lg border-2 border-ink bg-card">
           <button
             onClick={() => pick("grid")}
             aria-label="Ver como grilla con fotos"
             title="Grilla con fotos"
-            className={`pop flex items-center gap-1 px-2 py-1 text-[11px] font-semibold ${
-              view === "grid" ? "bg-ink text-canvas" : ""
-            }`}
+            className={`pop flex items-center gap-1 px-2 py-1 text-[11px] font-semibold ${view === "grid" ? "bg-ink text-canvas" : ""}`}
           >
             <LayoutGrid className="h-3.5 w-3.5" /> Fotos
           </button>
@@ -60,9 +87,7 @@ export function MenuGrid({ categories, activeCategory, onCategory, items, lines,
             onClick={() => pick("list")}
             aria-label="Ver como lista compacta"
             title="Lista compacta"
-            className={`pop flex items-center gap-1 border-l-2 border-ink px-2 py-1 text-[11px] font-semibold ${
-              view === "list" ? "bg-ink text-canvas" : ""
-            }`}
+            className={`pop flex items-center gap-1 border-l-2 border-ink px-2 py-1 text-[11px] font-semibold ${view === "list" ? "bg-ink text-canvas" : ""}`}
           >
             <List className="h-3.5 w-3.5" /> Lista
           </button>
@@ -71,7 +96,7 @@ export function MenuGrid({ categories, activeCategory, onCategory, items, lines,
 
       {view === "list" ? (
         <div className="flex flex-col gap-1.5">
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <MenuListItem
               key={item.id}
               item={item}
@@ -82,7 +107,7 @@ export function MenuGrid({ categories, activeCategory, onCategory, items, lines,
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 sm:gap-4">
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <MenuCardItem
               key={item.id}
               item={item}
@@ -91,6 +116,11 @@ export function MenuGrid({ categories, activeCategory, onCategory, items, lines,
             />
           ))}
         </div>
+      )}
+      {visibleItems.length === 0 && (
+        <p className="rounded-xl border-2 border-dashed border-ink/40 p-6 text-center text-sm text-ink/55">
+          No encontramos productos para «{query}».
+        </p>
       )}
     </>
   );

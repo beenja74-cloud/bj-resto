@@ -19,6 +19,7 @@ import type {
   Station,
   WaiterMetrics,
 } from "@/lib/pos-data";
+import type { OperationalNotice } from "@/lib/operational-notices";
 
 /** Detalle fino de un cobro: propina, descuento, vuelto y pago mixto. */
 export interface PayDetail {
@@ -50,12 +51,15 @@ export interface PosActor {
 
 /** Estado compartido: carga inicial, realtime y personal del turno. */
 export interface SyncSlice {
+  /** Sucursal dueña de la foto cargada en este store. */
+  tenantScope: string;
   loaded: boolean;
   loading: boolean;
   error: string | null;
   /** Última sincronización recibida desde la base (indicador "en vivo"). */
   syncedAt: number;
   staff: StaffMember[];
+  operationalNotices: OperationalNotice[];
   actor: PosActor | null;
   setActor: (actor: PosActor | null) => void;
   load: () => Promise<void>;

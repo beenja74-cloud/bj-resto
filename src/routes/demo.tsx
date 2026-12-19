@@ -25,24 +25,46 @@ import { LogoServicio } from "@/components/pos/LogoServicio";
 import { WhatsAppFlotante, WhatsAppTarjeta } from "@/components/soporte/WhatsAppSoporte";
 
 export const Route = createFileRoute("/demo")({
-  ssr: false,
   head: () => ({
     meta: [
+      {
+        name: "keywords",
+        content:
+          "demo software para restaurantes, software de gestión para restaurantes, demo BJresto",
+      },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Solicita tu demo de 7 días · BJresto" },
+      { title: "Demo de software para restaurantes | BJresto" },
       {
         name: "description",
         content:
-          "Solicita una demo de BJresto. El equipo confirma por WhatsApp y te entrega tus accesos para probar 7 días sin compromiso.",
+          "Solicita una demo de BJresto para tu restaurante, café o bar. Prueba 7 días sin tarjeta y recibe confirmación del equipo por WhatsApp.",
       },
-      { property: "og:title", content: "Solicita 7 días de prueba con BJresto" },
+      { property: "og:title", content: "Demo de software para restaurantes | BJresto" },
       {
         property: "og:description",
-        content: "Déjanos tus datos y el equipo confirmará tu demo por WhatsApp.",
+        content:
+          "Solicita una demo de BJresto para tu restaurante, café o bar. Prueba 7 días sin tarjeta y recibe confirmación del equipo por WhatsApp.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://bjresto.lovable.app/demo" },
+      { property: "og:site_name", content: "BJresto" },
+      {
+        property: "og:image",
+        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+      },
       { name: "robots", content: "index, follow" },
+      { name: "twitter:title", content: "Demo de software para restaurantes | BJresto" },
+      {
+        name: "twitter:description",
+        content:
+          "Solicita una demo de BJresto para tu restaurante, café o bar. Prueba 7 días sin tarjeta y recibe confirmación del equipo por WhatsApp.",
+      },
+      {
+        name: "twitter:image",
+        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+      },
     ],
+    links: [{ rel: "canonical", href: "https://bjresto.lovable.app/demo" }],
   }),
   component: DemoPage,
 });
@@ -158,7 +180,7 @@ function DemoPage() {
             </div>
             <div className="space-y-2">
               <h1 className="max-w-xl font-display text-4xl font-bold leading-[1.02] sm:text-6xl">
-                Prueba BJresto con acompañamiento real.
+                Solicita una demo de software para restaurantes.
               </h1>
               <p className="max-w-lg text-base leading-relaxed text-ink/70 sm:text-lg">
                 Cuéntanos sobre tu restaurante, café o bar. El equipo de BJresto revisará tu

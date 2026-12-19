@@ -24,3 +24,13 @@
 - Import presentation photography through asset pointers, prioritize only the cover and lazy-load section images; this keeps media lightweight without changing stored branding.
 
 - Keep local agenda and reservation queries keyed by explicit branch slug; public QR dialogs must not unmount the menu or change table parameters, and reservation data is accessible only through assignment-checked RPCs.
+
+## Authorization contract for agents
+
+- Keep two role planes separate. Platform roles are `superadmin`, `dueno` and `operador`; tenant-operational roles are `admin`, `encargado`, `garzon` and `cocina`. A platform role must never be silently normalized into an operational staff role.
+- `superadmin` is the global SaaS team. When authenticated and operating a selected branch, its effective UI session is administrative (`kind: "admin"`, `role: "admin"`, all operational views) and must retain `platformRole: "superadmin"`. Platform access still comes from canonical Supabase RPCs/RLS, not localStorage or UI checks.
+- Operational view ceilings are: `admin` all local views; `encargado` mesas, caja, cocina, inventario, carta, propinas, premios, cortes and dashboard; `garzon` mesas, caja propia, carta, propinas and premios; `cocina` cocina, carta and inventario read-only. Assigned views can reduce access, never raise the ceiling.
+- Sensitive capabilities must use `can()` and the role ceiling: `equipo`, menu editing, local finances, all/own cash, voids, discounts, cash closing, inventory edit/read, tables, kitchen, printers and logs. Do not gate a capability only by rendering or by an assigned view.
+- `mesas_crear` is the explicit exception for salon setup: every authenticated operational session may create sectors and tables inside its resolved branch; it does not grant access to other branches or the ability to intervene in another waiter's tables.
+- Use `entryDestination()` for post-login routing and preserve only validated same-branch return paths. Protected operational routes use `AppShell`; `/equipo` uses `saas_mi_rol()` for platform access.
+- Before changing authorization, update `src/lib/access.ts`, its tests, `PLATFORM-ROLES.md`, and this contract. Verify TypeScript, the full Vitest suite, build, `git diff --check`, and at least anonymous protected-route redirects. Never add credentials or bypass RLS.

@@ -26,6 +26,21 @@ El outbox valida contexto de tenant y sucursal, usa leases, locks por sucursal, 
 
 Los permisos del equipo de plataforma se resuelven por identidad autenticada y funciones canónicas. Las contraseñas pertenecen al proveedor de autenticación y nunca se documentan ni se incluyen en archivos.
 
+### Contrato de roles para agentes
+
+Hay dos planos que no deben mezclarse:
+
+| Plano | Roles | Alcance |
+|---|---|---|
+| Plataforma SaaS | `superadmin`, `dueno`, `operador` | Equipo global, administración de tenants y operación del servicio; se resuelve con `saas_mi_rol()` y RLS. |
+| Operación de sucursal | `admin`, `encargado`, `garzon`, `cocina` | Vistas y capacidades del local/sucursal activa; se resuelve con `pos_whoami()` o `staff_login()`. |
+
+`superadmin` no es un empleado y nunca debe caer a `garzon` por normalización. Al operar una sucursal seleccionada, la sesión efectiva de interfaz puede ser `kind: "admin"`, `role: "admin"`, `platformRole: "superadmin"` y todas las vistas operativas; la autorización efectiva sigue dependiendo de las RPC/RLS de Supabase.
+
+Techos operativos: `admin` todas las vistas locales; `encargado` mesas, caja, cocina, inventario, carta, propinas, premios, cortes y dashboard; `garzon` mesas, caja propia, carta, propinas y premios; `cocina` cocina, carta e inventario sólo lectura. Las vistas asignadas pueden restringir, nunca ampliar, ese techo. Las capacidades sensibles deben pasar por `can()` y nunca por una comprobación visual aislada.
+
+Para cualquier agente, `entryDestination()` es la única fuente para continuar después del ingreso; las rutas operativas protegidas usan `AppShell` y el panel global `/equipo` usa `saas_mi_rol()`. No inventar permisos, no confiar en localStorage como autorización y no saltarse RLS.
+
 ## Verificación local
 
 ```sh

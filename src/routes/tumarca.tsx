@@ -7,18 +7,23 @@ import { BrandScreen, SlideHeading } from "./presentacion";
 export const Route = createFileRoute("/tumarca")({
   head: () => ({
     meta: [
-      { title: "Tu marca y carta digital · BJresto" },
+      { title: "Carta digital QR para restaurantes | BJresto" },
       {
         name: "description",
         content:
-          "Personaliza la carta QR y la experiencia digital de cada restaurante con tu logo, colores, fotos, promociones y eventos.",
+          "Crea una carta digital QR para tu restaurante con tu logo, colores, fotos, categorías, precios y promociones. Personaliza la experiencia de cada local.",
+      },
+      {
+        name: "keywords",
+        content:
+          "carta digital QR, menú QR para restaurantes, carta digital para restaurantes, carta online personalizada",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Tu marca también opera · BJresto" },
+      { property: "og:title", content: "Carta digital QR para restaurantes | BJresto" },
       {
         property: "og:description",
         content:
-          "No parezcas un software genérico: adapta BJresto a la identidad y ritmo de cada local.",
+          "Crea una carta digital QR para tu restaurante con tu logo, colores, fotos, categorías, precios y promociones. Personaliza la experiencia de cada local.",
       },
       { property: "og:url", content: "https://bjresto.lovable.app/tumarca" },
       { property: "og:site_name", content: "BJresto" },
@@ -27,11 +32,11 @@ export const Route = createFileRoute("/tumarca")({
         content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
       },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Tu marca y carta digital · BJresto" },
+      { name: "twitter:title", content: "Carta digital QR para restaurantes | BJresto" },
       {
         name: "twitter:description",
         content:
-          "Personaliza la carta QR y la experiencia digital de cada restaurante con tu logo, colores, fotos, promociones y eventos.",
+          "Crea una carta digital QR para tu restaurante con tu logo, colores, fotos, categorías, precios y promociones. Personaliza la experiencia de cada local.",
       },
       {
         name: "twitter:image",
@@ -53,7 +58,7 @@ function BrandPage() {
             Tu marca dentro del producto
           </p>
           <h1 className="mt-3 font-display text-5xl font-bold leading-[0.95] sm:text-7xl">
-            No parezcas un software genérico.
+            Carta digital QR con la identidad de tu restaurante.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink/70 sm:text-lg">
             Cada local puede tener su identidad, su carta, sus reglas y su ritmo. BJresto adapta la

@@ -9,6 +9,7 @@ import {
   type CartaLayout,
   type CartaPreset,
 } from "@/lib/carta-customizacion";
+import type { CartaDisplayMode } from "@/lib/carta-theme";
 
 const input = "w-full rounded-xl border-2 border-ink bg-canvas px-3 py-2 text-sm";
 const button = "rounded-xl border-2 border-ink px-3 py-2 text-sm font-semibold";
@@ -191,6 +192,45 @@ export function CartaPersonalizacionPanel({
                 onChange={(e) => update("show_allergens", e.target.checked)}
               />{" "}
               <span className="ml-1">Mostrar alérgenos</span>
+            </label>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <label className="text-xs font-semibold">
+              Vista inicial
+              <select
+                className={input}
+                value={String(config.theme.display_mode ?? "tarjetas")}
+                onChange={(e) =>
+                  update("theme", {
+                    ...config.theme,
+                    display_mode: e.target.value as CartaDisplayMode,
+                  })
+                }
+              >
+                <option value="tarjetas">Tarjetas</option>
+                <option value="fotos">Fotos grandes</option>
+                <option value="compacta">Compacta</option>
+              </select>
+            </label>
+            <label className="flex min-h-10 items-center gap-2 rounded-xl border-2 border-ink/15 px-3 text-xs font-semibold">
+              <input
+                type="checkbox"
+                checked={config.theme.show_images !== false}
+                onChange={(e) =>
+                  update("theme", { ...config.theme, show_images: e.target.checked })
+                }
+              />
+              Mostrar fotos
+            </label>
+            <label className="flex min-h-10 items-center gap-2 rounded-xl border-2 border-ink/15 px-3 text-xs font-semibold">
+              <input
+                type="checkbox"
+                checked={config.theme.show_descriptions !== false}
+                onChange={(e) =>
+                  update("theme", { ...config.theme, show_descriptions: e.target.checked })
+                }
+              />
+              Mostrar descripciones
             </label>
           </div>
           <div className="grid gap-2 sm:grid-cols-3">

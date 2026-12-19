@@ -15,6 +15,7 @@ export const ACCENTS = ["butter", "coral", "lime", "sky", "lila"] as const;
 export const CORNERS = ["recto", "suave", "redondo"] as const;
 export const ANIMATIONS = ["ninguna", "suave", "flotar", "rebote", "brillo"] as const;
 export const BG_MODES = ["liso", "gradiente", "imagen"] as const;
+export const DISPLAY_MODES = ["tarjetas", "fotos", "compacta"] as const;
 /** Cómo se acepta el pedido de autoservicio. */
 export const SELF_APPROVALS = ["auto", "aprobacion"] as const;
 export type SelfApproval = (typeof SELF_APPROVALS)[number];
@@ -23,6 +24,7 @@ export type Accent = (typeof ACCENTS)[number];
 export type Corner = (typeof CORNERS)[number];
 export type CartaAnimation = (typeof ANIMATIONS)[number];
 export type BgMode = (typeof BG_MODES)[number];
+export type CartaDisplayMode = (typeof DISPLAY_MODES)[number];
 
 export interface CartaTheme {
   /** Color de acento del encabezado y las etiquetas. */
@@ -93,6 +95,11 @@ export interface CartaTheme {
   header_bg_url: string;
   /** Cuánto se difumina la imagen de fondo del encabezado (0 a 24 px). */
   header_blur: number;
+  /** Presentación inicial de los productos. */
+  display_mode: CartaDisplayMode;
+  show_images: boolean;
+  show_descriptions: boolean;
+  show_prices: boolean;
 
   /** Muestra la tarjeta «comparte la carta» al pie. */
   share_enabled: boolean;
@@ -211,6 +218,10 @@ export const DEFAULT_CARTA_THEME: CartaTheme = {
   header_badge: "Disponibilidad en vivo",
   header_bg_url: "",
   header_blur: 8,
+  display_mode: "tarjetas",
+  show_images: true,
+  show_descriptions: true,
+  show_prices: true,
 
   share_enabled: true,
   share_title: "Pásale la carta a quien está al lado 💛",
@@ -378,6 +389,19 @@ export function normalize(row: Record<string, unknown> | null): CartaTheme {
       typeof row["header_blur"] === "number" && Number.isFinite(row["header_blur"])
         ? Math.min(24, Math.max(0, Math.trunc(row["header_blur"])))
         : DEFAULT_CARTA_THEME.header_blur,
+    display_mode: pick(row["display_mode"], DISPLAY_MODES, DEFAULT_CARTA_THEME.display_mode),
+    show_images:
+      typeof row["show_images"] === "boolean"
+        ? row["show_images"]
+        : DEFAULT_CARTA_THEME.show_images,
+    show_descriptions:
+      typeof row["show_descriptions"] === "boolean"
+        ? row["show_descriptions"]
+        : DEFAULT_CARTA_THEME.show_descriptions,
+    show_prices:
+      typeof row["show_prices"] === "boolean"
+        ? row["show_prices"]
+        : DEFAULT_CARTA_THEME.show_prices,
 
     share_enabled:
       typeof row["share_enabled"] === "boolean"
@@ -573,9 +597,11 @@ export async function fetchCartaTheme(): Promise<CartaTheme> {
   });
   const config = custom.data;
   if (!config || typeof config !== "object") return base;
-  const theme = (config as { theme?: unknown }).theme;
+  const customConfig = config as { theme?: unknown } & Record<string, unknown>;
+  const theme = customConfig.theme;
   return normalize({
     ...base,
+    ...customConfig,
     ...(theme && typeof theme === "object" ? (theme as Record<string, unknown>) : {}),
   });
 }

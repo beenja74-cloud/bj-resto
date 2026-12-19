@@ -9,12 +9,12 @@ export function MarketingPage({ children }: { children: ReactNode }) {
     <main className="min-h-screen bg-canvas text-ink">
       <header className="border-b border-ink/10">
         <nav
-          className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8"
+          className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8"
           aria-label="Navegación principal"
         >
           <Link
             to="/presentacion"
-            className="flex shrink-0 items-center gap-2 font-display text-lg font-bold"
+            className="flex min-w-0 shrink-0 items-center gap-2 font-display text-lg font-bold"
           >
             <LogoServicio className="size-8 text-sm shadow-[3px_3px_0_0_var(--color-ink)]" />{" "}
             BJresto
@@ -42,7 +42,7 @@ export function MarketingPage({ children }: { children: ReactNode }) {
               Preguntas frecuentes
             </Link>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
             <EntryAccessLink />
             <Link
               to="/demo"

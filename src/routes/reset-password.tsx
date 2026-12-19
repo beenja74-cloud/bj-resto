@@ -45,7 +45,9 @@ function ResetPasswordPage() {
       setReady(true);
     };
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" || session) {
+      // Una sesión normal no autoriza esta pantalla: sólo el enlace emitido
+      // por el flujo de recuperación puede abrir el cambio de contraseña.
+      if (event === "PASSWORD_RECOVERY" && session) {
         setValid(true);
         setReady(true);
       }
@@ -103,7 +105,10 @@ function ResetPasswordPage() {
           <p className="mt-1 text-sm text-ink/60">Escribe tu nueva contraseña dos veces.</p>
         )}
 
-        <label htmlFor="reset-clave" className="mt-6 block text-xs font-semibold uppercase tracking-wide text-ink/60">
+        <label
+          htmlFor="reset-clave"
+          className="mt-6 block text-xs font-semibold uppercase tracking-wide text-ink/60"
+        >
           Nueva contraseña
         </label>
         <input
@@ -118,7 +123,10 @@ function ResetPasswordPage() {
           placeholder="••••••••"
         />
 
-        <label htmlFor="reset-repetir" className="mt-4 block text-xs font-semibold uppercase tracking-wide text-ink/60">
+        <label
+          htmlFor="reset-repetir"
+          className="mt-4 block text-xs font-semibold uppercase tracking-wide text-ink/60"
+        >
           Repetir contraseña
         </label>
         <input
@@ -147,7 +155,10 @@ function ResetPasswordPage() {
             "Guardar contraseña"
           )}
         </Button>
-        <nav aria-label="Volver desde recuperación" className="mt-5 flex flex-wrap justify-center gap-2">
+        <nav
+          aria-label="Volver desde recuperación"
+          className="mt-5 flex flex-wrap justify-center gap-2"
+        >
           <Button asChild variant="outline" size="sm">
             <Link to="/auth">Volver al acceso</Link>
           </Button>

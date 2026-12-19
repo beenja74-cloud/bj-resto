@@ -1,24 +1,39 @@
 import { canView, VIEWS, type AppSession } from "@/lib/access";
 
-export interface EntryLocal { slug: string; nombre: string }
+export interface EntryLocal {
+  slug: string;
+  nombre: string;
+}
 
 /** UI destinations only; database authorization remains authoritative. */
 export function entryDestination(session: AppSession, requested?: string | null): string {
-  const preferred = session.role === "cocina" ? "/cocina" : session.role === "admin" ? "/dashboard" : "/";
+  const preferred =
+    session.role === "cocina" ? "/cocina" : session.role === "admin" ? "/dashboard" : "/app/mesas";
   const allowed = VIEWS.filter((view) => canView(session, view.key));
-  if (requested && requested.startsWith("/") && !requested.startsWith("//") && !/[\\\u0000-\u0020]/.test(requested)) {
+  if (
+    requested &&
+    requested.startsWith("/") &&
+    !requested.startsWith("//") &&
+    !/[\\\u0000-\u0020]/.test(requested)
+  ) {
     const path = requested.split(/[?#]/)[0];
-    if (allowed.some((view) => view.to === path) || (path && /^\/pedido\/[^/]+$/.test(path) && canView(session, "mesas"))) {
+    if (
+      allowed.some((view) => view.to === path) ||
+      (path && /^\/pedido\/[^/]+$/.test(path) && canView(session, "mesas"))
+    ) {
       // Rebuild the branch explicitly; never accept another branch from a return URL.
       return path ?? preferred;
     }
   }
-  return allowed.some((view) => view.to === preferred) ? preferred : allowed[0]?.to ?? "/entrar";
+  return allowed.some((view) => view.to === preferred) ? preferred : (allowed[0]?.to ?? "/entrar");
 }
 
-export function chooseEntryLocal(locals: EntryLocal[], hintedSlug?: string | null): EntryLocal | null {
+export function chooseEntryLocal(
+  locals: EntryLocal[],
+  hintedSlug?: string | null,
+): EntryLocal | null {
   if (hintedSlug) return locals.find((local) => local.slug === hintedSlug) ?? null;
-  return locals.length === 1 ? locals[0] ?? null : null;
+  return locals.length === 1 ? (locals[0] ?? null) : null;
 }
 
 export function entryUrl(path: string, slug?: string | null, returnTo?: string | null): string {
@@ -29,7 +44,11 @@ export function entryUrl(path: string, slug?: string | null, returnTo?: string |
 }
 
 /** Account sessions revalidate assignments; staff resume only their verified workplace. */
-export function entryContinuationUrl(session: AppSession, hintedSlug?: string | null, returnTo?: string | null): string {
+export function entryContinuationUrl(
+  session: AppSession,
+  hintedSlug?: string | null,
+  returnTo?: string | null,
+): string {
   return session.kind === "admin"
     ? entryUrl("/auth", hintedSlug, returnTo)
     : entryUrl(entryDestination(session, returnTo), session.sucursalSlug);

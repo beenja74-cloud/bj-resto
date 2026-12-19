@@ -14,12 +14,11 @@ import { dbErrorMessage, describeDbError } from "@/lib/db-errors";
 import { clearPosToken, getPosToken, setPosToken } from "@/lib/pos-session";
 import {
   DEFAULT_VIEWS,
-  VIEWS,
   dentroDelRol,
   normalizeRole,
+  normalizeViews,
   type AppRole,
   type AppSession,
-  type ViewKey,
 } from "@/lib/access";
 import { startSessionRenewal } from "@/lib/pos-renew";
 import {
@@ -183,15 +182,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     }
 
+    // El superadmin es un rol de plataforma, no un rol de empleado del local.
+    // Para operar una sucursal desde el panel SaaS necesita una sesión local
+    // administrativa completa, sin degradarse a garzón ni quedar anónimo.
+    const { data: platformRole } = await supabase.rpc("saas_mi_rol");
+    if (platformRole === "superadmin") {
+      const next: AppSession = {
+        kind: "admin",
+        id: user.id,
+        name: user.email ?? cached?.name ?? "Usuario",
+        role: "admin",
+        platformRole: "superadmin",
+        views: DEFAULT_VIEWS.admin,
+      };
+      writeAdminCache(next);
+      setSession(next);
+      return next;
+    }
+
     const { data: who, error: whoError } = await supabase.rpc("pos_whoami");
     const me = (Array.isArray(who) ? who[0] : who) as
       { role?: string; views?: unknown; name?: string; kind?: string } | null | undefined;
 
     if (me?.role) {
-      const known = new Set<string>(VIEWS.map((v) => v.key));
-      const list = Array.isArray(me.views)
-        ? (me.views as string[]).filter((v): v is ViewKey => known.has(v))
-        : [];
+      const list = normalizeViews(me.views);
       const role = normalizeRole(me.role);
       // Techo del rol: vistas guardadas de más (o de un rol anterior) no valen.
       const propias = (list.length ? list : DEFAULT_VIEWS[role]).filter((v) =>
@@ -264,7 +278,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       id: row.staff_id,
       name: row.name,
       role: rol,
-      views: ((row.views ?? []) as ViewKey[]).filter((v) => dentroDelRol(rol, v)),
+      views: normalizeViews(row.views).filter((v) => dentroDelRol(rol, v)),
     };
     window.localStorage.setItem(STAFF_KEY(), JSON.stringify(next));
     setSession(next);
@@ -457,13 +471,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           id: row.id,
           name: row.name,
           role: row.role,
-          views: (row.views ?? []) as ViewKey[],
+          views: normalizeViews(row.views),
           sucursalSlug: row.sucursal_slug ?? null,
           sucursalNombre: row.sucursal_nombre ?? null,
         };
         if (next.sucursalSlug) {
           // URL wins over storage for tenant keys; switch it before saving the token.
-          window.history.replaceState(window.history.state, "", entryUrl("/ingreso", next.sucursalSlug));
+          window.history.replaceState(
+            window.history.state,
+            "",
+            entryUrl("/ingreso", next.sucursalSlug),
+          );
           entrarASucursal({
             slug: next.sucursalSlug,
             nombre: next.sucursalNombre ?? next.sucursalSlug,

@@ -22,6 +22,40 @@ export function CloseConfirmModal({ close, esperado, porRevisar }: Props) {
         <p className="text-ink/70">
           Revisa el cuadre antes de cerrar. Después del corte no se puede editar lo contado.
         </p>
+        {close.openTables.length > 0 && (
+          <div role="alert" className="rounded-xl border-2 border-ink bg-butter px-3 py-2">
+            <p className="font-semibold">
+              Primero debes resolver {close.openTables.length} mesa(s) abierta(s).
+            </p>
+            <p className="mt-1 text-[12px] text-ink/70">
+              Una mesa huérfana se libera sin cobro: su pedido se anula, sus comandas salen de
+              cocina y queda registrada en la auditoría. Las mesas por pagar deben cobrarse antes.
+            </p>
+            <div className="mt-2 space-y-1.5">
+              {close.openTables.map((table) => (
+                <div key={table.id} className="flex items-center justify-between gap-2 text-[12px]">
+                  <span className="font-semibold">
+                    Mesa {table.code} · {table.status === "por_pagar" ? "por pagar" : "abierta"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void close.liberarMesa(table.id)}
+                    className="shrink-0 rounded-lg border-2 border-ink bg-coral px-2 py-1 text-[11px] font-semibold text-coral-foreground"
+                  >
+                    Liberar sin cobro
+                  </button>
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => void close.liberarMesasAbiertas()}
+              className="mt-2 w-full rounded-lg border-2 border-ink bg-ink px-2 py-1.5 text-[11px] font-semibold text-canvas"
+            >
+              Liberar todas sin cobro
+            </button>
+          </div>
+        )}
         <div className="space-y-1">
           {METHODS.map((m) => (
             <div key={m} className="flex items-center justify-between">
@@ -71,6 +105,7 @@ export function CloseConfirmModal({ close, esperado, porRevisar }: Props) {
           </button>
           <BusyButton
             onClick={close.cerrar}
+            disabled={close.openTables.length > 0}
             className="flex-1 rounded-xl border-2 border-ink bg-coral px-3 py-2 text-sm font-semibold text-coral-foreground"
           >
             Cerrar caja

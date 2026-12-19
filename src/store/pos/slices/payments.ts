@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { flushLogs, logMoney } from "@/lib/logs";
 import { enqueueOp, isNetworkFailure, isOffline, reportNetwork } from "@/lib/offline-queue";
 import { failPos, getPosToken } from "@/lib/pos-session";
+import { sucursalSlug } from "@/lib/sucursal";
 import { REVIEW_TAG, type Payment } from "@/lib/pos-data";
 import { useCash } from "@/store/cash-store";
 
@@ -12,6 +13,7 @@ import type { PaymentsSlice, PosSlice } from "../types";
 const rows = (data: unknown): DbRow[] => (Array.isArray(data) ? (data as DbRow[]) : []);
 const firstRow = (data: unknown): DbRow | null =>
   Array.isArray(data) ? ((data[0] as DbRow | undefined) ?? null) : ((data as DbRow | null) ?? null);
+let paymentsQueryGeneration = 0;
 
 /** Caja: cobros, anulaciones, historial de propinas y métricas por garzón. */
 export const createPaymentsSlice: PosSlice<PaymentsSlice> = (set, get) => ({
@@ -23,27 +25,35 @@ export const createPaymentsSlice: PosSlice<PaymentsSlice> = (set, get) => ({
 
   /* ---------------- historial de propinas (sucursal derivada del token) */
   loadHistory: async (days = 15) => {
+    const scope = sucursalSlug() ?? "";
+    const generation = paymentsQueryGeneration;
     set({ historyLoading: true });
     const res = await supabase.rpc("staff_history", {
       p_days: days,
       p_token: getPosToken(),
     });
     if (res.error) {
+      if (generation !== paymentsQueryGeneration || scope !== (sucursalSlug() ?? "")) return;
       set({ historyLoading: false });
       return;
     }
+    if (generation !== paymentsQueryGeneration || scope !== (sucursalSlug() ?? "")) return;
     set({ historyLoading: false, history: rows(res.data).map(mapPaymentRecord) });
   },
 
   /* --------------------------- métricas por garzón (RPC staff_stats) */
   loadStaffStats: async (days = 15) => {
+    const scope = sucursalSlug() ?? "";
+    const generation = paymentsQueryGeneration;
     set({ staffStatsLoading: true });
     const res = await supabase.rpc("staff_stats", { p_days: days, p_token: getPosToken() });
     if (res.error) {
       // La vista cae al cálculo local (metricsByWaiter sobre history).
+      if (generation !== paymentsQueryGeneration || scope !== (sucursalSlug() ?? "")) return;
       set({ staffStatsLoading: false });
       return;
     }
+    if (generation !== paymentsQueryGeneration || scope !== (sucursalSlug() ?? "")) return;
     set({ staffStatsLoading: false, staffStats: rows(res.data).map(mapWaiterMetrics) });
   },
 
@@ -223,3 +233,9 @@ export const createPaymentsSlice: PosSlice<PaymentsSlice> = (set, get) => ({
     void useCash.getState().load();
   },
 });
+
+if (typeof window !== "undefined") {
+  window.addEventListener("bjresto:tenant-change", () => {
+    paymentsQueryGeneration += 1;
+  });
+}

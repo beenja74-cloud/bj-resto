@@ -46,6 +46,7 @@ import { AccesosSucursal } from "@/components/pos/saas/AccesosSucursal";
 import { EnlacesSucursal } from "@/components/pos/saas/EnlacesSucursal";
 import { CartaPersonalizacionPanel } from "@/components/pos/saas/CartaPersonalizacionPanel";
 import { SecurityAlertsPanel } from "@/components/pos/saas/SecurityAlertsPanel";
+import { QaAccessViewer } from "@/components/pos/saas/QaAccessViewer";
 import { NuevoCliente } from "@/components/pos/saas/NuevoCliente";
 import { CookingLoader, LoadingBar, SyncOverlay, TabSkeleton } from "@/components/pos/Loaders";
 import { SkinPicker } from "@/components/pos/SkinPicker";
@@ -932,6 +933,7 @@ type Pestana =
   | "ingresos"
   | "equipo"
   | "cuentas"
+  | "qa"
   | "registros"
   | "seguridad";
 
@@ -945,6 +947,7 @@ const PESTANAS: { id: Pestana; texto: string; icono: typeof Store }[] = [
   { id: "ingresos", texto: "Ingresos SaaS", icono: CircleDollarSign },
   { id: "equipo", texto: "Equipo y accesos", icono: Users },
   { id: "cuentas", texto: "Cuentas del panel", icono: ShieldCheck },
+  { id: "qa", texto: "QA de accesos", icono: ShieldCheck },
   { id: "registros", texto: "Registros", icono: ScrollText },
   { id: "seguridad", texto: "Seguridad", icono: ShieldAlert },
 ];
@@ -1254,6 +1257,12 @@ function SaasPanel() {
       {pestana === "clientes" && <ClientesSaasPanel />}
       {pestana === "ingresos" && <IngresosSaasPanel />}
       {pestana === "cuentas" && <CuentasPanel rol={rol} sucursales={filas} />}
+      {pestana === "qa" &&
+        (rol === "superadmin" ? (
+          <QaAccessViewer sucursales={filas} />
+        ) : (
+          <div className={card}>Sólo el DevTeam superadmin puede consultar el visualizador QA.</div>
+        ))}
       {pestana === "registros" && <RegistrosSaas sucursales={filas} />}
       {pestana === "seguridad" &&
         (rol === "superadmin" ? (

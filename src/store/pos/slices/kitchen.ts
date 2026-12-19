@@ -19,6 +19,15 @@ import { fail, softUpdate } from "../helpers";
 import { buildConsumptionPlan, groupByStation, nextStock } from "../logic";
 import type { KitchenSlice, PosGet, PosSet, PosSlice } from "../types";
 
+function missingKitchenColumns(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return (
+    error.code === "PGRST204" ||
+    error.code === "42703" ||
+    /column .* does not exist|Could not find the .* column/i.test(error.message ?? "")
+  );
+}
+
 /**
  * Descuenta del inventario los insumos de una comanda entregada.
  *
@@ -182,7 +191,9 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
         .from("kitchen_tickets")
         .upsert(rows, { onConflict: "batch_id", ignoreDuplicates: true });
       if (ins.error) {
-        // Base sin batch_id/priority todavía (falta correr supabase/pos-offline.sql).
+        // Sólo una base antigua puede usar el contrato previo. Un 42501 no es
+        // compatibilidad: debe mostrarse como permiso/migración pendiente.
+        if (!missingKitchenColumns(ins.error)) fail(ins.error);
         fail(
           (
             await supabase

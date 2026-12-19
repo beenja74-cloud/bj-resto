@@ -334,6 +334,7 @@ export interface SaasEmpleado {
   active: boolean;
   tiene_pin: boolean;
   rut_configurado: boolean;
+  email: string | null;
   created_at: string;
 }
 
@@ -350,14 +351,23 @@ export async function crearEmpleado(opts: {
   pin: string;
   rut: string;
   views?: string[];
-}): Promise<void> {
-  const { error } = await supabase.rpc("saas_staff_crear", {
+}): Promise<string> {
+  const { data, error } = await supabase.rpc("saas_staff_crear", {
     p_sucursal: opts.sucursalId,
     p_nombre: opts.nombre,
     p_rol: opts.rol,
     p_pin: opts.pin,
     p_views: opts.views ?? null,
     p_rut: opts.rut,
+  });
+  if (error) throw new Error(error.message);
+  return String(data);
+}
+
+export async function guardarCorreoEmpleado(staffId: string, correo: string): Promise<void> {
+  const { error } = await supabase.rpc("saas_staff_correo_guardar", {
+    p_staff: staffId,
+    p_correo: correo,
   });
   if (error) throw new Error(error.message);
 }
@@ -413,6 +423,8 @@ export interface SucursalPublica {
   restaurante: string;
   restaurante_id: string | null;
   activa: boolean;
+  archivada: boolean;
+  restaurante_archivado: boolean;
   dia_pagado: boolean;
   logo_url: string | null;
   color: string | null;
@@ -435,37 +447,50 @@ export interface SucursalPublica {
   landing_mostrar_otros: boolean;
 }
 
+const MARCADOR_LOCAL_NO_PUBLICO =
+  /(?:^|[^a-z0-9])(?:test|testing|demo|prueba|ejemplo|deprecated|deprecado|obsoleto|obsolete)(?:$|[^a-z0-9])/i;
+
 export async function fetchSucursalesPublicas(): Promise<SucursalPublica[]> {
   const { data, error } = await supabase.rpc("saas_sucursales_publicas");
   if (error) return [];
   // Las bases que todavía no corrieron el archivo 80 no devuelven logo ni
   // color: los completamos vacíos para que la portada siga funcionando.
-  return ((data as Partial<SucursalPublica>[] | null) ?? []).map((r) => ({
-    slug: String(r.slug ?? ""),
-    nombre: String(r.nombre ?? ""),
-    restaurante: String(r.restaurante ?? ""),
-    restaurante_id: r.restaurante_id ?? null,
-    activa: r.activa !== false,
-    dia_pagado: r.dia_pagado === true,
-    logo_url: r.logo_url ?? null,
-    color: r.color ?? null,
-    direccion: r.direccion ?? null,
-    comuna: r.comuna ?? null,
-    // Bases sin el archivo 96: todos visibles y sin orden propio.
-    portada_visible: r.portada_visible !== false,
-    portada_orden: Number(r.portada_orden ?? 0),
-    // Bases sin el archivo 98: sin letras propias.
-    fuente_titulos: r.fuente_titulos ?? null,
-    fuente_texto: r.fuente_texto ?? null,
-    landing_titulo: r.landing_titulo ?? null,
-    landing_bajada: r.landing_bajada ?? null,
-    landing_insignia: r.landing_insignia ?? null,
-    landing_tarjeta_titulo: r.landing_tarjeta_titulo ?? null,
-    landing_tarjeta_bajada: r.landing_tarjeta_bajada ?? null,
-    landing_fondo_url: r.landing_fondo_url ?? null,
-    landing_fondo_color: r.landing_fondo_color ?? null,
-    landing_mostrar_otros: r.landing_mostrar_otros !== false,
-  }));
+  return ((data as Partial<SucursalPublica>[] | null) ?? [])
+    .map((r) => ({
+      slug: String(r.slug ?? ""),
+      nombre: String(r.nombre ?? ""),
+      restaurante: String(r.restaurante ?? ""),
+      restaurante_id: r.restaurante_id ?? null,
+      activa: r.activa !== false,
+      archivada: r.archivada === true,
+      restaurante_archivado: r.restaurante_archivado === true,
+      dia_pagado: r.dia_pagado === true,
+      logo_url: r.logo_url ?? null,
+      color: r.color ?? null,
+      direccion: r.direccion ?? null,
+      comuna: r.comuna ?? null,
+      // Bases sin el archivo 96: todos visibles y sin orden propio.
+      portada_visible: r.portada_visible !== false,
+      portada_orden: Number(r.portada_orden ?? 0),
+      // Bases sin el archivo 98: sin letras propias.
+      fuente_titulos: r.fuente_titulos ?? null,
+      fuente_texto: r.fuente_texto ?? null,
+      landing_titulo: r.landing_titulo ?? null,
+      landing_bajada: r.landing_bajada ?? null,
+      landing_insignia: r.landing_insignia ?? null,
+      landing_tarjeta_titulo: r.landing_tarjeta_titulo ?? null,
+      landing_tarjeta_bajada: r.landing_tarjeta_bajada ?? null,
+      landing_fondo_url: r.landing_fondo_url ?? null,
+      landing_fondo_color: r.landing_fondo_color ?? null,
+      landing_mostrar_otros: r.landing_mostrar_otros !== false,
+    }))
+    .filter(
+      (local) =>
+        local.activa &&
+        !local.archivada &&
+        !local.restaurante_archivado &&
+        !MARCADOR_LOCAL_NO_PUBLICO.test(`${local.slug} ${local.nombre} ${local.restaurante}`),
+    );
 }
 
 export interface LandingSucursal {

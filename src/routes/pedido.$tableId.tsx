@@ -78,11 +78,15 @@ function PedidoPage() {
 
   if (!table) {
     return (
-      <AppShell view="mesas" title="Toma de pedido" backTo="/">
+      <AppShell view="mesas" title="Toma de pedido" backTo="/app/mesas">
         <div className="grid flex-1 place-items-center p-6 text-center">
           <div className="max-w-sm space-y-3">
             <h1 className="font-display text-xl font-semibold">
-              {posLoading || (!posLoaded && !posError) ? "Cargando la mesa…" : posError ? "No pudimos cargar la mesa" : "No encontramos esta mesa"}
+              {posLoading || (!posLoaded && !posError)
+                ? "Cargando la mesa…"
+                : posError
+                  ? "No pudimos cargar la mesa"
+                  : "No encontramos esta mesa"}
             </h1>
             <p className="text-sm text-ink/60" role="status">
               {posLoading || (!posLoaded && !posError)
@@ -92,7 +96,7 @@ function PedidoPage() {
                   : "El enlace puede estar desactualizado o la mesa pertenece a otro local."}
             </p>
             <Button asChild variant="outline">
-              <Link to="/">Volver al mapa de mesas</Link>
+              <Link to="/app/mesas">Volver al mapa de mesas</Link>
             </Button>
           </div>
         </div>
@@ -108,7 +112,7 @@ function PedidoPage() {
             <p className="font-display text-xl font-semibold">Mesa de otro garzón</p>
             <p className="text-sm text-ink/60">{tableBlockedMessage(base.ownerName)}</p>
             <button
-              onClick={() => void navigate({ to: "/" })}
+              onClick={() => void navigate({ to: "/app/mesas" })}
               className="pop rounded-xl border-2 border-ink bg-card px-4 py-2 text-sm font-semibold"
             >
               Volver al mapa de mesas
@@ -120,7 +124,7 @@ function PedidoPage() {
   }
 
   return (
-    <AppShell view="mesas" title={`Pedido · Mesa ${table.code}`} backTo="/">
+    <AppShell view="mesas" title={`Pedido · Mesa ${table.code}`} backTo="/app/mesas">
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <section
           className={`min-w-0 flex-1 overflow-auto p-2 sm:p-4 ${

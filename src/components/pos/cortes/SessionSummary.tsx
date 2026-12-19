@@ -131,6 +131,20 @@ export function SessionSummary({ data, close }: { data: CashSessions; close: Cas
 
       {isOpen ? (
         <div className="mt-4 space-y-3">
+          {data.openTables.length > 0 && (
+            <div
+              role="alert"
+              className="rounded-xl border-2 border-ink bg-butter/70 px-3 py-2 text-sm"
+            >
+              <p className="font-semibold">
+                No puedes cerrar la caja todavía: hay {data.openTables.length} mesa(s) abierta(s).
+              </p>
+              <p className="mt-1 text-xs text-ink/70">
+                Cobra las mesas por pagar o resuelve las mesas huérfanas desde la confirmación de
+                cierre.
+              </p>
+            </div>
+          )}
           <CashCount
             counts={close.denoms}
             onChange={close.setDenoms}

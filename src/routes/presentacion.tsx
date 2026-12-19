@@ -40,26 +40,42 @@ export const Route = createFileRoute("/presentacion")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "BJresto · Software de gestión para restaurantes, cafés y bares" },
+      { title: "Software para restaurantes, cafés y bares | BJresto" },
       {
         name: "description",
         content:
-          "Software para restaurantes, cafés y bares: carta QR, reservas para empresas y cumpleaños, landing tipo blog, eventos, promociones, tarjeta de beneficios, POS, caja, inventario y finanzas.",
+          "Sistema de gestión para restaurantes, cafés y bares: conecta carta QR, pedidos, cocina, caja e inventario. Solicita una demo de BJresto.",
       },
       { name: "robots", content: "index, follow" },
       {
         name: "keywords",
         content:
-          "software para restaurantes, sistema de gestión gastronómica, POS para restaurantes, carta QR, reservas para empresas, reservas para cumpleaños, agenda de eventos, tarjeta de beneficios para clientes, fidelización gastronómica, control de inventario gastronómico, caja y mesas",
+          "software para restaurantes, sistema de gestión para restaurantes, POS para restaurantes, carta QR, software para cafés y bares",
       },
-      { property: "og:title", content: "BJresto · Gestión integral para restaurantes" },
+      { property: "og:title", content: "Software para restaurantes, cafés y bares | BJresto" },
       {
         property: "og:description",
         content:
-          "Carta QR, landing tipo blog, reservas corporativas y para celebraciones, eventos, tarjeta de beneficios y gestión integral para restaurantes.",
+          "Sistema de gestión para restaurantes, cafés y bares: conecta carta QR, pedidos, cocina, caja e inventario. Solicita una demo de BJresto.",
+      },
+      { property: "og:url", content: "https://bjresto.lovable.app/" },
+      { property: "og:site_name", content: "BJresto" },
+      {
+        property: "og:image",
+        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+      },
+      { name: "twitter:title", content: "Software para restaurantes, cafés y bares | BJresto" },
+      {
+        name: "twitter:description",
+        content:
+          "Sistema de gestión para restaurantes, cafés y bares: conecta carta QR, pedidos, cocina, caja e inventario. Solicita una demo de BJresto.",
+      },
+      {
+        name: "twitter:image",
+        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
       },
     ],
-    links: [{ rel: "canonical", href: "/presentacion" }],
+    links: [{ rel: "canonical", href: "https://bjresto.lovable.app/" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -955,7 +971,7 @@ function CreatorSignature({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function PresentacionPage() {
+export function PresentacionPage() {
   const [index, setIndex] = useState(0);
   const [visualVariant, setVisualVariant] = useState(0);
   const total = slideLabels.length;
@@ -1007,7 +1023,7 @@ function PresentacionPage() {
           <Sparkles className="size-3" /> El sistema operativo de tu restaurante
         </div>
         <h1 className="mt-4 font-display text-5xl font-bold leading-none sm:text-6xl lg:text-7xl">
-          BJresto<span className="text-coral">.</span>
+          Software para restaurantes, cafés y bares<span className="text-coral">.</span>
         </h1>
         <p className="mt-3 max-w-md font-display text-2xl font-bold leading-tight sm:text-3xl">
           Menos piezas sueltas. Más restaurante.

@@ -4,7 +4,6 @@ import { isOffline, newLocalId, runOrQueue } from "@/lib/offline-queue";
 
 import { fail } from "../helpers";
 import { planAutoBalance } from "../logic";
-import { str } from "../mappers";
 import type { PosSlice, TablesSlice } from "../types";
 
 /**
@@ -17,16 +16,9 @@ import type { PosSlice, TablesSlice } from "../types";
  * navegador—, el rol se valida en el servidor y los errores llegan con un
  * mensaje entendible («la mesa tiene un pedido abierto»).
  *
- * Si esa función todavía no está instalada, se vuelve al camino antiguo para
- * no dejar la pantalla inservible.
+ * Si falta la migración, se muestra el error del contrato canónico: no se
+ * vuelve a mutaciones directas que podrían saltarse el alcance por sucursal.
  */
-function noInstalada(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  const code = error.code ?? "";
-  const message = error.message ?? "";
-  return code === "PGRST202" || /Could not find the function|does not exist/i.test(message);
-}
-
 /** Salón: sectores, mesas, apertura y reparto de garzones. */
 export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
   sections: [],
@@ -38,13 +30,7 @@ export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
       p_mesas: 0,
       p_sillas: 4,
     });
-    if (noInstalada(error)) {
-      fail(
-        (await supabase.from("sections").insert({ name, sort: get().sections.length + 1 })).error,
-      );
-    } else {
-      fail(error);
-    }
+    fail(error);
     await get().load();
   },
 
@@ -57,32 +43,7 @@ export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
       p_prefijo: prefix ?? null,
     });
 
-    if (noInstalada(error)) {
-      const creado = await supabase
-        .from("sections")
-        .insert({ name, sort: get().sections.length + 1 })
-        .select("id")
-        .single();
-      fail(creado.error);
-      const sectionId = str((creado.data as Record<string, unknown> | null)?.["id"]);
-      if (count > 0) {
-        const base = (prefix ?? name.trim().charAt(0) ?? "M").toUpperCase();
-        const existing = new Set(get().tables.map((t) => t.code.toUpperCase()));
-        const rows: { code: string; section_id: string; seats: number }[] = [];
-        let n = 1;
-        while (rows.length < count) {
-          const code = `${base}${n}`;
-          if (!existing.has(code.toUpperCase())) {
-            rows.push({ code, section_id: sectionId, seats: Math.max(1, seats) });
-            existing.add(code.toUpperCase());
-          }
-          n += 1;
-        }
-        fail((await supabase.from("restaurant_tables").insert(rows)).error);
-      }
-    } else {
-      fail(error);
-    }
+    fail(error);
     await get().load();
   },
 
@@ -102,11 +63,7 @@ export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
 
   deleteSection: async (id) => {
     const { error } = await supabase.rpc("pos_sector_eliminar", { p_id: id });
-    if (noInstalada(error)) {
-      fail((await supabase.from("sections").delete().eq("id", id)).error);
-    } else {
-      fail(error);
-    }
+    fail(error);
     await get().load();
   },
 
@@ -116,17 +73,7 @@ export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
       p_sector: sectionId || null,
       p_sillas: seats,
     });
-    if (noInstalada(error)) {
-      fail(
-        (
-          await supabase
-            .from("restaurant_tables")
-            .insert({ code, section_id: sectionId || null, seats })
-        ).error,
-      );
-    } else {
-      fail(error);
-    }
+    fail(error);
     await get().load();
   },
 
@@ -142,11 +89,7 @@ export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
 
   deleteTable: async (id) => {
     const { error } = await supabase.rpc("pos_mesa_eliminar", { p_id: id });
-    if (noInstalada(error)) {
-      fail((await supabase.from("restaurant_tables").delete().eq("id", id)).error);
-    } else {
-      fail(error);
-    }
+    fail(error);
     await get().load();
   },
 

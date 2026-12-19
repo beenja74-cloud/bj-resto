@@ -47,6 +47,7 @@ function CortesPage() {
     active: data.active,
     summary: data.summary,
     porRevisar: data.porRevisar,
+    openTables: data.openTables,
   });
   const movement = useCashMovement(data.actor);
   const handover = useCashHandover(data.actor, data.staff);

@@ -41,6 +41,7 @@ import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as TrabajaConNosotrosRouteImport } from './routes/trabaja-con-nosotros'
 import { Route as TumarcaRouteImport } from './routes/tumarca'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as AppMesasRouteImport } from './routes/app.mesas'
 import { Route as CSucursalRouteImport } from './routes/c.$sucursal'
 import { Route as CartaIndexRouteImport } from './routes/carta.index'
 import { Route as CartaSucursalRouteImport } from './routes/carta.$sucursal'
@@ -209,6 +210,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppMesasRoute = AppMesasRouteImport.update({
+  id: '/app/mesas',
+  path: '/app/mesas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CSucursalRoute = CSucursalRouteImport.update({
   id: '/c/$sucursal',
   path: '/c/$sucursal',
@@ -280,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/trabaja-con-nosotros': typeof TrabajaConNosotrosRoute
   '/tumarca': typeof TumarcaRoute
   '/api/health': typeof ApiHealthRoute
+  '/app/mesas': typeof AppMesasRoute
   '/c/$sucursal': typeof CSucursalRoute
   '/carta/$sucursal': typeof CartaSucursalRoute
   '/pedido/$tableId': typeof PedidoTableIdRoute
@@ -321,6 +328,7 @@ export interface FileRoutesByTo {
   '/trabaja-con-nosotros': typeof TrabajaConNosotrosRoute
   '/tumarca': typeof TumarcaRoute
   '/api/health': typeof ApiHealthRoute
+  '/app/mesas': typeof AppMesasRoute
   '/c/$sucursal': typeof CSucursalRoute
   '/carta/$sucursal': typeof CartaSucursalRoute
   '/pedido/$tableId': typeof PedidoTableIdRoute
@@ -363,6 +371,7 @@ export interface FileRoutesById {
   '/trabaja-con-nosotros': typeof TrabajaConNosotrosRoute
   '/tumarca': typeof TumarcaRoute
   '/api/health': typeof ApiHealthRoute
+  '/app/mesas': typeof AppMesasRoute
   '/c/$sucursal': typeof CSucursalRoute
   '/carta/$sucursal': typeof CartaSucursalRoute
   '/pedido/$tableId': typeof PedidoTableIdRoute
@@ -406,6 +415,7 @@ export interface FileRouteTypes {
     | '/trabaja-con-nosotros'
     | '/tumarca'
     | '/api/health'
+    | '/app/mesas'
     | '/c/$sucursal'
     | '/carta/$sucursal'
     | '/pedido/$tableId'
@@ -447,6 +457,7 @@ export interface FileRouteTypes {
     | '/trabaja-con-nosotros'
     | '/tumarca'
     | '/api/health'
+    | '/app/mesas'
     | '/c/$sucursal'
     | '/carta/$sucursal'
     | '/pedido/$tableId'
@@ -488,6 +499,7 @@ export interface FileRouteTypes {
     | '/trabaja-con-nosotros'
     | '/tumarca'
     | '/api/health'
+    | '/app/mesas'
     | '/c/$sucursal'
     | '/carta/$sucursal'
     | '/pedido/$tableId'
@@ -530,6 +542,7 @@ export interface RootRouteChildren {
   TrabajaConNosotrosRoute: typeof TrabajaConNosotrosRoute
   TumarcaRoute: typeof TumarcaRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  AppMesasRoute: typeof AppMesasRoute
   CSucursalRoute: typeof CSucursalRoute
   CartaSucursalRoute: typeof CartaSucursalRoute
   PedidoTableIdRoute: typeof PedidoTableIdRoute
@@ -765,6 +778,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/mesas': {
+      id: '/app/mesas'
+      path: '/app/mesas'
+      fullPath: '/app/mesas'
+      preLoaderRoute: typeof AppMesasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/c/$sucursal': {
       id: '/c/$sucursal'
       path: '/c/$sucursal'
@@ -850,6 +870,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrabajaConNosotrosRoute: TrabajaConNosotrosRoute,
   TumarcaRoute: TumarcaRoute,
   ApiHealthRoute: ApiHealthRoute,
+  AppMesasRoute: AppMesasRoute,
   CSucursalRoute: CSucursalRoute,
   CartaSucursalRoute: CartaSucursalRoute,
   PedidoTableIdRoute: PedidoTableIdRoute,

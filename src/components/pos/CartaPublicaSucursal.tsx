@@ -54,9 +54,9 @@ export function CartaPublicaSucursal({ sucursal }: { sucursal: string }) {
           <p className="text-sm text-ink/60">
             Revisa el código QR o pídele al garzón el enlace de la carta.
           </p>
-          <div className="flex justify-center gap-4 pt-2 text-sm font-bold">
-            <Link to="/presentacion" className="underline underline-offset-2">Ir al inicio</Link>
-          </div>
+          <p className="pt-2 text-xs font-semibold text-ink/55">
+            Pídele al local un enlace actualizado.
+          </p>
         </div>
       </div>
     );
@@ -64,24 +64,32 @@ export function CartaPublicaSucursal({ sucursal }: { sucursal: string }) {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 border-b-2 border-ink bg-canvas px-4 py-2 text-[11px] font-semibold text-ink sm:px-6">
+      <div
+        className={`flex items-center justify-between gap-3 border-b-2 border-ink bg-canvas px-4 py-2 text-[11px] font-semibold text-ink sm:px-6 ${sucursal === "bdm-lounge" ? "carta-bdm-topbar" : ""}`}
+      >
         <span aria-hidden />
         <Link
           to="/restaurante/$sucursal"
           params={{ sucursal }}
-          className="font-bold text-coral underline underline-offset-2"
+          className="font-bold text-ink underline underline-offset-2"
         >
-          Ver landing del local
+          Volver al local
         </Link>
       </div>
-      {local && (
+      {local && sucursal !== "bdm-lounge" && (
         <div className="border-b-2 border-ink bg-card px-3 py-1.5 text-center text-[11px] font-semibold text-ink sm:px-6">
           {local.restaurante} · {local.nombre}
         </div>
       )}
-      <SeasonalBanner surface="carta" slug={sucursal} compact />
-      {local && <LocalAgenda key={sucursal} slug={sucursal} compact />}
-      <CartaView />
+      {sucursal !== "bdm-lounge" && <SeasonalBanner surface="carta" slug={sucursal} compact />}
+      {local && sucursal !== "bdm-lounge" && (
+        <LocalAgenda key={sucursal} slug={sucursal} compact />
+      )}
+      <CartaView sucursal={sucursal} />
+      {sucursal === "bdm-lounge" && <SeasonalBanner surface="carta" slug={sucursal} compact />}
+      {local && sucursal === "bdm-lounge" && (
+        <LocalAgenda key={sucursal} slug={sucursal} compact />
+      )}
     </>
   );
 }

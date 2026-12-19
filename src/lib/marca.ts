@@ -454,9 +454,11 @@ export async function fetchMarca(): Promise<Marca | null> {
 
 /**
  * Guarda la marca para todo el servicio. Devuelve `true` si la base la
- * aceptó; sólo el equipo dueño tiene permiso.
+ * aceptó; pueden hacerlo superadmin y administradores/dueños del tenant.
  */
-export async function guardarMarca(m: Marca): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function guardarMarca(
+  m: Marca,
+): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
     const { supabase } = await import("@/integrations/supabase/client");
     const { error } = await supabase.from("saas_estilo").upsert(
@@ -480,9 +482,10 @@ export async function guardarMarca(m: Marca): Promise<{ ok: true } | { ok: false
       { onConflict: "id" },
     );
     if (error) {
-      const message = error.code === "42501"
-        ? "No tienes permisos de superadmin para cambiar la marca. Cierra sesión y vuelve a entrar con la cuenta dueña."
-        : `No se pudo guardar la marca: ${error.message}`;
+      const message =
+        error.code === "42501"
+          ? "Tu cuenta no tiene permisos para cambiar la marca. Necesitas ser administrador o dueño del tenant, o superadmin de plataforma."
+          : `No se pudo guardar la marca: ${error.message}`;
       return { ok: false, message };
     }
     guardarCopia(m);
@@ -491,6 +494,9 @@ export async function guardarMarca(m: Marca): Promise<{ ok: true } | { ok: false
       window.dispatchEvent(new CustomEvent(MARCA_EVENT, { detail: m }));
     return { ok: true };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : "No se pudo guardar la marca." };
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : "No se pudo guardar la marca.",
+    };
   }
 }

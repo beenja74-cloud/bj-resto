@@ -4,6 +4,7 @@ import { AppShell } from "@/components/pos/AppShell";
 import { TabSkeleton } from "@/components/pos/Loaders";
 import { esJefe } from "@/lib/access";
 import { useAuth } from "@/lib/auth-context";
+import { entryDestination } from "@/lib/entry-routing";
 import { whatsappUrl } from "@/components/soporte/WhatsAppSoporte";
 import { MessageCircle } from "lucide-react";
 
@@ -96,14 +97,20 @@ type TabKey = (typeof TABS)[number]["key"];
 function AdminPage() {
   const { session } = useAuth();
   const { tab: urlTab } = Route.useSearch();
-  const navigate = useNavigate({ from: Route.fullPath });
+  const navigate = useNavigate();
+  const routeNavigate = useNavigate({ from: Route.fullPath });
   // Pintado optimista: el clic cambia la pestaña al instante y la URL se
   // sincroniza después; si la URL cambia (atrás/adelante), manda ella.
   const [tab, setTab] = useState<TabKey>(urlTab);
   useEffect(() => setTab(urlTab), [urlTab]);
+  useEffect(() => {
+    if (session && (!esJefe(session) || session.kind !== "admin")) {
+      void navigate({ to: entryDestination(session), replace: true });
+    }
+  }, [session, navigate]);
   const openTab = (key: TabKey) => {
     setTab(key);
-    void navigate({ search: { tab: key }, replace: true });
+    void routeNavigate({ search: { tab: key }, replace: true });
   };
   const isAdmin = esJefe(session) && session?.kind === "admin";
   const puedeGestionarPersonal = esJefe(session);
@@ -118,8 +125,8 @@ function AdminPage() {
               onClick={() => openTab(t.key)}
               onMouseEnter={() => void loaders[t.key]()}
               onTouchStart={() => void loaders[t.key]()}
-              className={`min-h-11 shrink-0 rounded-xl border-2 border-ink px-3 py-1.5 text-xs font-semibold transition-transform hover:-translate-y-px sm:min-h-0 sm:text-sm ${
-                tab === t.key ? "bg-ink text-canvas" : "bg-card"
+              className={`min-h-11 shrink-0 rounded-xl border-2 border-ink px-3 py-1.5 text-xs font-semibold transition-[background-color,transform] hover:-translate-y-px hover:bg-butter/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:min-h-0 sm:text-sm ${
+                tab === t.key ? "bg-ink text-canvas hover:bg-ink" : "bg-card text-ink"
               }`}
             >
               {t.label}

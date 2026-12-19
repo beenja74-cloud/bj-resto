@@ -2,13 +2,25 @@ import { StaffEntryShare } from "@/components/pos/StaffEntryShare";
 import { anyErrorMessage } from "@/lib/db-errors";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { KeyRound, Lock, Power, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
+import {
+  Eye,
+  KeyRound,
+  Lock,
+  Mail,
+  Power,
+  ShieldCheck,
+  Trash2,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
 import {
   cambiarPinEmpleado,
   crearEmpleado,
   eliminarEmpleado,
   fetchEquipo,
   guardarEmpleado,
+  guardarCorreoEmpleado,
   guardarRutEmpleado,
   guardarPlan,
   guardarVistas,
@@ -60,7 +72,9 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
   const [rolNuevo, setRolNuevo] = useState<AppRole>("garzon");
   const [pinNuevo, setPinNuevo] = useState("");
   const [rutNuevo, setRutNuevo] = useState("");
+  const [correoNuevo, setCorreoNuevo] = useState("");
   const [permisos, setPermisos] = useState<string | null>(null);
+  const [perfil, setPerfil] = useState<string | null>(null);
   const cargar = async () => {
     try {
       setFilas(await fetchEquipo(sucursalId));
@@ -112,7 +126,7 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
   const crear = () =>
     accion(async () => {
       if (!nombreNuevo.trim()) throw new Error("Escribe el nombre");
-      await crearEmpleado({
+      const staffId = await crearEmpleado({
         sucursalId,
         nombre: sanitizeTransportText(nombreNuevo, SENSITIVE_INPUT_LIMITS.name).trim(),
         rol: rolNuevo,
@@ -120,9 +134,11 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
         rut: sanitizeTransportText(rutNuevo, SENSITIVE_INPUT_LIMITS.rut),
         views: DEFAULT_VIEWS[rolNuevo],
       });
+      if (correoNuevo.trim()) await guardarCorreoEmpleado(staffId, correoNuevo.trim());
       setNombreNuevo("");
       setPinNuevo("");
       setRutNuevo("");
+      setCorreoNuevo("");
       setNuevo(false);
     }, "Persona agregada");
 
@@ -142,6 +158,15 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
     );
     if (!pin) return;
     void accion(() => cambiarPinEmpleado(f.id, pin), "PIN cambiado");
+  };
+
+  const asignarCorreo = (f: SaasEmpleado) => {
+    const value = window.prompt(`Correo de contacto de ${f.name}`, f.email ?? "");
+    if (value === null) return;
+    void accion(
+      () => guardarCorreoEmpleado(f.id, value.trim()),
+      value.trim() ? "Correo guardado" : "Correo quitado",
+    );
   };
 
   const borrar = (f: SaasEmpleado) => {
@@ -201,7 +226,7 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
       </div>
 
       {nuevo && (
-        <div className="grid gap-2 rounded-xl border-2 border-ink bg-canvas p-2 sm:grid-cols-5">
+        <div className="grid gap-2 rounded-xl border-2 border-ink bg-canvas p-2 sm:grid-cols-6">
           <input
             className={input}
             placeholder="Nombre"
@@ -228,6 +253,14 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
             onChange={(e) =>
               setRutNuevo(sanitizeTransportText(e.target.value, SENSITIVE_INPUT_LIMITS.rut))
             }
+          />
+          <input
+            className={input}
+            type="email"
+            autoComplete="email"
+            placeholder="Correo (opcional)"
+            value={correoNuevo}
+            onChange={(e) => setCorreoNuevo(e.target.value)}
           />
           <input
             className={input}
@@ -264,6 +297,7 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
                 <span className="block text-[11px] text-ink/60">
                   {ROLE_LABEL[f.role]} · {f.tiene_pin ? "con PIN" : "sin PIN"}
                   {` · ${f.rut_configurado ? "con RUT" : "falta RUT"}`}
+                  {` · ${f.email ? f.email : "sin correo"}`}
                   {f.active ? "" : " · apagado"}
                 </span>
               </span>
@@ -295,11 +329,20 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
               >
                 <ShieldCheck className="mr-1 inline size-3.5" /> Permisos
               </button>
+              <button
+                className={chip}
+                onClick={() => setPerfil((v) => (v === f.id ? null : f.id))}
+              >
+                <Eye className="mr-1 inline size-3.5" /> Perfil
+              </button>
               <button className={chip} disabled={busy} onClick={() => pedirPin(f)}>
                 <KeyRound className="mr-1 inline size-3.5" /> PIN
               </button>
               <button className={chip} disabled={busy} onClick={() => asignarRut(f)}>
                 RUT
+              </button>
+              <button className={chip} disabled={busy} onClick={() => asignarCorreo(f)}>
+                <Mail className="mr-1 inline size-3.5" /> Correo
               </button>
               <button
                 className={chip}
@@ -364,6 +407,61 @@ export function EquipoSucursal({ s, onChange }: { s: SaasSucursal; onChange?: ()
                     );
                   })}
                 </div>
+              </div>
+            )}
+
+            {perfil === f.id && (
+              <div className="mt-2 rounded-xl border-2 border-ink bg-canvas p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-display text-sm font-semibold">Ficha de {f.name}</p>
+                    <p className="text-[11px] text-ink/60">
+                      Información administrativa de esta persona y su acceso al local.
+                    </p>
+                  </div>
+                  <button
+                    className="rounded-lg border-2 border-ink bg-card p-1"
+                    onClick={() => setPerfil(null)}
+                    aria-label="Cerrar ficha"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+                <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+                  <div className="rounded-lg border border-ink/20 bg-card p-2">
+                    <dt className="font-semibold text-ink/55">Nombre y rol</dt>
+                    <dd className="mt-0.5 font-semibold">
+                      {f.name} · {ROLE_LABEL[f.role]}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-ink/20 bg-card p-2">
+                    <dt className="font-semibold text-ink/55">Correo de contacto</dt>
+                    <dd className="mt-0.5 break-all">{f.email || "Sin correo registrado"}</dd>
+                  </div>
+                  <div className="rounded-lg border border-ink/20 bg-card p-2">
+                    <dt className="font-semibold text-ink/55">PIN de acceso</dt>
+                    <dd className="mt-0.5">
+                      {f.tiene_pin ? "Configurado y protegido" : "No configurado"}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-ink/20 bg-card p-2">
+                    <dt className="font-semibold text-ink/55">RUT</dt>
+                    <dd className="mt-0.5">
+                      {f.rut_configurado ? "Registrado y protegido" : "No registrado"}
+                    </dd>
+                  </div>
+                  <div className="rounded-lg border border-ink/20 bg-card p-2 sm:col-span-2">
+                    <dt className="font-semibold text-ink/55">Estado y vistas</dt>
+                    <dd className="mt-0.5">
+                      {f.active ? "Activo" : "Apagado"} · {f.views.length || 0} vista(s) asignada(s)
+                    </dd>
+                  </div>
+                </dl>
+                <p className="mt-3 rounded-lg border border-ink/15 bg-card p-2 text-[11px] text-ink/65">
+                  Por seguridad, el PIN nunca se puede recuperar desde su hash y el RUT no se puede
+                  reconstruir desde su HMAC. Usa los botones <strong>PIN</strong> y <strong>RUT</strong>{" "}
+                  para restablecerlos o volver a registrarlos.
+                </p>
               </div>
             )}
           </div>

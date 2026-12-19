@@ -15,6 +15,7 @@ import {
   ClipboardCopy,
   CookingPot,
   Crown,
+  Globe2,
   KeyRound,
   Link2,
   Mail,
@@ -29,10 +30,11 @@ export interface EnlaceLocal {
   titulo: string;
   detalle: string;
   url: string;
-  icono: "carta" | "ingreso" | "salon" | "caja" | "cocina" | "tv" | "jefe";
+  icono: "landing" | "carta" | "ingreso" | "salon" | "caja" | "cocina" | "tv" | "jefe";
 }
 
 const ICONOS = {
+  landing: Globe2,
   carta: BookOpen,
   ingreso: KeyRound,
   salon: UtensilsCrossed,
@@ -44,6 +46,7 @@ const ICONOS = {
 
 /** Colores suaves por puerta, todos dentro de los tonos de la marca. */
 const TONOS: Record<EnlaceLocal["icono"], string> = {
+  landing: "bg-coral/15 text-coral",
   carta: "bg-brand/15 text-brand",
   ingreso: "bg-amber-400/15 text-amber-600",
   salon: "bg-emerald-400/15 text-emerald-600",
@@ -64,6 +67,12 @@ export function enlacesDeSucursal(origin: string, slug: string): EnlaceLocal[] {
   const base = origin.replace(/\/$/, "");
   const con = (ruta: string) => `${base}${ruta}${ruta.includes("?") ? "&" : "?"}sucursal=${slug}`;
   return [
+    {
+      titulo: "Landing del local",
+      detalle: "QR de bienvenida, promociones, ubicación y agenda.",
+      url: `${base}/restaurante/${slug}`,
+      icono: "landing",
+    },
     {
       titulo: "Carta del cliente",
       detalle: "QR de las mesas y para compartir por redes.",

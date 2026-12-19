@@ -22,6 +22,7 @@ export function useCashSessions() {
   const { session } = useAuth();
   const staff = usePos((s) => s.staff);
   const actor = usePos((s) => s.actor);
+  const tables = usePos((s) => s.tables);
   const { sessions, movements, handovers, payments, loading, error, load, subscribe } = useCash();
 
   useEffect(() => {
@@ -30,6 +31,7 @@ export function useCashSessions() {
   }, [load, subscribe]);
 
   const current = openSessionOf(sessions);
+  const openTables = useMemo(() => tables.filter((table) => table.status !== "libre"), [tables]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const active: CashSession | null =
     sessions.find((s) => s.id === selectedId) ?? current ?? sessions[0] ?? null;
@@ -85,6 +87,7 @@ export function useCashSessions() {
     sessionMovements,
     sessionHandovers,
     huerfanos,
+    openTables,
     summary,
     porRevisar,
     anulados,

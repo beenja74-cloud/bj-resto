@@ -6,17 +6,23 @@ import { ProductFaq } from "./presentacion";
 export const Route = createFileRoute("/preguntasfrecuentes")({
   head: () => ({
     meta: [
-      { title: "Preguntas frecuentes de BJresto · Guía" },
+      { title: "Preguntas frecuentes sobre BJresto | Restaurantes" },
       {
         name: "description",
         content:
-          "Respuestas sobre carta QR, mesas, pedidos, cocina, caja, inventario, reservas, fidelización y multi-sucursal en BJresto.",
+          "Encuentra respuestas sobre carta QR, pedidos, cocina, caja, inventario, reservas y multi-sucursal en BJresto, el software de gestión para restaurantes.",
+      },
+      {
+        name: "keywords",
+        content:
+          "preguntas frecuentes BJresto, software para restaurantes, sistema de gestión gastronómica, POS para restaurantes",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Preguntas frecuentes sobre BJresto" },
+      { property: "og:title", content: "Preguntas frecuentes sobre BJresto | Restaurantes" },
       {
         property: "og:description",
-        content: "Conoce cómo funciona BJresto y qué incluye para restaurantes, cafés y bares.",
+        content:
+          "Encuentra respuestas sobre carta QR, pedidos, cocina, caja, inventario, reservas y multi-sucursal en BJresto, el software de gestión para restaurantes.",
       },
       { property: "og:url", content: "https://bjresto.lovable.app/preguntasfrecuentes" },
       { property: "og:site_name", content: "BJresto" },
@@ -25,11 +31,11 @@ export const Route = createFileRoute("/preguntasfrecuentes")({
         content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
       },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Preguntas frecuentes de BJresto · Guía" },
+      { name: "twitter:title", content: "Preguntas frecuentes sobre BJresto | Restaurantes" },
       {
         name: "twitter:description",
         content:
-          "Respuestas sobre carta QR, mesas, pedidos, cocina, caja, inventario, reservas, fidelización y multi-sucursal en BJresto.",
+          "Encuentra respuestas sobre carta QR, pedidos, cocina, caja, inventario, reservas y multi-sucursal en BJresto, el software de gestión para restaurantes.",
       },
       {
         name: "twitter:image",
@@ -65,7 +71,7 @@ function FaqPage() {
             Centro de ayuda comercial
           </p>
           <h1 className="mt-3 font-display text-5xl font-bold leading-[0.95] sm:text-7xl">
-            Preguntas frecuentes sobre BJresto.
+            Preguntas frecuentes sobre BJresto para restaurantes.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink/70 sm:text-lg">
             Respuestas claras para dueños, administradores y equipos de restaurantes, cafés y bares

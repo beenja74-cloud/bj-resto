@@ -7,17 +7,23 @@ import { OperationsScreen, SlideHeading } from "./presentacion";
 export const Route = createFileRoute("/elproducto")({
   head: () => ({
     meta: [
-      { title: "El producto BJresto · Gestión para restaurantes" },
+      { title: "Sistema de gestión para restaurantes | BJresto" },
       {
         name: "description",
         content:
-          "Conoce el sistema de gestión para restaurantes, cafés y bares: carta QR, pedidos, cocina, caja, inventario y finanzas.",
+          "Conecta carta digital QR, pedidos, cocina, caja e inventario en un sistema de gestión para restaurantes, cafés y bares. Conoce BJresto y solicita una demo.",
+      },
+      {
+        name: "keywords",
+        content:
+          "software de gestión para restaurantes, sistema para restaurantes, POS para restaurantes, pedidos y cocina",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "El producto BJresto · Una sola operación" },
+      { property: "og:title", content: "Sistema de gestión para restaurantes | BJresto" },
       {
         property: "og:description",
-        content: "Conecta la experiencia del cliente con la operación real de tu restaurante.",
+        content:
+          "Conecta carta digital QR, pedidos, cocina, caja e inventario en un sistema de gestión para restaurantes, cafés y bares. Conoce BJresto y solicita una demo.",
       },
       { property: "og:url", content: "https://bjresto.lovable.app/elproducto" },
       { property: "og:site_name", content: "BJresto" },
@@ -26,11 +32,11 @@ export const Route = createFileRoute("/elproducto")({
         content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
       },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "El producto BJresto · Gestión para restaurantes" },
+      { name: "twitter:title", content: "Sistema de gestión para restaurantes | BJresto" },
       {
         name: "twitter:description",
         content:
-          "Conoce el sistema de gestión para restaurantes, cafés y bares: carta QR, pedidos, cocina, caja, inventario y finanzas.",
+          "Conecta carta digital QR, pedidos, cocina, caja e inventario en un sistema de gestión para restaurantes, cafés y bares. Conoce BJresto y solicita una demo.",
       },
       {
         name: "twitter:image",
@@ -52,7 +58,7 @@ function ProductPage() {
             El producto BJresto
           </p>
           <h1 className="mt-3 font-display text-5xl font-bold leading-[0.95] sm:text-7xl">
-            Una sola operación para tu restaurante.
+            Sistema de gestión para restaurantes, del pedido a la caja.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink/70 sm:text-lg">
             La carta pública alimenta el pedido. El pedido alimenta la cocina. La cocina alimenta la

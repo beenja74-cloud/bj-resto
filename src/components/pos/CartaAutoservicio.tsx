@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { X } from "lucide-react";
+import { ClipboardList, ShoppingBag, X } from "lucide-react";
 
 import type { AutoservicioState } from "@/hooks/pos/use-autoservicio";
 import { formatCountdown, secondsLeft, type AutoservicioLinea } from "@/lib/autoservicio";
@@ -109,7 +109,7 @@ export function CartaAutoservicio({
             onClick={activar}
             className="mt-3 rounded-xl border-2 border-ink bg-lime px-5 py-2.5 text-sm font-bold text-lime-foreground transition hover:-translate-y-px"
           >
-            🛎️ Pedir desde mi mesa
+            <ShoppingBag className="mr-1.5 inline size-4" /> Pedir desde mi mesa
           </button>
           <p className="mt-2 text-[11px] text-ink/50">
             También puedes llamar a un garzón cuando quieras.
@@ -129,7 +129,7 @@ export function CartaAutoservicio({
               onClick={abrirRegistro}
               className="rounded-xl border-2 border-ink bg-lime px-4 py-2.5 text-sm font-bold text-lime-foreground"
             >
-              🛎️ Pedir desde mi mesa
+              <ShoppingBag className="mr-1.5 inline size-4" /> Pedir desde mi mesa
             </button>
           </div>
         </div>
@@ -341,7 +341,7 @@ export function CartaAutoservicio({
                 aria-label="Ver mi cuenta"
                 className="rounded-xl border-2 border-ink bg-canvas px-3 py-2.5 text-sm font-bold"
               >
-                🧾
+                <ClipboardList className="size-4" />
               </button>
             </div>
           </div>

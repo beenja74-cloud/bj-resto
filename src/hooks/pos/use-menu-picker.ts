@@ -34,8 +34,11 @@ export function useMenuPicker({ tableId, lines, seat, cashOpen }: Args) {
   const [editing, setEditing] = useState<OrderLine | null>(null);
   const [editMods, setEditMods] = useState<ModifierOption[]>([]);
 
+  // La pantalla del garzón busca sobre toda la carta; se conserva el estado de
+  // categoría por compatibilidad con enlaces antiguos, pero ya no limita los
+  // productos visibles.
   const activeCategory = categoryId ?? categories[0]?.id ?? "";
-  const items = menu.filter((m) => (m.categoryId || "") === activeCategory);
+  const items = menu;
   const editItem = editing ? menu.find((m) => m.id === editing.itemId) : undefined;
 
   function commitAdd(item: MenuItem, modifiers: ModifierOption[]) {

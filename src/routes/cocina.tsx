@@ -4,6 +4,7 @@ import { Tv } from "lucide-react";
 import { AppShell } from "@/components/pos/AppShell";
 import { BusyButton } from "@/components/pos/Loaders";
 import { SolicitudesAutoservicio } from "@/components/pos/SolicitudesAutoservicio";
+import { OperationalNoticePanel } from "@/components/pos/OperationalNoticePanel";
 import {
   PRIORITIES,
   PRIORITY_LABEL,
@@ -158,6 +159,8 @@ function CocinaPage() {
             </span>
           </div>
         </div>
+
+        <OperationalNoticePanel />
 
         {/* Pedidos que los clientes mandaron desde su mesa esperando el visto bueno. */}
         <div className="mb-5">

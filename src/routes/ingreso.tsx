@@ -10,6 +10,7 @@ import { hasEmergencyPin } from "@/lib/emergency";
 import { irASucursal } from "@/lib/saas";
 import { sanitizeTransportText, SENSITIVE_INPUT_LIMITS } from "@/lib/input-sanitize";
 import { Store } from "lucide-react";
+import { LogoServicio } from "@/components/pos/LogoServicio";
 
 export const Route = createFileRoute("/ingreso")({
   // Pantalla de trabajo: depende de la sesión guardada en el equipo, así que
@@ -151,9 +152,10 @@ function IngresoPage() {
     <main className="grid min-h-screen place-items-center bg-canvas px-6 text-ink">
       <div className="w-full max-w-sm rounded-3xl border-2 border-ink bg-card p-7 shadow-[6px_6px_0_0_var(--color-ink)]">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 grid size-12 place-items-center rounded-xl border-2 border-ink bg-butter font-display text-xl font-bold">
-            O
-          </div>
+          <LogoServicio
+            className="mx-auto mb-3 size-12 rounded-xl"
+            alt="BJ Servicios Informáticos SpA"
+          />
           <h1 className="font-display text-2xl font-semibold">Ingreso de turno</h1>
           <p className="mt-1 text-sm text-ink/60">
             {emergency
@@ -166,8 +168,20 @@ function IngresoPage() {
           </p>
         </div>
 
-        {hint.name && etapa === "rut" && <p className="mb-4 flex items-center gap-2 text-sm font-semibold"><Store className="size-4 shrink-0" aria-hidden />{hint.name}</p>}
-        {hint.status === "error" && etapa === "rut" && <div role="alert" className="mb-4 space-y-2 text-sm"><p>No pudimos confirmar el local del enlace. Busca tus locales con tu RUT.</p><Button variant="outline" onClick={hint.retry}>Reintentar</Button></div>}
+        {hint.name && etapa === "rut" && (
+          <p className="mb-4 flex items-center gap-2 text-sm font-semibold">
+            <Store className="size-4 shrink-0" aria-hidden />
+            {hint.name}
+          </p>
+        )}
+        {hint.status === "error" && etapa === "rut" && (
+          <div role="alert" className="mb-4 space-y-2 text-sm">
+            <p>No pudimos confirmar el local del enlace. Busca tus locales con tu RUT.</p>
+            <Button variant="outline" onClick={hint.retry}>
+              Reintentar
+            </Button>
+          </div>
+        )}
 
         {emergency && (
           <div className="mb-4 space-y-2">
@@ -230,7 +244,11 @@ function IngresoPage() {
 
         {!emergency && etapa === "sucursales" && (
           <div className="space-y-2">
-            {hintMismatch && <p role="alert" className="text-sm text-destructive">El enlace corresponde a otro local. Elige uno de tus locales asignados.</p>}
+            {hintMismatch && (
+              <p role="alert" className="text-sm text-destructive">
+                El enlace corresponde a otro local. Elige uno de tus locales asignados.
+              </p>
+            )}
             <p className="text-center text-sm font-semibold">Elige tu local:</p>
             {sucursalesRut.map((item) => (
               <button
@@ -307,11 +325,21 @@ function IngresoPage() {
 
         <p className="mt-6 text-center text-xs text-ink/60">
           ¿Eres administrador?{" "}
-          <Link to={entryUrl("/auth", hint.slug, hint.returnTo)} className="font-semibold underline">
+          <Link
+            to={entryUrl("/auth", hint.slug, hint.returnTo)}
+            className="font-semibold underline"
+          >
             Entra con tu correo
           </Link>
         </p>
-        <p className="mt-3 text-center text-xs"><Link to={entryUrl("/entrar", hint.slug, hint.returnTo)} className="font-semibold underline">← Elegir otro acceso</Link></p>
+        <p className="mt-3 text-center text-xs">
+          <Link
+            to={entryUrl("/entrar", hint.slug, hint.returnTo)}
+            className="font-semibold underline"
+          >
+            ← Elegir otro acceso
+          </Link>
+        </p>
         <p className="mt-3 text-center text-xs">
           <Link to="/presentacion" className="font-semibold underline underline-offset-2">
             ← Ir al inicio

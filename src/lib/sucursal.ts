@@ -56,21 +56,29 @@ export function sucursalActiva(): SucursalActiva | null {
 }
 
 export function entrarASucursal(s: SucursalActiva): void {
+  const anterior = sucursalActiva();
   try {
     window.sessionStorage.setItem(CLAVE_SUCURSAL, JSON.stringify(s));
     window.localStorage.setItem(CLAVE_SUCURSAL, JSON.stringify(s));
   } catch {
     /* sin almacenamiento seguimos con la sucursal de la instalación */
   }
+  if (anterior?.slug !== s.slug) avisarCambioDeTenant();
 }
 
 export function salirDeSucursal(): void {
+  const anterior = sucursalActiva();
   try {
     window.sessionStorage.removeItem(CLAVE_SUCURSAL);
     window.localStorage.removeItem(CLAVE_SUCURSAL);
   } catch {
     /* nada que limpiar */
   }
+  if (anterior) avisarCambioDeTenant();
+}
+
+function avisarCambioDeTenant(): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("bjresto:tenant-change"));
 }
 
 /**

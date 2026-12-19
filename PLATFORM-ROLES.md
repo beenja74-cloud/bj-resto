@@ -37,3 +37,16 @@ El frontend puede ocultar controles, pero la seguridad efectiva está en RLS y R
 Dentro del restaurante, `admin` se interpreta como **admin_sucursal / dueño operativo del tenant**: administra sólo su restaurante y las sucursales autorizadas. No es `superadmin` y no puede administrar la plataforma.
 
 La capacidad `finanzas_sucursal` es exclusivamente local. Sólo permite consultar márgenes, costos, pagos, propinas y reportes de la sucursal activa; nunca habilita finanzas globales ni datos de otros tenants. `encargado` y `garzon` no reciben esa capacidad por defecto.
+
+## Matriz operativa para agentes
+
+| Rol | Vistas máximas | Capacidades clave |
+|---|---|---|
+| `admin` | Todas las vistas locales | Equipo, menú, finanzas de sucursal, caja completa, anulaciones, descuentos, arqueo, inventario, mesas, cocina, impresoras y logs. |
+| `encargado` | Mesas, caja, cocina, inventario, carta, propinas, premios, cortes y dashboard | Caja completa, anulaciones, descuentos, arqueo, inventario y mesas. No menú, finanzas, impresoras, logs ni equipo. |
+| `garzon` | Mesas, caja propia, carta, propinas y premios | Cobro propio, descuentos y mesas propias. |
+| `cocina` | Cocina, carta e inventario de lectura | Cocina e inventario de lectura. |
+
+Las vistas asignadas son una restricción adicional: una asignación nunca supera el techo del rol. El superadmin de plataforma, al entrar a una sucursal para soporte autorizado, conserva su identidad global (`platformRole: "superadmin"`) y puede recibir una sesión operativa administrativa de interfaz; la base continúa siendo la autoridad final.
+
+La capacidad `mesas_crear` se concede a toda sesión operativa autenticada para permitir la configuración diaria del salón. Siempre queda limitada a la sucursal resuelta por el servidor; no concede `mesas_todas`, administración de personal ni acceso cross-tenant.

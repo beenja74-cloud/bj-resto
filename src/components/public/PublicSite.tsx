@@ -1,6 +1,7 @@
 import { ArrowRight, Cookie, ExternalLink, Store, X } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { SAAS_LOGO_URL } from "@/components/brand-assets";
 
 const CONSENT_KEY = "bjresto-cookie-consent";
 
@@ -181,9 +182,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             className="flex min-w-0 items-center gap-2"
             aria-label="BJresto, inicio"
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink bg-butter font-display font-bold shadow-[2px_2px_0_0_var(--color-ink)]">
-              O
-            </span>
+            <img
+              src={SAAS_LOGO_URL}
+              alt="BJ Servicios Informáticos SpA"
+              className="size-9 shrink-0 rounded-xl border-2 border-ink bg-card object-contain shadow-[2px_2px_0_0_var(--color-ink)]"
+            />
             <span className="truncate font-display font-bold">BJresto</span>
           </Link>
           <nav className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs font-semibold sm:gap-4 sm:text-sm">

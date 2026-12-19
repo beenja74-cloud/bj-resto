@@ -1,6 +1,11 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
 // Proyecto BJresto importado
-import { QueryClient, QueryClientProvider, queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  queryOptions,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -20,7 +25,14 @@ import { LogsTracker } from "@/components/pos/LogsTracker";
 import { registerOfflineApp } from "@/lib/offline-app";
 import { useSharedSkin } from "@/lib/use-skin";
 import { seccionDeRuta, useMarcaGlobal } from "@/lib/use-marca";
-import { MARCA_CACHE_KEY, MARCA_CSS_KEY, MARCA_FUENTES_KEY, fuentesDeSeccion, hojaDeFuentes, variables } from "@/lib/marca";
+import {
+  MARCA_CACHE_KEY,
+  MARCA_CSS_KEY,
+  MARCA_FUENTES_KEY,
+  fuentesDeSeccion,
+  hojaDeFuentes,
+  variables,
+} from "@/lib/marca";
 import { getStartupStyle } from "@/lib/startup-style.functions";
 import { StartupStyleContext } from "@/lib/startup-style-context";
 
@@ -40,6 +52,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CookieConsent, PublicAnalytics } from "@/components/public/PublicSite";
 import { InstallAppProvider } from "@/components/pos/InstallApp";
+import { SAAS_LOGO_URL } from "@/components/brand-assets";
 
 function NotFoundComponent() {
   useEffect(() => {
@@ -49,14 +62,18 @@ function NotFoundComponent() {
   return (
     <div className="grid min-h-screen place-items-center bg-canvas px-4 text-ink">
       <div className="w-full max-w-lg rounded-3xl border-2 border-ink bg-card p-7 text-center shadow-[6px_6px_0_0_var(--color-ink)] sm:p-10">
-        <div className="mx-auto grid size-16 place-items-center rounded-2xl border-2 border-ink bg-butter font-display text-2xl font-bold">
-          O
+        <div className="mx-auto grid size-16 place-items-center overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[2px_2px_0_0_var(--color-ink)]">
+          <img
+            src={SAAS_LOGO_URL}
+            alt="BJ Servicios Informáticos SpA"
+            className="size-full object-contain"
+          />
         </div>
         <p className="mt-6 font-display text-7xl font-bold leading-none">404</p>
         <h1 className="mt-4 font-display text-2xl font-bold">No encontramos esta página.</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink/60">
-          La dirección puede estar mal escrita o la página cambió de lugar. Desde aquí puedes
-          volver a un lugar conocido:
+          La dirección puede estar mal escrita o la página cambió de lugar. Desde aquí puedes volver
+          a un lugar conocido:
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link
@@ -138,51 +155,65 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   }),
   staleTime: 0,
   pendingMs: 0,
-  pendingComponent: () => <div role="status" className="grid min-h-screen place-items-center bg-canvas text-ink"><span className="animate-pulse font-display text-lg">Cargando…</span></div>,
-  head: ({ loaderData }) => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "google-site-verification", content: "b3FnuOiK4sp5p0WsgsjQioVah6sf5XbCfxIub4GBKfw" },
-      { title: "BJresto · Terminal de restaurante" },
-      {
-        name: "description",
-        content:
-          "Terminal de punto de venta para restaurantes: mesas, pedidos, cocina, caja e inventario.",
-      },
-      { property: "og:title", content: "BJresto · Terminal de restaurante" },
-      {
-        property: "og:description",
-        content: "Opera mesas, comandas, cocina y cobros desde un solo terminal.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#fcfbf8" },
-    ],
-    links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        id: "marca-fuentes",
-        href: loaderData ? (() => {
-          const f = fuentesDeSeccion(loaderData.style.marca, loaderData.seccion);
-          return hojaDeFuentes(f.titulos, f.texto);
-        })() : "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap",
-      },
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.ico", sizes: "256x256", type: "image/x-icon" },
-      { rel: "apple-touch-icon", href: "/icons/apple-touch-180.png" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
-    ],
-    scripts: [
-      {
-        type: "text/javascript",
-        children: loaderData ? `
+  pendingComponent: () => (
+    <div role="status" className="grid min-h-screen place-items-center bg-canvas text-ink">
+      <span className="animate-pulse font-display text-lg">Cargando…</span>
+    </div>
+  ),
+  head: ({ loaderData }) => {
+    const logo = loaderData?.style?.marca.logoUrl || SAAS_LOGO_URL;
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        {
+          name: "google-site-verification",
+          content: "b3FnuOiK4sp5p0WsgsjQioVah6sf5XbCfxIub4GBKfw",
+        },
+        { title: "BJresto · Terminal de restaurante" },
+        {
+          name: "description",
+          content:
+            "Terminal de punto de venta para restaurantes: mesas, pedidos, cocina, caja e inventario.",
+        },
+        { property: "og:title", content: "BJresto · Terminal de restaurante" },
+        {
+          property: "og:description",
+          content: "Opera mesas, comandas, cocina y cobros desde un solo terminal.",
+        },
+        { property: "og:image", content: logo },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: logo },
+        { name: "theme-color", content: "#fcfbf8" },
+      ],
+      links: [
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          id: "marca-fuentes",
+          href: loaderData
+            ? (() => {
+                const f = fuentesDeSeccion(loaderData.style.marca, loaderData.seccion);
+                return hojaDeFuentes(f.titulos, f.texto);
+              })()
+            : "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap",
+        },
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+        { rel: "icon", href: logo, type: logo.endsWith(".svg") ? "image/svg+xml" : undefined },
+        { rel: "icon", href: "/favicon.ico", sizes: "256x256", type: "image/x-icon" },
+        { rel: "apple-touch-icon", href: logo },
+        { rel: "manifest", href: "/manifest.webmanifest" },
+      ],
+      scripts: [
+        {
+          type: "text/javascript",
+          children: loaderData
+            ? `
           (function () {
             const settings = ${JSON.stringify(loaderData.style).replace(/</g, "\\u003c")};
             try {
@@ -195,10 +226,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               sessionStorage.setItem("orderly-skin-synced", "1");
             } catch (e) {}
           })();
-        ` : "",
-      },
-    ],
-  }),
+        `
+            : "",
+        },
+      ],
+    };
+  },
 
   shellComponent: RootShell,
   component: RootComponent,
@@ -208,12 +241,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   const initial = Route.useLoaderData();
-  const skinClass = initial?.style.skin === "neobrutal" ? "" : initial ? `skin-${initial.style.skin}` : "";
-  const css = initial ? variables(initial.style.marca, { seccion: initial.seccion, oscuro: initial.style.modo === "dark" }) : undefined;
+  const skinClass =
+    initial?.style.skin === "neobrutal" ? "" : initial ? `skin-${initial.style.skin}` : "";
+  const css = initial
+    ? variables(initial.style.marca, {
+        seccion: initial.seccion,
+        oscuro: initial.style.modo === "dark",
+      })
+    : undefined;
   return (
     // SSR supplies the final palette, skin and fonts; later interactive
     // preferences may change these attributes without hydration warnings.
-    <html lang="es" className={`${initial?.style.modo === "dark" ? "dark" : ""} ${skinClass}`.trim()} style={css} suppressHydrationWarning>
+    <html
+      lang="es"
+      className={`${initial?.style.modo === "dark" ? "dark" : ""} ${skinClass}`.trim()}
+      style={css}
+      suppressHydrationWarning
+    >
       <head suppressHydrationWarning>
         <HeadContent />
       </head>
@@ -235,7 +279,11 @@ function RootComponent() {
   );
 }
 
-function StartupStyleProvider({ initial }: { initial: Awaited<ReturnType<typeof getStartupStyle>> }) {
+function StartupStyleProvider({
+  initial,
+}: {
+  initial: Awaited<ReturnType<typeof getStartupStyle>>;
+}) {
   const { queryClient } = Route.useRouteContext();
   const { data } = useSuspenseQuery({ ...startupStyleQuery, initialData: initial });
   useEffect(() => {
@@ -243,7 +291,11 @@ function StartupStyleProvider({ initial }: { initial: Awaited<ReturnType<typeof 
     window.addEventListener("orderly-style-saved", refresh);
     return () => window.removeEventListener("orderly-style-saved", refresh);
   }, [queryClient]);
-  return <StartupStyleContext.Provider value={data}><RootContent style={data} /></StartupStyleContext.Provider>;
+  return (
+    <StartupStyleContext.Provider value={data}>
+      <RootContent style={data} />
+    </StartupStyleContext.Provider>
+  );
 }
 
 function RootContent({ style }: { style: Awaited<ReturnType<typeof getStartupStyle>> }) {
@@ -291,13 +343,15 @@ function RootContent({ style }: { style: Awaited<ReturnType<typeof getStartupSty
   }, [queryClient]);
 
   return (
-      <InstallAppProvider><AuthProvider>
+    <InstallAppProvider>
+      <AuthProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <LogsTracker />
         <Outlet />
         {isCustomerFacing ? <CookieConsent /> : null}
         {isCustomerFacing ? <PublicAnalytics /> : null}
         <Toaster position="top-right" />
-      </AuthProvider></InstallAppProvider>
+      </AuthProvider>
+    </InstallAppProvider>
   );
 }

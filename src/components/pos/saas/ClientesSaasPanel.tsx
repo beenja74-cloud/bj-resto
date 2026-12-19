@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { CalendarDays, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { formatCLP } from "@/lib/pos-data";
 import { saasClientesMetricas } from "@/lib/fidelidad";
+import { saasAgendaClientes } from "@/lib/operational-notices";
 
 const card = "rounded-2xl border-2 border-ink bg-card p-4";
 
@@ -10,6 +11,11 @@ export function ClientesSaasPanel() {
     queryKey: ["saas", "clientes", "metricas"],
     staleTime: 60_000,
     queryFn: saasClientesMetricas,
+  });
+  const agenda = useQuery({
+    queryKey: ["saas", "agenda-clientes"],
+    staleTime: 30_000,
+    queryFn: saasAgendaClientes,
   });
   const rows = query.data ?? [];
   const total = rows.reduce(
@@ -88,6 +94,65 @@ export function ClientesSaasPanel() {
                 ))}
               </tbody>
             </table>
+          </section>
+          <section className={`${card} overflow-x-auto`} aria-labelledby="agenda-saas-clientes">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <h2
+                  id="agenda-saas-clientes"
+                  className="flex items-center gap-2 font-display font-semibold"
+                >
+                  <CalendarDays className="size-4" aria-hidden /> Agenda de clientes
+                </h2>
+                <p className="text-xs text-ink/60">
+                  Reservas detalladas de las sucursales que administras.
+                </p>
+              </div>
+              <button
+                className="rounded-lg border-2 border-ink bg-canvas px-2 py-1 text-xs font-semibold"
+                onClick={() => void agenda.refetch()}
+              >
+                Actualizar
+              </button>
+            </div>
+            {agenda.data?.length ? (
+              <table className="w-full min-w-[900px] text-left text-xs">
+                <thead>
+                  <tr className="border-b-2 border-ink text-[10px] uppercase tracking-wide text-ink/50">
+                    <th className="px-2 py-2">Fecha</th>
+                    <th className="px-2 py-2">Sucursal</th>
+                    <th className="px-2 py-2">Cliente</th>
+                    <th className="px-2 py-2">Contacto</th>
+                    <th className="px-2 py-2">Detalle</th>
+                    <th className="px-2 py-2">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {agenda.data.map((booking) => (
+                    <tr key={booking.id} className="border-b border-ink/10 align-top">
+                      <td className="px-2 py-2 whitespace-nowrap">
+                        {new Date(booking.fecha).toLocaleString("es-CL")}
+                      </td>
+                      <td className="px-2 py-2 font-semibold">{booking.sucursal}</td>
+                      <td className="px-2 py-2">
+                        {booking.nombre}
+                        <span className="block text-ink/55">{booking.personas} personas</span>
+                      </td>
+                      <td className="px-2 py-2">
+                        {booking.telefono}
+                        <span className="block">{booking.email}</span>
+                      </td>
+                      <td className="max-w-xs whitespace-pre-wrap px-2 py-2">
+                        {booking.notas || "—"}
+                      </td>
+                      <td className="px-2 py-2 font-semibold">{booking.estado}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="text-sm text-ink/60">No hay reservas detalladas disponibles.</p>
+            )}
           </section>
         </>
       )}

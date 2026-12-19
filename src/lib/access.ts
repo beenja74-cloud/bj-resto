@@ -16,7 +16,7 @@ export type ViewKey =
   | "logs";
 
 export const VIEWS: { key: ViewKey; label: string; to: string }[] = [
-  { key: "mesas", label: "Mapa de mesas", to: "/" },
+  { key: "mesas", label: "Mapa de mesas", to: "/app/mesas" },
   { key: "caja", label: "Caja y pagos", to: "/caja" },
   { key: "caja_propia", label: "Cobrar mis mesas", to: "/caja" },
   { key: "cocina", label: "Cocina (KDS)", to: "/cocina" },
@@ -32,6 +32,26 @@ export const VIEWS: { key: ViewKey; label: string; to: string }[] = [
   { key: "impresoras", label: "Impresoras térmicas", to: "/impresoras" },
   { key: "logs", label: "Registros y dispositivos", to: "/logs" },
 ];
+
+const VIEW_ALIASES: Record<string, ViewKey> = {
+  finanzas: "finanzas_sucursal",
+  finanzas_local: "finanzas_sucursal",
+};
+
+/** Convierte nombres históricos de vistas al contrato que usa la aplicación. */
+export function normalizeViews(raw: unknown): ViewKey[] {
+  if (!Array.isArray(raw)) return [];
+  const known = new Set<ViewKey>(VIEWS.map((view) => view.key));
+  return [
+    ...new Set(
+      raw.flatMap((value) => {
+        if (typeof value !== "string") return [];
+        const key = VIEW_ALIASES[value.trim().toLowerCase()] ?? value.trim();
+        return known.has(key as ViewKey) ? [key as ViewKey] : [];
+      }),
+    ),
+  ];
+}
 
 /**
  * Jerarquía de personas del sistema, de mayor a menor alcance:
@@ -164,6 +184,8 @@ export interface AppSession {
   id: string;
   name: string;
   role: AppRole;
+  /** Rol global de plataforma, cuando la sesión pertenece al equipo SaaS. */
+  platformRole?: PlatformRole;
   views: ViewKey[];
   /** Tenant resuelto por staff_login; sólo viene en sesiones de personal. */
   sucursalSlug?: string | null;
@@ -194,6 +216,7 @@ export type Capability =
   | "caja_arqueo" // abrir, cerrar y cuadrar caja
   | "inventario_editar"
   | "inventario_ver"
+  | "mesas_crear"
   | "mesas_todas"
   | "mesas_propias"
   | "cocina"
@@ -214,6 +237,7 @@ const ROLE_CAPS: Record<AppRole, Capability[]> = {
     "caja_arqueo",
     "inventario_editar",
     "inventario_ver",
+    "mesas_crear",
     "mesas_todas",
     "mesas_propias",
     "cocina",
@@ -229,12 +253,13 @@ const ROLE_CAPS: Record<AppRole, Capability[]> = {
     "caja_arqueo",
     "inventario_editar",
     "inventario_ver",
+    "mesas_crear",
     "mesas_todas",
     "mesas_propias",
     "cocina",
   ],
-  garzon: ["cobrar_propias", "descuentos", "mesas_propias"],
-  cocina: ["cocina", "inventario_ver"],
+  garzon: ["cobrar_propias", "descuentos", "mesas_crear", "mesas_propias"],
+  cocina: ["cocina", "inventario_ver", "mesas_crear"],
 };
 
 /** Vistas que un rol jamás puede tener, aunque se las marquen por error. */
@@ -349,6 +374,7 @@ export function canOperateTable(
   table: { waiterId: string | null } | undefined | null,
 ): boolean {
   if (!session || !table) return false;
+  if (session.platformRole === "superadmin") return true;
   if (can(session, "mesas_todas")) return true;
   if (session.role === "cocina") return false;
   return !table.waiterId || table.waiterId === session.id;
@@ -424,6 +450,7 @@ export function motivoAccion(session: AppSession | null, cap: Capability): strin
     caja_arqueo: "abrir, cerrar y cuadrar la caja",
     inventario_editar: "modificar insumos",
     inventario_ver: "ver insumos",
+    mesas_crear: "crear mesas y sectores",
     mesas_todas: "intervenir mesas de otros",
     mesas_propias: "atender mesas",
     cocina: "usar la pantalla de cocina",

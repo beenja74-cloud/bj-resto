@@ -93,6 +93,16 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
   orders: [],
 
   addLine: async (tableId, item, modifiers, seat = null) => {
+    if (item.available === false) throw new Error(`${item.name} está agotado`);
+    const station = item.station === "barra" ? "barra" : "cocina";
+    const notice = get().operationalNotices.find(
+      (candidate) =>
+        candidate.active &&
+        candidate.station === station &&
+        candidate.blockOrders &&
+        (!candidate.closesAt || Date.now() >= new Date(candidate.closesAt).getTime()),
+    );
+    if (notice) throw new Error(`No se puede tomar este pedido: ${notice.message}`);
     // Los identificadores se generan aquí: así la línea existe en pantalla al
     // instante y, cuando vuelve internet, se guarda con el mismo id (sin
     // duplicados ni pedidos fantasma).

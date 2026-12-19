@@ -60,7 +60,10 @@ export function PersonalAdmin() {
 
   return (
     <section className="max-w-2xl space-y-3">
-      <StaffEntryShare slug={sucursalActual} nombre={session?.sucursalNombre ?? sucursalActiva()?.nombre ?? sucursalActual} />
+      <StaffEntryShare
+        slug={sucursalActual}
+        nombre={session?.sucursalNombre ?? sucursalActiva()?.nombre ?? sucursalActual}
+      />
       <div>
         <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
           <UserPlus className="size-5" /> Garzones
