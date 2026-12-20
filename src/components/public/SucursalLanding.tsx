@@ -781,7 +781,7 @@ function BdmLanding({
         </div>
       </section>
 
-      <ClienteClubRegistro slug={sucursal} variant="bdm" requireEmail />
+      <ClienteClubRegistro slug={sucursal} variant="bdm" showCardLookup requireEmail />
 
       <section className="bdm-instagram" aria-labelledby="bdm-instagram-title">
         <div className="bdm-instagram-copy">
@@ -880,6 +880,14 @@ function BdmLanding({
         <a href="https://www.instagram.com/bdmlounge/" target="_blank" rel="noreferrer">
           @bdmlounge ↗
         </a>
+        <div className="bdm-footer-legal" aria-label="Información legal">
+          <strong>Legal</strong>
+          <Link to="/privacidad">Privacidad</Link>
+          <Link to="/terminos">Términos y condiciones</Link>
+          <Link to="/mayoria-de-edad">Política +18</Link>
+          <Link to="/trabaja-con-nosotros">Trabaja con nosotros</Link>
+          <Link to="/acerca-de">Acerca de BJresto</Link>
+        </div>
       </footer>
 
       <nav aria-label="Acciones rápidas" className="bdm-quicknav">

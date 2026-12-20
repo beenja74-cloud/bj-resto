@@ -2978,6 +2978,29 @@ main > :not(.landing-backdrop):not(.absolute) {
   text-decoration: underline;
 }
 
+.bdm-footer-legal {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.bdm-footer-legal strong {
+  color: var(--bdm-ivory);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 0.95rem;
+}
+
+.bdm-footer-legal a {
+  color: #d9cfbe;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.bdm-footer-legal a:hover {
+  color: var(--bdm-gold-light);
+  text-decoration: underline;
+}
+
 .bdm-quicknav {
   position: fixed;
   z-index: 80;
@@ -3719,6 +3742,39 @@ main > :not(.landing-backdrop):not(.absolute) {
   color: #aaa191;
   font-size: 0.66rem;
   line-height: 1.5;
+}
+
+.bdm-public-order-consent {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 0.45rem;
+  color: #d8cfbf;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.bdm-public-order-consent input {
+  flex: 0 0 auto;
+  accent-color: #c9a96d;
+  margin-top: 0.15rem;
+}
+
+.bdm-public-order-consent a {
+  color: #e6cd9b;
+  text-decoration: underline;
+}
+
+.bdm-public-order-actions {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.55rem;
+}
+
+.bdm-public-order-continue {
+  color: #e6cd9b;
+  font-size: 0.72rem;
+  text-align: center;
+  text-decoration: underline;
 }
 
 .bdm-public-order-submit {

@@ -213,7 +213,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         ...(isBdmLounge
           ? [{ rel: "icon", href: "/assets/bdm-lounge/bdm-lounge-logo.png", type: "image/png" }]
           : [
-              { rel: "icon", href: logo, type: logo.endsWith(".svg") ? "image/svg+xml" : undefined },
+              {
+                rel: "icon",
+                href: logo,
+                type: logo.endsWith(".svg") ? "image/svg+xml" : undefined,
+              },
               { rel: "icon", href: "/favicon.ico", sizes: "256x256", type: "image/x-icon" },
             ]),
         { rel: "apple-touch-icon", href: logo },
@@ -321,7 +325,9 @@ function RootContent({ style }: { style: Awaited<ReturnType<typeof getStartupSty
     pathname === "/privacidad" ||
     pathname === "/terminos" ||
     pathname === "/agradecimientos" ||
-    pathname === "/trabaja-con-nosotros";
+    pathname === "/trabaja-con-nosotros" ||
+    pathname === "/mayoria-de-edad" ||
+    pathname === "/acerca-de";
   // También reacciona a navegación interna con otro ?sucursal=, no sólo al
   // primer arranque. Así el POS no puede mostrar temporalmente el local previo.
   useSucursalEnLaUrl();

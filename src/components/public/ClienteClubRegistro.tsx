@@ -35,6 +35,22 @@ export function ClienteClubRegistro({
     setStatus(null);
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
+    if (isBdm && form.get("mayoria-edad") !== "on") {
+      setBusy(false);
+      setStatus({
+        kind: "error",
+        text: "Confirma que eres mayor de 18 años para unirte al Club BDM.",
+      });
+      return;
+    }
+    if (form.get("consentimiento-datos") !== "on") {
+      setBusy(false);
+      setStatus({
+        kind: "error",
+        text: "Debes aceptar la política de privacidad para registrarte.",
+      });
+      return;
+    }
     const { data, error } = await supabase.rpc("pos_cliente_registro_publico", {
       p_slug: slug,
       p_nombre: String(form.get("nombre") ?? ""),
@@ -167,7 +183,9 @@ export function ClienteClubRegistro({
             {registrationOpen
               ? "Cerrar registro"
               : isBdm || showCardLookup
-                ? "Unirme al club"
+                ? isBdm
+                  ? "Crear mi membresía"
+                  : "Unirme al club"
                 : "Quiero participar"}
           </button>
           {showCardLookup && (
@@ -181,7 +199,7 @@ export function ClienteClubRegistro({
               aria-expanded={lookupOpen}
               aria-controls="club-tarjeta-form"
             >
-              {lookupOpen ? "Cerrar consulta" : "Consultar mi tarjeta"}
+              {lookupOpen ? "Cerrar consulta" : isBdm ? "Ya soy miembro" : "Consultar mi tarjeta"}
             </button>
           )}
         </div>
@@ -192,6 +210,12 @@ export function ClienteClubRegistro({
             onSubmit={(event) => void submit(event)}
             className={registrationFormClass}
           >
+            {isBdm && (
+              <p className="bdm-club-privacy sm:col-span-2">
+                <strong>+18:</strong> BDM Lounge es un espacio para mayores de 18 años. El acceso y
+                permanencia pueden estar sujetos a validación del local.
+              </p>
+            )}
             <label className="text-sm font-semibold">
               Nombre
               <input
@@ -229,6 +253,33 @@ export function ClienteClubRegistro({
             <label className="flex gap-2 text-xs font-normal sm:col-span-2">
               <input name="eventos" type="checkbox" className="mt-0.5 size-4 accent-ink" />
               Quiero recibir invitaciones y eventos del local.
+            </label>
+            {isBdm && (
+              <label className="flex items-start gap-2 text-xs font-normal sm:col-span-2">
+                <input
+                  name="mayoria-edad"
+                  type="checkbox"
+                  required
+                  className="mt-0.5 size-4 accent-ink"
+                />
+                Confirmo que soy mayor de 18 años y entiendo que BDM Lounge es un espacio para
+                adultos.
+              </label>
+            )}
+            <label className="flex items-start gap-2 text-xs font-normal sm:col-span-2">
+              <input
+                name="consentimiento-datos"
+                type="checkbox"
+                required
+                className="mt-0.5 size-4 accent-ink"
+              />
+              <span>
+                Acepto el tratamiento de mis datos para administrar mi membresía. Revisa la{" "}
+                <a href="/privacidad" target="_blank" rel="noreferrer" className="underline">
+                  Política de privacidad
+                </a>
+                .
+              </span>
             </label>
             <p
               className={

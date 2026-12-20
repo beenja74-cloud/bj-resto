@@ -195,6 +195,10 @@ function ReservationForm({ slug }: { slug: string }) {
       <p className="text-xs leading-relaxed text-ink/60">
         El local revisará tu solicitud y te contactará. No se confirma automáticamente.
       </p>
+      <p className="text-xs leading-relaxed text-ink/70">
+        <strong>+18:</strong> BDM Lounge es un espacio para mayores de 18 años. El local puede
+        solicitar validación de edad al ingresar.
+      </p>
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="text-xs">
           Nombre
@@ -246,8 +250,14 @@ function ReservationForm({ slug }: { slug: string }) {
       </label>
       <label className="flex items-start gap-2 text-xs">
         <input name="consentimiento" type="checkbox" required className="mt-0.5" />
-        Autorizo al local a usar mis datos para gestionar y contactarme por esta reserva, no para
-        publicidad.
+        <span>
+          Autorizo al local a usar mis datos para gestionar y contactarme por esta reserva, no para
+          publicidad. Consulta la{" "}
+          <a href="/privacidad" target="_blank" rel="noreferrer" className="underline">
+            Política de privacidad
+          </a>
+          .
+        </span>
       </label>
       {(error || mutation.data?.error || mutation.isError) && (
         <p role="alert" className="text-sm text-coral">

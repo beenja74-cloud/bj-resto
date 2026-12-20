@@ -36,6 +36,8 @@ export function BdmPublicOrderModal({
   const [fulfilment, setFulfilment] = useState<"retiro" | "despacho">("retiro");
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
+  const [privacyConfirmed, setPrivacyConfirmed] = useState(false);
   const [status, setStatus] = useState("");
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
@@ -82,6 +84,12 @@ export function BdmPublicOrderModal({
       );
       return;
     }
+    if (!adultConfirmed || !privacyConfirmed) {
+      setStatus(
+        "Confirma que eres mayor de 18 años y acepta la política de privacidad para continuar.",
+      );
+      return;
+    }
     const configuredPhone = whatsapp?.match(/(?:phone=|wa\.me\/)(\+?\d+)/i)?.[1] ?? whatsapp ?? "";
     const phone = configuredPhone.replace(/[^\d]/g, "") || "56994136698";
     const message = formatPublicOrderMessage({
@@ -98,14 +106,14 @@ export function BdmPublicOrderModal({
           : [{ name: line.name, qty: line.qty, unitPrice: line.unitPrice }],
       ),
     });
-    window.open(
+    const popup = window.open(
       `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
       "_blank",
       "noopener,noreferrer",
     );
-    setStatus(
-      "WhatsApp abrió el pedido listo para enviar. Confirma el envío desde WhatsApp; el local te responderá por ese medio.",
-    );
+    if (popup) onClose();
+    else
+      setStatus("No pudimos abrir WhatsApp. Revisa si tu navegador bloqueó la ventana emergente.");
   };
 
   if (!open) return null;
@@ -139,7 +147,7 @@ export function BdmPublicOrderModal({
         {lines.length === 0 ? (
           <div className="bdm-public-order-empty">
             <p>Todavía no agregas productos.</p>
-            <a href={menuHref}>Ver carta y agregar productos</a>
+            <a href={menuHref}>Seguir viendo la carta</a>
           </div>
         ) : (
           <>
@@ -265,17 +273,50 @@ export function BdmPublicOrderModal({
             />
           </label>
           <p className="bdm-public-order-privacy">
+            <strong>+18:</strong> BDM Lounge es un espacio para mayores de 18 años. El local puede
+            solicitar validación de edad.
+          </p>
+          <label className="bdm-public-order-consent">
+            <input
+              type="checkbox"
+              required
+              checked={adultConfirmed}
+              onChange={(event) => setAdultConfirmed(event.target.checked)}
+            />
+            Confirmo que soy mayor de 18 años.
+          </label>
+          <label className="bdm-public-order-consent">
+            <input
+              type="checkbox"
+              required
+              checked={privacyConfirmed}
+              onChange={(event) => setPrivacyConfirmed(event.target.checked)}
+            />
+            <span>
+              Acepto el tratamiento de mis datos para gestionar este pedido. Consulta la{" "}
+              <a href="/privacidad" target="_blank" rel="noreferrer">
+                Política de privacidad
+              </a>
+              .
+            </span>
+          </label>
+          <p className="bdm-public-order-privacy">
             Tus datos y el detalle se cargarán en WhatsApp para {restaurant}. El pedido no se envía
             hasta que confirmes el mensaje en WhatsApp.
           </p>
-          <button
-            type="submit"
-            disabled={incomplete || lines.length === 0}
-            className="bdm-public-order-submit"
-          >
-            <ShoppingCart aria-hidden className="size-4" /> Abrir WhatsApp y continuar
-            <ArrowRight aria-hidden className="size-4" />
-          </button>
+          <div className="bdm-public-order-actions">
+            <a href={menuHref} className="bdm-public-order-continue">
+              Seguir viendo la carta
+            </a>
+            <button
+              type="submit"
+              disabled={incomplete || lines.length === 0}
+              className="bdm-public-order-submit"
+            >
+              <ShoppingCart aria-hidden className="size-4" /> Abrir WhatsApp y continuar
+              <ArrowRight aria-hidden className="size-4" />
+            </button>
+          </div>
           {status && (
             <p className="bdm-public-order-status" role="status" aria-live="polite">
               {status}

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccesoRouteImport } from './routes/acceso'
+import { Route as AcercaDeRouteImport } from './routes/acerca-de'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AgradecimientosRouteImport } from './routes/agradecimientos'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -30,6 +31,7 @@ import { Route as ImpresorasRouteImport } from './routes/impresoras'
 import { Route as IngresoRouteImport } from './routes/ingreso'
 import { Route as InventarioRouteImport } from './routes/inventario'
 import { Route as LogsRouteImport } from './routes/logs'
+import { Route as MayoriaDeEdadRouteImport } from './routes/mayoria-de-edad'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as PreguntasfrecuentesRouteImport } from './routes/preguntasfrecuentes'
 import { Route as PremiosRouteImport } from './routes/premios'
@@ -58,6 +60,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccesoRoute = AccesoRouteImport.update({
   id: '/acceso',
   path: '/acceso',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcercaDeRoute = AcercaDeRouteImport.update({
+  id: '/acerca-de',
+  path: '/acerca-de',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -153,6 +160,11 @@ const InventarioRoute = InventarioRouteImport.update({
 const LogsRoute = LogsRouteImport.update({
   id: '/logs',
   path: '/logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MayoriaDeEdadRoute = MayoriaDeEdadRouteImport.update({
+  id: '/mayoria-de-edad',
+  path: '/mayoria-de-edad',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MenuRoute = MenuRouteImport.update({
@@ -256,6 +268,7 @@ const ApiPublicPosTerminalWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acceso': typeof AccesoRoute
+  '/acerca-de': typeof AcercaDeRoute
   '/admin': typeof AdminRoute
   '/agradecimientos': typeof AgradecimientosRoute
   '/auth': typeof AuthRoute
@@ -275,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/ingreso': typeof IngresoRoute
   '/inventario': typeof InventarioRoute
   '/logs': typeof LogsRoute
+  '/mayoria-de-edad': typeof MayoriaDeEdadRoute
   '/menu': typeof MenuRoute
   '/preguntasfrecuentes': typeof PreguntasfrecuentesRoute
   '/premios': typeof PremiosRoute
@@ -298,6 +312,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/acceso': typeof AccesoRoute
+  '/acerca-de': typeof AcercaDeRoute
   '/admin': typeof AdminRoute
   '/agradecimientos': typeof AgradecimientosRoute
   '/auth': typeof AuthRoute
@@ -317,6 +332,7 @@ export interface FileRoutesByTo {
   '/ingreso': typeof IngresoRoute
   '/inventario': typeof InventarioRoute
   '/logs': typeof LogsRoute
+  '/mayoria-de-edad': typeof MayoriaDeEdadRoute
   '/menu': typeof MenuRoute
   '/preguntasfrecuentes': typeof PreguntasfrecuentesRoute
   '/premios': typeof PremiosRoute
@@ -341,6 +357,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/acceso': typeof AccesoRoute
+  '/acerca-de': typeof AcercaDeRoute
   '/admin': typeof AdminRoute
   '/agradecimientos': typeof AgradecimientosRoute
   '/auth': typeof AuthRoute
@@ -360,6 +377,7 @@ export interface FileRoutesById {
   '/ingreso': typeof IngresoRoute
   '/inventario': typeof InventarioRoute
   '/logs': typeof LogsRoute
+  '/mayoria-de-edad': typeof MayoriaDeEdadRoute
   '/menu': typeof MenuRoute
   '/preguntasfrecuentes': typeof PreguntasfrecuentesRoute
   '/premios': typeof PremiosRoute
@@ -385,6 +403,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/acceso'
+    | '/acerca-de'
     | '/admin'
     | '/agradecimientos'
     | '/auth'
@@ -404,6 +423,7 @@ export interface FileRouteTypes {
     | '/ingreso'
     | '/inventario'
     | '/logs'
+    | '/mayoria-de-edad'
     | '/menu'
     | '/preguntasfrecuentes'
     | '/premios'
@@ -427,6 +447,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/acceso'
+    | '/acerca-de'
     | '/admin'
     | '/agradecimientos'
     | '/auth'
@@ -446,6 +467,7 @@ export interface FileRouteTypes {
     | '/ingreso'
     | '/inventario'
     | '/logs'
+    | '/mayoria-de-edad'
     | '/menu'
     | '/preguntasfrecuentes'
     | '/premios'
@@ -469,6 +491,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/acceso'
+    | '/acerca-de'
     | '/admin'
     | '/agradecimientos'
     | '/auth'
@@ -488,6 +511,7 @@ export interface FileRouteTypes {
     | '/ingreso'
     | '/inventario'
     | '/logs'
+    | '/mayoria-de-edad'
     | '/menu'
     | '/preguntasfrecuentes'
     | '/premios'
@@ -512,6 +536,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccesoRoute: typeof AccesoRoute
+  AcercaDeRoute: typeof AcercaDeRoute
   AdminRoute: typeof AdminRoute
   AgradecimientosRoute: typeof AgradecimientosRoute
   AuthRoute: typeof AuthRoute
@@ -531,6 +556,7 @@ export interface RootRouteChildren {
   IngresoRoute: typeof IngresoRoute
   InventarioRoute: typeof InventarioRoute
   LogsRoute: typeof LogsRoute
+  MayoriaDeEdadRoute: typeof MayoriaDeEdadRoute
   MenuRoute: typeof MenuRoute
   PreguntasfrecuentesRoute: typeof PreguntasfrecuentesRoute
   PremiosRoute: typeof PremiosRoute
@@ -566,6 +592,13 @@ declare module '@tanstack/react-router' {
       path: '/acceso'
       fullPath: '/acceso'
       preLoaderRoute: typeof AccesoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/acerca-de': {
+      id: '/acerca-de'
+      path: '/acerca-de'
+      fullPath: '/acerca-de'
+      preLoaderRoute: typeof AcercaDeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -699,6 +732,13 @@ declare module '@tanstack/react-router' {
       path: '/logs'
       fullPath: '/logs'
       preLoaderRoute: typeof LogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mayoria-de-edad': {
+      id: '/mayoria-de-edad'
+      path: '/mayoria-de-edad'
+      fullPath: '/mayoria-de-edad'
+      preLoaderRoute: typeof MayoriaDeEdadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/menu': {
@@ -840,6 +880,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccesoRoute: AccesoRoute,
+  AcercaDeRoute: AcercaDeRoute,
   AdminRoute: AdminRoute,
   AgradecimientosRoute: AgradecimientosRoute,
   AuthRoute: AuthRoute,
@@ -859,6 +900,7 @@ const rootRouteChildren: RootRouteChildren = {
   IngresoRoute: IngresoRoute,
   InventarioRoute: InventarioRoute,
   LogsRoute: LogsRoute,
+  MayoriaDeEdadRoute: MayoriaDeEdadRoute,
   MenuRoute: MenuRoute,
   PreguntasfrecuentesRoute: PreguntasfrecuentesRoute,
   PremiosRoute: PremiosRoute,
