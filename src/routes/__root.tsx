@@ -170,6 +170,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "google-site-verification",
           content: "b3FnuOiK4sp5p0WsgsjQioVah6sf5XbCfxIub4GBKfw",
         },
+        {
+          name: "google-site-verification",
+          content: "QP0M6KwlHtaZN_H0ntZS3sbYNf55hCxMXVaNrpD0IeQ",
+        },
         { title: "BJresto · Terminal de restaurante" },
         {
           name: "description",
