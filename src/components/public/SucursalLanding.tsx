@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CalendarDays,
   Clock3,
+  Instagram,
   MapPin,
   MapPinned,
   Navigation,
@@ -567,9 +568,6 @@ function BdmLanding({
           </span>
         </Link>
         <nav className="bdm-header-nav" aria-label="Navegación principal">
-          <a href="#inicio" className="bdm-nav-link">
-            Inicio
-          </a>
           <Link to="/carta/$sucursal" params={{ sucursal }} className="bdm-nav-link">
             Nuestra Carta
           </Link>
@@ -632,6 +630,7 @@ function BdmLanding({
             surface="landing"
             compact
             showAction={false}
+            showIcon={false}
             className="bdm-seasonal-banner"
           />
           <figure className="bdm-hero-feature bdm-hero-feature--poster">
@@ -728,6 +727,29 @@ function BdmLanding({
 
       <ClienteClubRegistro slug={sucursal} variant="bdm" requireEmail />
 
+      <section className="bdm-instagram" aria-labelledby="bdm-instagram-title">
+        <div className="bdm-instagram-copy">
+          <Instagram aria-hidden="true" className="bdm-instagram-icon" />
+          <div>
+            <h2 id="bdm-instagram-title" className="bdm-section-title font-display">
+              La noche también se vive en Instagram.
+            </h2>
+            <p>
+              Mira lo que está pasando en BDM Lounge, descubre nuevos tragos y sigue la programación
+              antes de venir.
+            </p>
+          </div>
+        </div>
+        <a
+          href="https://www.instagram.com/bdmlounge/"
+          target="_blank"
+          rel="noreferrer"
+          className="bdm-button bdm-button--outline"
+        >
+          @bdmlounge <ArrowRight aria-hidden="true" className="size-4" />
+        </a>
+      </section>
+
       <section id="reserva" className="bdm-reservation" aria-labelledby="bdm-reservation-title">
         <div className="bdm-reservation-inner">
           <div className="bdm-reservation-copy">
@@ -805,7 +827,7 @@ function BdmLanding({
       </footer>
 
       <nav aria-label="Acciones rápidas" className="bdm-quicknav">
-        <a href="#reserva" className="bdm-quicknav-primary">
+        <a href="#reserva" className="bdm-quicknav-primary cta-pulse">
           <CalendarDays aria-hidden="true" className="size-4" /> Reservar
         </a>
         <Link to="/carta/$sucursal" params={{ sucursal }} className="bdm-quicknav-secondary">

@@ -15,12 +15,14 @@ export function SeasonalBanner({
   slug,
   compact = false,
   showAction = true,
+  showIcon = true,
   className = "",
 }: {
   surface: SeasonalSurface;
   slug?: string;
   compact?: boolean;
   showAction?: boolean;
+  showIcon?: boolean;
   className?: string;
 }) {
   const campaign = seasonalCampaignFor(surface);
@@ -31,9 +33,11 @@ export function SeasonalBanner({
       className={`seasonal-banner ${accentClass[campaign.accent]} ${compact ? "seasonal-banner--compact" : ""} ${className}`}
     >
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-8">
-        <span className="seasonal-banner__icon" aria-hidden>
-          <Sparkles className="size-4" />
-        </span>
+        {showIcon && (
+          <span className="seasonal-banner__icon" aria-hidden>
+            <Sparkles className="size-4" />
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <p className="seasonal-banner__eyebrow">
             {campaign.eyebrow} · {campaign.label}

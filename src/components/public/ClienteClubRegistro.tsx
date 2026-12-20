@@ -120,7 +120,7 @@ export function ClienteClubRegistro({
               <>
                 <p className="bdm-club-eyebrow">PARA QUIENES VUELVEN</p>
                 <h2 className="bdm-club-title" id="club-cliente">
-                  El Club BDM <Sparkles className="size-4" aria-hidden />
+                  El Club BDM
                 </h2>
               </>
             ) : (

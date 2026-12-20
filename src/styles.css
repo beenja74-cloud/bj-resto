@@ -1927,6 +1927,28 @@ main > :not(.landing-backdrop):not(.absolute) {
   scroll-behavior: smooth;
 }
 
+.bdm-landing::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(13 12 10 / 96%) 0%,
+      rgb(13 12 10 / 88%) 38%,
+      rgb(13 12 10 / 97%) 100%
+    ),
+    url("/assets/bdm-lounge/bdm-lounge-hero-bg.webp") center top / cover no-repeat;
+  content: "";
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.bdm-landing > * {
+  position: relative;
+  z-index: 1;
+}
+
 .bdm-landing,
 .bdm-landing * {
   box-sizing: border-box;
@@ -2122,8 +2144,8 @@ main > :not(.landing-backdrop):not(.absolute) {
 
 .bdm-title span {
   display: block;
-  color: var(--bdm-gold-light);
-  font-style: italic;
+  color: inherit;
+  font-style: normal;
 }
 
 .bdm-hero-lead {
@@ -2789,6 +2811,44 @@ main > :not(.landing-backdrop):not(.absolute) {
   font-size: 0.82rem;
 }
 
+.bdm-instagram {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  width: min(100% - 2.5rem, 1260px);
+  margin-inline: auto;
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+  border-top: 1px solid var(--bdm-rule);
+}
+
+.bdm-instagram-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.bdm-instagram-icon {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  color: var(--bdm-gold-light);
+}
+
+.bdm-instagram .bdm-section-title {
+  max-width: 16ch;
+  font-size: clamp(2rem, 4vw, 3.8rem);
+}
+
+.bdm-instagram p {
+  max-width: 38rem;
+  margin: 0.85rem 0 0;
+  color: var(--bdm-muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
 .bdm-map-frame {
   overflow: hidden;
   border: 1px solid rgb(201 169 109 / 45%);
@@ -2805,10 +2865,9 @@ main > :not(.landing-backdrop):not(.absolute) {
 }
 
 .bdm-footer {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
   align-items: center;
-  justify-content: space-between;
   gap: 1rem 1.6rem;
   width: min(100% - 2.5rem, 1260px);
   margin-inline: auto;
@@ -2818,6 +2877,8 @@ main > :not(.landing-backdrop):not(.absolute) {
 }
 
 .bdm-footer address {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-style: normal;
 }
 
@@ -2839,6 +2900,8 @@ main > :not(.landing-backdrop):not(.absolute) {
 }
 
 .bdm-footer > a:not(.bdm-footer-brand) {
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: #d9cfbe;
   text-decoration: none;
 }
@@ -2904,6 +2967,20 @@ main > :not(.landing-backdrop):not(.absolute) {
 .bdm-quicknav-cart:focus-visible {
   outline: 2px solid var(--bdm-gold-light);
   outline-offset: 3px;
+}
+
+@keyframes bdm-reserve-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(223 197 140 / 0%);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgb(223 197 140 / 18%);
+  }
+}
+
+.bdm-quicknav-primary.cta-pulse {
+  animation: bdm-reserve-pulse 1.8s ease-in-out infinite;
 }
 
 @media (min-width: 900px) {
@@ -3146,9 +3223,24 @@ main > :not(.landing-backdrop):not(.absolute) {
 
   .bdm-footer {
     width: calc(100% - 2rem);
-    justify-content: flex-start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.9rem 1.2rem;
     padding-bottom: 1.8rem;
+  }
+
+  .bdm-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .bdm-instagram {
+    width: calc(100% - 2rem);
+    align-items: stretch;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+
+  .bdm-instagram .bdm-button {
+    width: 100%;
   }
 }
 
@@ -3633,8 +3725,10 @@ main > :not(.landing-backdrop):not(.absolute) {
 
   .bdm-hero-image,
   .bdm-landing a,
-  .bdm-landing button {
+  .bdm-landing button,
+  .bdm-quicknav-primary.cta-pulse {
     transition: none !important;
+    animation: none !important;
   }
 }
 
