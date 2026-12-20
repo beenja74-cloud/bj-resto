@@ -667,6 +667,62 @@ function BdmLanding({
         ))}
       </section>
 
+      <section
+        id="restaurante-los-angeles"
+        className="bdm-local-guide"
+        aria-labelledby="bdm-local-guide-title"
+      >
+        <div className="bdm-local-guide-heading">
+          <p className="bdm-hero-kicker">BDM Lounge · Los Ángeles, Chile</p>
+          <h2 id="bdm-local-guide-title" className="bdm-section-title font-display">
+            Un punto de encuentro para comer, brindar y bailar.
+          </h2>
+          <p>
+            Si buscas un restaurante en Los Ángeles para una salida completa, BDM Lounge reúne bar,
+            dining y un segundo piso en una misma experiencia. Revisa la carta, consulta la agenda y
+            reserva antes de venir.
+          </p>
+          <div className="bdm-local-guide-links" aria-label="Explorar BDM Lounge">
+            <a href="#bar-bailable">Bar bailable</a>
+            <a href="#cocteleria">Coctelería</a>
+            <a href="#cocina-para-compartir">Cocina para compartir</a>
+            <a href="#reserva">Reservar una mesa</a>
+          </div>
+        </div>
+        <div className="bdm-local-guide-grid">
+          <article id="bar-bailable" className="bdm-local-guide-card">
+            <h3 className="font-display">Bar bailable en Los Ángeles</h3>
+            <p>
+              BDM combina una primera parte de la noche en torno a la mesa con música y baile en el
+              segundo piso. Consulta la programación del día antes de salir.
+            </p>
+            <a href="#agenda-local" className="bdm-text-link">
+              Revisar disponibilidad <ArrowRight aria-hidden="true" className="size-4" />
+            </a>
+          </article>
+          <article id="cocteleria" className="bdm-local-guide-card">
+            <h3 className="font-display">Coctelería para abrir la noche</h3>
+            <p>
+              Explora sours y tragos como BDM Sour 2x, Maqui Sour y Mule Patagónico en la carta
+              pública de BDM Lounge.
+            </p>
+            <Link to="/carta/$sucursal" params={{ sucursal }} className="bdm-text-link">
+              Ver la carta <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </article>
+          <article id="cocina-para-compartir" className="bdm-local-guide-card">
+            <h3 className="font-display">Cocina para compartir</h3>
+            <p>
+              La propuesta de dining incluye burgers, pizzas, sushi y platos pensados para compartir
+              mientras la noche avanza.
+            </p>
+            <a href="#reserva" className="bdm-text-link">
+              Planificar la visita <ArrowRight aria-hidden="true" className="size-4" />
+            </a>
+          </article>
+        </div>
+      </section>
+
       <section id="experiencia" className="bdm-experience" aria-labelledby="bdm-experience-title">
         <div className="bdm-experience-visual bdm-experience-visual--beverages">
           <img
@@ -833,20 +889,24 @@ function BdmLanding({
         <Link to="/carta/$sucursal" params={{ sucursal }} className="bdm-quicknav-secondary">
           <UtensilsCrossed aria-hidden="true" className="size-4" /> Carta
         </Link>
-        {unidadesPedido > 0 && (
-          <button
-            type="button"
-            className="bdm-quicknav-cart"
-            aria-label={`Abrir carrito con ${unidadesPedido} ${unidadesPedido === 1 ? "producto" : "productos"}`}
-            onClick={() => setPedidoModalAbierto(true)}
-          >
-            <ShoppingCart aria-hidden="true" className="size-4" /> Pedido {unidadesPedido}
-          </button>
-        )}
+        <button
+          type="button"
+          className="bdm-quicknav-cart"
+          aria-label={
+            unidadesPedido > 0
+              ? `Abrir pedido con ${unidadesPedido} ${unidadesPedido === 1 ? "producto" : "productos"}`
+              : "Abrir pedido para llevar"
+          }
+          onClick={() => setPedidoModalAbierto(true)}
+        >
+          <ShoppingCart aria-hidden="true" />{" "}
+          {unidadesPedido > 0 ? `Pedido ${unidadesPedido}` : "Pedir"}
+        </button>
       </nav>
       <BdmPublicOrderModal
         open={pedidoModalAbierto}
         branch={sucursal}
+        menuHref={`/carta/${sucursal}`}
         whatsapp="+56994136698"
         lines={lineasModal}
         onClose={() => setPedidoModalAbierto(false)}

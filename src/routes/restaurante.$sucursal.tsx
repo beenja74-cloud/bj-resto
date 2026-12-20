@@ -7,14 +7,12 @@ export const Route = createFileRoute("/restaurante/$sucursal")({
     const nombre = isBdm
       ? "BDM Lounge"
       : params.sucursal.replace(/[-_]+/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
-    const title = isBdm
-      ? "BDM Lounge | Restaurante bailable en Los Ángeles"
-      : `${nombre} · Restaurante`;
+    const title = isBdm ? "BDM Lounge | Bar bailable en Los Ángeles" : `${nombre} · Restaurante`;
     const canonical = isBdm
       ? "https://bjresto.lovable.app/restaurante/bdm-lounge"
       : `/restaurante/${encodeURIComponent(params.sucursal)}`;
     const description = isBdm
-      ? "Restaurante, bar bailable y cocina para compartir en Los Ángeles, Chile. Visita BDM Lounge en Av. Alemania 258, revisa la carta y consulta la agenda antes de venir."
+      ? "BDM Lounge: restaurante y bar bailable en Los Ángeles, Chile. Revisa la carta, agenda tu visita y reserva en Av. Alemania 258."
       : `Conoce ${nombre}, revisa su información y abre su carta digital con disponibilidad en vivo.`;
     const image = isBdm
       ? "https://bjresto.lovable.app/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.jpeg"
@@ -28,7 +26,7 @@ export const Route = createFileRoute("/restaurante/$sucursal")({
               {
                 name: "keywords",
                 content:
-                  "restaurante bailable Los Ángeles, bar bailable Los Ángeles, restaurante abierto cerca de mí, restaurante en Los Ángeles Chile, BDM Lounge, coctelería Los Ángeles, dónde bailar en Los Ángeles",
+                  "bar bailable Los Ángeles, restaurante en Los Ángeles Chile, BDM Lounge, coctelería Los Ángeles, cocina para compartir, dónde bailar en Los Ángeles",
               },
             ]
           : []),
@@ -61,5 +59,28 @@ export const Route = createFileRoute("/restaurante/$sucursal")({
 
 function RestauranteLandingRoute() {
   const { sucursal } = Route.useParams();
-  return <SucursalLanding sucursal={sucursal} />;
+  return (
+    <>
+      <SucursalLanding sucursal={sucursal} />
+      {sucursal === "bdm-lounge" && (
+        <noscript>
+          <section aria-labelledby="bdm-seo-fallback-title">
+            <h2 id="bdm-seo-fallback-title">BDM Lounge en Los Ángeles, Chile</h2>
+            <p>
+              Restaurante y bar bailable en Av. Alemania 258, con coctelería, cocina para compartir
+              y un segundo piso para disfrutar la noche.
+            </p>
+            <nav aria-label="Secciones de BDM Lounge">
+              <a href="#restaurante-los-angeles">Restaurante en Los Ángeles</a>
+              <a href="#bar-bailable">Bar bailable</a>
+              <a href="#cocteleria">Coctelería</a>
+              <a href="#cocina-para-compartir">Cocina para compartir</a>
+              <a href="#reserva">Reservas</a>
+              <a href="/carta/bdm-lounge">Ver carta</a>
+            </nav>
+          </section>
+        </noscript>
+      )}
+    </>
+  );
 }

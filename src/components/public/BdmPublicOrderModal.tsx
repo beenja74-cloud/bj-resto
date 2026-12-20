@@ -11,6 +11,7 @@ export type BdmPublicOrderModalLine = Omit<PublicOrderCartLine, "unitPrice" | "a
 export interface BdmPublicOrderModalProps {
   open: boolean;
   branch: string;
+  menuHref: string;
   restaurant?: string;
   whatsapp?: string;
   lines: BdmPublicOrderModalLine[];
@@ -22,6 +23,7 @@ export interface BdmPublicOrderModalProps {
 export function BdmPublicOrderModal({
   open,
   branch,
+  menuHref,
   restaurant = "BDM Lounge",
   whatsapp,
   lines,
@@ -135,7 +137,10 @@ export function BdmPublicOrderModal({
         </div>
 
         {lines.length === 0 ? (
-          <p className="bdm-public-order-empty">Todavía no agregas productos.</p>
+          <div className="bdm-public-order-empty">
+            <p>Todavía no agregas productos.</p>
+            <a href={menuHref}>Ver carta y agregar productos</a>
+          </div>
         ) : (
           <>
             <ul className="bdm-public-order-lines" aria-label="Productos del carrito">

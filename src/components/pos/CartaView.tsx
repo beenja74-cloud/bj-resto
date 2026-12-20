@@ -1375,6 +1375,7 @@ export function CartaView({
         <BdmPublicOrderModal
           open={pedidoFormularioAbierto}
           branch={sucursal}
+          menuHref={`/carta/${sucursal}`}
           whatsapp={theme.whatsapp}
           lines={lineasPedidoPublico.map((line) => ({
             ...(line.productId ? { productId: line.productId } : {}),

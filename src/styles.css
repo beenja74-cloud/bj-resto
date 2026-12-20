@@ -2394,6 +2394,73 @@ main > :not(.landing-backdrop):not(.absolute) {
   line-height: 1.6;
 }
 
+.bdm-local-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  width: min(100% - 2.5rem, 1260px);
+  margin-inline: auto;
+  padding-block: clamp(3.8rem, 8vw, 7rem);
+  border-top: 1px solid var(--bdm-rule);
+}
+
+.bdm-local-guide-heading > p:last-of-type {
+  max-width: 36rem;
+  margin: 1.1rem 0 0;
+  color: var(--bdm-muted);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.bdm-local-guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  margin-top: 1.35rem;
+}
+
+.bdm-local-guide-links a {
+  color: var(--bdm-gold-light);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.bdm-local-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--bdm-rule);
+}
+
+.bdm-local-guide-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 1.35rem;
+  background: var(--bdm-surface);
+}
+
+.bdm-local-guide-card h3 {
+  margin: 0;
+  color: var(--bdm-ivory);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.bdm-local-guide-card p {
+  margin: 0.75rem 0 0;
+  color: var(--bdm-muted);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+.bdm-local-guide-card .bdm-text-link {
+  margin-top: auto;
+  padding-top: 1.2rem;
+}
+
 .bdm-experience,
 .bdm-highlights,
 .bdm-location-inner,
@@ -2913,13 +2980,13 @@ main > :not(.landing-backdrop):not(.absolute) {
 
 .bdm-quicknav {
   position: fixed;
-  z-index: 40;
+  z-index: 80;
   right: max(1rem, env(safe-area-inset-right));
   bottom: max(1rem, env(safe-area-inset-bottom));
   left: max(1rem, env(safe-area-inset-left));
   display: flex;
   gap: 0.5rem;
-  width: min(100% - 2rem, 25rem);
+  width: min(100% - 2rem, 31rem);
   margin-inline: auto;
   padding: 0.45rem;
   border: 1px solid rgb(244 238 226 / 24%);
@@ -2932,9 +2999,11 @@ main > :not(.landing-backdrop):not(.absolute) {
 .bdm-quicknav a,
 .bdm-quicknav button {
   flex: 1 1 0;
+  min-width: 0;
   min-height: 2.85rem;
-  padding-inline: 0.85rem;
+  padding-inline: 0.65rem;
   font-size: 0.7rem;
+  white-space: nowrap;
 }
 
 .bdm-quicknav button {
@@ -2967,6 +3036,11 @@ main > :not(.landing-backdrop):not(.absolute) {
 .bdm-quicknav-cart:focus-visible {
   outline: 2px solid var(--bdm-gold-light);
   outline-offset: 3px;
+}
+
+.bdm-quicknav-cart svg,
+.bdm-quicknav a svg {
+  flex: 0 0 auto;
 }
 
 @keyframes bdm-reserve-pulse {
@@ -3104,6 +3178,15 @@ main > :not(.landing-backdrop):not(.absolute) {
   .bdm-location-inner,
   .bdm-reservation-inner {
     width: calc(100% - 2rem);
+  }
+
+  .bdm-local-guide {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - 2rem);
+  }
+
+  .bdm-local-guide-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .bdm-title {
@@ -3715,6 +3798,16 @@ main > :not(.landing-backdrop):not(.absolute) {
     gap: 0.2rem;
     padding-inline: 0.35rem;
     font-size: 0.58rem;
+  }
+
+  .bdm-quicknav a {
+    gap: 0.2rem;
+    padding-inline: 0.35rem;
+    font-size: 0.58rem;
+  }
+
+  .bdm-local-guide-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
