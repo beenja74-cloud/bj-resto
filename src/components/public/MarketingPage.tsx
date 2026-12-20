@@ -12,20 +12,40 @@ export function MarketingPage({ children }: { children: ReactNode }) {
           className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8"
           aria-label="Navegación principal"
         >
-          <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2 font-display text-lg font-bold">
-            <LogoServicio className="size-8 text-sm shadow-[3px_3px_0_0_var(--color-ink)]" /> BJresto
+          <Link
+            to="/"
+            className="flex min-w-0 shrink-0 items-center gap-2 font-display text-lg font-bold"
+          >
+            <LogoServicio className="size-8 text-sm shadow-[3px_3px_0_0_var(--color-ink)]" />{" "}
+            BJresto
           </Link>
           <div className="hidden items-center gap-5 text-xs font-bold md:flex">
-            <Link to="/elproducto" activeProps={{ className: "text-coral" }} className="hover:text-coral">
+            <Link
+              to="/elproducto"
+              activeProps={{ className: "text-coral" }}
+              className="hover:text-coral"
+            >
               El producto
             </Link>
-            <Link to="/tumarca" activeProps={{ className: "text-coral" }} className="hover:text-coral">
+            <Link
+              to="/tumarca"
+              activeProps={{ className: "text-coral" }}
+              className="hover:text-coral"
+            >
               Tu marca
             </Link>
-            <Link to="/acerca-de" activeProps={{ className: "text-coral" }} className="hover:text-coral">
+            <Link
+              to="/acerca-de"
+              activeProps={{ className: "text-coral" }}
+              className="hover:text-coral"
+            >
               Quiénes somos
             </Link>
-            <Link to="/preguntasfrecuentes" activeProps={{ className: "text-coral" }} className="hover:text-coral">
+            <Link
+              to="/preguntasfrecuentes"
+              activeProps={{ className: "text-coral" }}
+              className="hover:text-coral"
+            >
               Preguntas frecuentes
             </Link>
           </div>
@@ -46,17 +66,41 @@ export function MarketingPage({ children }: { children: ReactNode }) {
           <div>
             <p className="font-display text-sm font-bold text-ink">BJresto</p>
             <p className="mt-1 max-w-sm">Operación simple para restaurantes, cafés y bares.</p>
-            <p className="mt-2 inline-flex items-center gap-1"><Building2 className="size-3.5" /> BJ Servicios Informáticos SpA</p>
+            <p className="mt-2 inline-flex items-center gap-1">
+              <Building2 className="size-3.5" /> BJ Servicios Informáticos SpA
+            </p>
           </div>
           <nav className="grid gap-2" aria-label="Información corporativa">
-            <Link to="/acerca-de" className="hover:text-ink">Quiénes somos</Link>
-            <Link to="/contacto" className="inline-flex items-center gap-1 hover:text-ink"><Mail className="size-3.5" /> Contacto</Link>
-            <Link to="/privacidad" className="inline-flex items-center gap-1 hover:text-ink"><ShieldCheck className="size-3.5" /> Privacidad y cookies</Link>
+            <Link to="/acerca-de" className="hover:text-ink">
+              Quiénes somos
+            </Link>
+            <Link to="/contacto" className="inline-flex items-center gap-1 hover:text-ink">
+              <Mail className="size-3.5" /> Contacto
+            </Link>
+            <a
+              href="https://informaticabj.app"
+              rel="noopener noreferrer"
+              className="hover:text-ink"
+            >
+              informaticabj.app
+            </a>
+            <Link to="/privacidad" className="inline-flex items-center gap-1 hover:text-ink">
+              <ShieldCheck className="size-3.5" /> Privacidad y cookies
+            </Link>
           </nav>
           <nav className="grid gap-2" aria-label="Legal">
-            <Link to="/terminos" className="hover:text-ink">Términos de uso</Link>
-            <a href="/privacidad#derechos-arco" className="hover:text-ink">Eliminar mis datos</a>
-            <Link to="/trabaja-con-nosotros" className="hover:text-ink">Trabaja con nosotros</Link>
+            <Link to="/terminos" className="hover:text-ink">
+              Términos de uso
+            </Link>
+            <Link to="/privacidad" className="hover:text-ink">
+              Políticas y resguardo de datos
+            </Link>
+            <a href="/privacidad#derechos-arco" className="hover:text-ink">
+              Eliminar mis datos
+            </a>
+            <Link to="/trabaja-con-nosotros" className="hover:text-ink">
+              Trabaja con nosotros
+            </Link>
           </nav>
         </div>
       </footer>

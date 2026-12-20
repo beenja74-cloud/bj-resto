@@ -29,11 +29,9 @@ Los scripts activos deben ser reproducibles, idempotentes cuando escriban datos 
 
 **Regla de ejecución remota:** todos los E2E/QA/seeds/limpiadores remotos bajo `scripts/` exigen `TEST_SUPABASE_URL` más `TEST_STAGING_PROJECT_REF`; una guarda valida su coincidencia exacta y bloquea el único proyecto accesible no confirmado. Además, sólo los E2E POS exigen `TEST_STAFF_RUT`. Usa fixtures sintéticas dedicadas y secretos del gestor seguro. Definir `TEST_SUPABASE_*` por sí solo no autoriza un ambiente como staging.
 
-## Material archivado
+## Historial de QA
 
-`archive/20260912-one-off-qa/` contiene diagnósticos, pruebas remotas y utilidades puntuales que no forman parte del contrato automatizado. Se conservan sólo para auditoría histórica. No deben entrar en CI ni ejecutarse contra producción sin revisión, variables explícitas y un plan de limpieza.
-
-Los E2E históricos que no aparecen en `package.json`/en este catálogo y aún invocan el contrato POS anterior por PIN no se consideran listos para ejecutar: deben migrarse a `staff_login(p_rut, p_pin, p_sucursal_slug)` y recibir RUTs QA desde el entorno seguro antes de rehabilitarse.
+Los reportes E2E históricos y utilidades one-off retirados no forman parte del repositorio. Si se necesita repetir una prueba, debe implementarse como script reproducible, con guardas de staging, fixtures sintéticas y secretos fuera del repositorio.
 
 ## Ingreso POS de personal
 
@@ -41,4 +39,4 @@ El login vigente es `staff_login(p_rut, p_pin, p_sucursal_slug)`: el RUT localiz
 
 ## Regla de retiro
 
-Un script archivado puede eliminarse después de que exista evidencia de que ningún documento, pipeline, scheduler o procedimiento operativo lo necesita. Antes de borrarlo se debe actualizar el índice de auditoría y conservar el resultado relevante, no el ejecutable.
+Los artefactos temporales, reportes generados y scripts de diagnóstico se eliminan cuando no tienen referencias activas en documentación, pipeline, scheduler o procedimientos operativos. Se conserva la evidencia relevante en la documentación, no el ejecutable ni el reporte generado.

@@ -1,9 +1,0 @@
-{
-  "passed": true,
-  "eventType": "failed_login_burst",
-  "severity": "critical",
-  "occurrences": 6,
-  "resolved": true,
-  "developerAccountsUntouched": true,
-  "note": "Se usó un PIN inválido QA; no se modificaron cuentas ni credenciales."
-}
