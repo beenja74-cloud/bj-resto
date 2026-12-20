@@ -9,6 +9,10 @@ const branchSelectionMigration = readFileSync(
   "supabase/migrations/20261219032936_pos_actor_sucursal_prefers_authorized_selection.sql",
   "utf8",
 );
+const adminDetailsMigration = readFileSync(
+  "supabase/migrations/20261220050000_fix_admin_restaurant_details_and_archived_users.sql",
+  "utf8",
+);
 
 describe("migración de aislamiento de sucursal y RPC de premios", () => {
   it("no deja que el header por sí solo defina la sucursal del actor SaaS", () => {
@@ -44,5 +48,19 @@ describe("migración de aislamiento de sucursal y RPC de premios", () => {
       "public.saas_puede_administrar_sucursal(v_sucursal, auth.uid())",
     );
     expect(branchSelectionMigration).toContain("public.saas_es_superadmin(auth.uid())");
+  });
+
+  it("guarda detalles mediante RPC autorizado y conserva campos no enviados", () => {
+    expect(adminDetailsMigration).toContain("saas_restaurante_detalles_guardar");
+    expect(adminDetailsMigration).toContain("saas_sucursal_detalles_guardar");
+    expect(adminDetailsMigration).toContain("saas_puede_administrar_sucursal(p_sucursal)");
+    expect(adminDetailsMigration).toContain("when p_logo_url is null then logo_url");
+  });
+
+  it("revoca accesos de sucursales al archivar y purgar un restaurante", () => {
+    expect(adminDetailsMigration).toContain("delete from public.staff_sessions");
+    expect(adminDetailsMigration).toContain("delete from public.saas_usuario_sucursal");
+    expect(adminDetailsMigration).toContain("delete from public.saas_equipo_sucursales");
+    expect(adminDetailsMigration).toContain("delete from public.staff where id = any(v_staff)");
   });
 });

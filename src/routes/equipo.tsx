@@ -103,8 +103,10 @@ export const Route = createFileRoute("/equipo")({
 
 const card = "rounded-2xl border-2 border-ink bg-card p-4";
 const input = "w-full rounded-xl border-2 border-ink bg-canvas px-3 py-2 text-sm";
-const btn = "rounded-xl border-2 border-ink bg-butter px-3 py-2 text-sm font-semibold";
-const btnSoft = "rounded-xl border-2 border-ink bg-card px-3 py-2 text-sm font-semibold";
+const btn =
+  "rounded-xl border-2 border-ink bg-butter px-3 py-2 text-sm font-semibold text-ink shadow-[2px_2px_0_0_var(--color-ink)] transition-colors hover:bg-lime";
+const btnSoft =
+  "rounded-xl border-2 border-ink bg-card px-3 py-2 text-sm font-semibold text-ink shadow-[2px_2px_0_0_var(--color-ink)] transition-colors hover:bg-butter disabled:cursor-not-allowed disabled:opacity-60";
 
 function iniciales(texto: string): string {
   return texto
@@ -116,10 +118,10 @@ function iniciales(texto: string): string {
 }
 
 function estadoDe(s: SaasSucursal): { texto: string; tono: string } {
-  if (!s.activa) return { texto: "Suspendida", tono: "bg-destructive/20" };
-  if (!s.dia_pagado) return { texto: "Día sin activar", tono: "bg-butter/70" };
-  if (s.dias_restantes <= 2) return { texto: "Por vencer", tono: "bg-butter/70" };
-  return { texto: "Operando hoy", tono: "bg-lime/40" };
+  if (!s.activa) return { texto: "Suspendida", tono: "bg-coral text-ink" };
+  if (!s.dia_pagado) return { texto: "Día sin activar", tono: "bg-butter text-ink" };
+  if (s.dias_restantes <= 2) return { texto: "Por vencer", tono: "bg-butter text-ink" };
+  return { texto: "Operando hoy", tono: "bg-lime text-ink" };
 }
 
 function Tarjeta({
@@ -229,7 +231,7 @@ function Tarjeta({
           {` · $${s.precio_dia.toLocaleString("es-CL")} por día`}
         </span>
         <span
-          className={`rounded-lg border-2 border-ink px-2 py-1 font-semibold ${activaLocal ? "bg-lime/50" : "bg-destructive/20"}`}
+          className={`rounded-lg border-2 border-ink px-2 py-1 font-semibold ${activaLocal ? "bg-lime text-ink" : "bg-coral text-ink"}`}
           aria-live="polite"
         >
           {activaLocal ? "Sucursal encendida" : "Sucursal apagada"}
@@ -243,7 +245,7 @@ function Tarjeta({
           aria-pressed={diaPagadoLocal}
           aria-label={diaPagadoLocal ? "El día de hoy está activado" : "Activar el día de hoy"}
           className={`rounded-xl border-2 border-ink px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-            diaPagadoLocal ? "bg-lime/50" : "bg-coral text-coral-foreground"
+            diaPagadoLocal ? "bg-lime text-ink" : "bg-coral text-ink"
           }`}
           disabled={busy || diaPagadoLocal}
           title={
@@ -266,7 +268,7 @@ function Tarjeta({
               ? "Sucursal encendida; apagar sucursal"
               : "Sucursal apagada; encender sucursal"
           }
-          className={`${btnSoft} transition-colors ${activaLocal ? "bg-destructive/20" : "bg-lime/50"}`}
+          className={`${btnSoft} ${activaLocal ? "bg-coral" : "bg-lime"}`}
           disabled={busy}
           onClick={() => {
             // Apagar deja al local sin poder trabajar: siempre preguntamos antes.
@@ -307,7 +309,7 @@ function Tarjeta({
         <button
           type="button"
           aria-pressed={landingVisibleLocal}
-          className={`rounded-xl border-2 border-ink px-3 py-2 text-sm font-semibold transition-colors ${landingVisibleLocal ? "bg-lime/50" : "bg-ink/10 text-ink/70"}`}
+          className={`rounded-xl border-2 border-ink px-3 py-2 text-sm font-semibold text-ink shadow-[2px_2px_0_0_var(--color-ink)] transition-colors ${landingVisibleLocal ? "bg-lime" : "bg-butter"}`}
           disabled={busy}
           onClick={() => {
             const siguiente = !landingVisibleLocal;

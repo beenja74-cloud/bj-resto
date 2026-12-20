@@ -272,15 +272,22 @@ export async function actualizarSucursal(
     comuna: string | null;
   }>,
 ): Promise<void> {
-  const { error } = await supabase.from("saas_sucursales").update(cambios).eq("id", sucursalId);
+  const { error } = await supabase.rpc("saas_sucursal_detalles_guardar", {
+    p_sucursal: sucursalId,
+    p_logo_url: cambios.logo_url === undefined ? null : cambios.logo_url,
+    p_color: cambios.color === undefined ? null : cambios.color,
+    p_direccion: cambios.direccion === undefined ? null : cambios.direccion,
+    p_comuna: cambios.comuna === undefined ? null : cambios.comuna,
+  });
   if (error) throw new Error(error.message);
 }
 
 /** Cambia el nombre del restaurante (afecta a todas sus sucursales). */
 export async function renombrarRestaurante(restauranteId: string, nombre: string): Promise<void> {
-  const { error } = await supabase.rpc("saas_restaurante_renombrar", {
+  const { error } = await supabase.rpc("saas_restaurante_detalles_guardar", {
     p_restaurante: restauranteId,
     p_nombre: nombre.trim(),
+    p_contacto: null,
   });
   if (error) throw new Error(error.message);
 }
