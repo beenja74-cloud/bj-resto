@@ -99,7 +99,6 @@ export function SucursalLanding({ sucursal }: { sucursal: string }) {
   const [local, setLocal] = useState<SucursalPublica | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
-  const [desktopParallax, setDesktopParallax] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -149,27 +148,6 @@ export function SucursalLanding({ sucursal }: { sucursal: string }) {
       alive = false;
     };
   }, [sucursal]);
-
-  useEffect(() => {
-    if (!local?.landing_fondo_url || typeof window === "undefined") return;
-    const media = window.matchMedia("(min-width: 1024px)");
-    let alive = true;
-    const activar = () => {
-      if (!media.matches) {
-        setDesktopParallax(false);
-        return;
-      }
-      void import("img-auto-parallax/define")
-        .then(() => alive && setDesktopParallax(true))
-        .catch(() => setDesktopParallax(false));
-    };
-    activar();
-    media.addEventListener("change", activar);
-    return () => {
-      alive = false;
-      media.removeEventListener("change", activar);
-    };
-  }, [local?.landing_fondo_url]);
 
   useEffect(() => {
     if (!local || typeof document === "undefined") return;
@@ -268,20 +246,8 @@ export function SucursalLanding({ sucursal }: { sucursal: string }) {
       style={local.landing_fondo_color ? { backgroundColor: local.landing_fondo_color } : undefined}
     >
       {local.landing_fondo_url && (
-        <div
-          className={`landing-backdrop ${desktopParallax ? "landing-backdrop--parallax" : ""}`}
-          aria-hidden="true"
-        >
+        <div className="landing-backdrop" aria-hidden="true">
           <img className="landing-backdrop__static" src={local.landing_fondo_url} alt="" />
-          {desktopParallax && (
-            <img
-              className="landing-backdrop__parallax"
-              src={local.landing_fondo_url}
-              alt=""
-              loading="eager"
-              decoding="async"
-            />
-          )}
           <div className="landing-backdrop__veil" />
         </div>
       )}

@@ -1740,7 +1740,6 @@
 }
 
 .landing-backdrop__static,
-.landing-backdrop__parallax,
 .landing-backdrop__veil {
   position: absolute;
   inset: 0;
@@ -1748,8 +1747,7 @@
   height: 100%;
 }
 
-.landing-backdrop__static,
-.landing-backdrop__parallax {
+.landing-backdrop__static {
   object-fit: cover;
   object-position: center;
   filter: saturate(0.72) contrast(0.92);
@@ -1776,10 +1774,6 @@ main > :not(.landing-backdrop):not(.absolute) {
   z-index: 1;
 }
 
-.landing-backdrop__parallax {
-  display: none;
-}
-
 @media (max-width: 767px) {
   .landing-backdrop__static {
     height: 54rem;
@@ -1801,16 +1795,6 @@ main > :not(.landing-backdrop):not(.absolute) {
   .landing-menu-card img,
   .landing-menu-card a {
     transition: none;
-  }
-}
-
-@media (min-width: 1024px) {
-  .landing-backdrop--parallax .landing-backdrop__static {
-    display: none;
-  }
-
-  .landing-backdrop--parallax .landing-backdrop__parallax {
-    display: block;
   }
 }
 
