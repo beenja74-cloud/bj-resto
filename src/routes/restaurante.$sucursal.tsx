@@ -9,13 +9,13 @@ export const Route = createFileRoute("/restaurante/$sucursal")({
       : params.sucursal.replace(/[-_]+/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
     const title = isBdm ? "BDM Lounge | Bar bailable en Los Ángeles" : `${nombre} · Restaurante`;
     const canonical = isBdm
-      ? "https://bjresto.lovable.app/restaurante/bdm-lounge"
+      ? "https://bjresto.com/restaurante/bdm-lounge"
       : `/restaurante/${encodeURIComponent(params.sucursal)}`;
     const description = isBdm
       ? "BDM Lounge: restaurante y bar bailable en Los Ángeles, Chile. Revisa la carta, agenda tu visita y reserva en Av. Alemania 258."
       : `Conoce ${nombre}, revisa su información y abre su carta digital con disponibilidad en vivo.`;
     const image = isBdm
-      ? "https://bjresto.lovable.app/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.jpeg"
+      ? "https://bjresto.com/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.jpeg"
       : "/marketing/carta-real-demo.webp";
     return {
       meta: [

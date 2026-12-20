@@ -222,6 +222,12 @@ function MesasPage() {
     };
   }, [navigate]);
 
+  useEffect(() => {
+    if (tableSection && !sections.some((section) => section.id === tableSection)) {
+      setTableSection("");
+    }
+  }, [sections, tableSection]);
+
   const esEquipoDev = useSaasAdmin();
   // Cualquier sesión operativa autenticada puede crear mesas en su sucursal.
   // El backend conserva la autoridad final y el aislamiento por sucursal.

@@ -24,11 +24,11 @@ export const Route = createFileRoute("/preguntasfrecuentes")({
         content:
           "Encuentra respuestas sobre carta QR, pedidos, cocina, caja, inventario, reservas y multi-sucursal en BJresto, el software de gestión para restaurantes.",
       },
-      { property: "og:url", content: "https://bjresto.lovable.app/preguntasfrecuentes" },
+      { property: "og:url", content: "https://bjresto.com/preguntasfrecuentes" },
       { property: "og:site_name", content: "BJresto" },
       {
         property: "og:image",
-        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+        content: "https://bjresto.com/marketing/carta-real-demo.webp",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Preguntas frecuentes sobre BJresto | Restaurantes" },
@@ -39,11 +39,11 @@ export const Route = createFileRoute("/preguntasfrecuentes")({
       },
       {
         name: "twitter:image",
-        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+        content: "https://bjresto.com/marketing/carta-real-demo.webp",
       },
       { name: "robots", content: "index, follow" },
     ],
-    links: [{ rel: "canonical", href: "https://bjresto.lovable.app/preguntasfrecuentes" }],
+    links: [{ rel: "canonical", href: "https://bjresto.com/preguntasfrecuentes" }],
     scripts: [
       {
         type: "application/ld+json",

@@ -25,11 +25,11 @@ export const Route = createFileRoute("/tumarca")({
         content:
           "Crea una carta digital QR para tu restaurante con tu logo, colores, fotos, categorías, precios y promociones. Personaliza la experiencia de cada local.",
       },
-      { property: "og:url", content: "https://bjresto.lovable.app/tumarca" },
+      { property: "og:url", content: "https://bjresto.com/tumarca" },
       { property: "og:site_name", content: "BJresto" },
       {
         property: "og:image",
-        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+        content: "https://bjresto.com/marketing/carta-real-demo.webp",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Carta digital QR para restaurantes | BJresto" },
@@ -40,11 +40,11 @@ export const Route = createFileRoute("/tumarca")({
       },
       {
         name: "twitter:image",
-        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+        content: "https://bjresto.com/marketing/carta-real-demo.webp",
       },
       { name: "robots", content: "index, follow" },
     ],
-    links: [{ rel: "canonical", href: "https://bjresto.lovable.app/tumarca" }],
+    links: [{ rel: "canonical", href: "https://bjresto.com/tumarca" }],
   }),
   component: BrandPage,
 });

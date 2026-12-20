@@ -30,4 +30,4 @@ Disallow: /pedido
 Disallow: /equipo
 Disallow: /logs
 
-Sitemap: https://bjresto.lovable.app/sitemap.xml
+Sitemap: https://bjresto.com/sitemap.xml

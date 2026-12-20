@@ -22,7 +22,7 @@ Una WiFi sin internet permite imprimir por un puente local, pero no comunica ped
 5. Ejecutar (las IP son ejemplos, reemplázalas por las del local):
 
 ```sh
-python local-print-bridge.py --cert puente.pem --key puente-key.pem --origin https://bjresto.lovable.app --printer 192.168.1.100:9100 --printer 192.168.1.101:9100
+python local-print-bridge.py --cert puente.pem --key puente-key.pem --origin https://bjresto.com --printer 192.168.1.100:9100 --printer 192.168.1.101:9100
 ```
 
 Permitir el puerto 9443 en el firewall **sólo para la red privada del local**. El puente acepta exclusivamente los orígenes HTTPS y las IP/puertos indicados. No acepta destinos arbitrarios, comodines ni impresiones sin clave. Mantener la PC encendida durante el turno. Configurar inicio automático según el sistema operativo después de verificar la primera impresión.

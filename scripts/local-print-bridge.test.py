@@ -45,18 +45,18 @@ class PrintBridgeTest(unittest.TestCase):
         reader = threading.Thread(target=collect)
         reader.start()
         token = "test-device-pairing-token-32-characters"
-        server = ThreadingHTTPServer(("127.0.0.1", 0), bridge.handler_for(token, {"https://bjresto.lovable.app"}, {target}))
+        server = ThreadingHTTPServer(("127.0.0.1", 0), bridge.handler_for(token, {"https://bjresto.com"}, {target}))
         worker = threading.Thread(target=server.serve_forever)
         worker.start()
         try:
             url = f"http://127.0.0.1:{server.server_port}/print"
             payload = json.dumps({"host": target[0], "port": target[1], "encoding": "base64", "data": base64.b64encode(b"COMANDA M1\n").decode()}).encode()
-            for origin, auth, status in [("https://other.example", token, 403), ("https://bjresto.lovable.app", "wrong", 401)]:
+            for origin, auth, status in [("https://other.example", token, 403), ("https://bjresto.com", "wrong", 401)]:
                 req = urllib.request.Request(url, data=payload, headers={"Origin": origin, "Authorization": "Bearer " + auth, "Content-Type": "application/json"})
                 with self.assertRaises(urllib.error.HTTPError) as error:
                     urllib.request.urlopen(req)
                 self.assertEqual(error.exception.code, status)
-            req = urllib.request.Request(url, data=payload, headers={"Origin": "https://bjresto.lovable.app", "Authorization": "Bearer " + token, "Content-Type": "application/json"})
+            req = urllib.request.Request(url, data=payload, headers={"Origin": "https://bjresto.com", "Authorization": "Bearer " + token, "Content-Type": "application/json"})
             with urllib.request.urlopen(req) as res:
                 self.assertEqual(res.status, 202)
             reader.join(5)

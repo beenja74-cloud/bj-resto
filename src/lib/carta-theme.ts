@@ -708,7 +708,7 @@ export const AUTOSERVICIO_APROBACION_KEYS = [
 ] as const;
 
 /** Dirección publicada de la app: el respaldo del QR cuando el admin no fijó otra. */
-export const PUBLISHED_CARTA_BASE = "https://bjresto.lovable.app";
+export const PUBLISHED_CARTA_BASE = "https://bjresto.com";
 
 /** Direcciones de prueba/previsualización que no sirven en el teléfono del cliente. */
 const PREVIEW_HOST = /localhost|127\.0\.0\.1|id-preview|lovableproject|lovable\.dev|\.local\b/i;

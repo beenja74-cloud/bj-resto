@@ -163,7 +163,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   ),
   head: ({ loaderData }) => {
     const isBdmLounge = loaderData?.pathname === "/restaurante/bdm-lounge";
-    const logo = loaderData?.style?.marca.logoUrl || SAAS_LOGO_URL;
+    const saasLogo = SAAS_LOGO_URL;
+    const bdmLogo = "/assets/bdm-lounge/bdm-lounge-logo.png";
+    const logo = isBdmLounge ? bdmLogo : saasLogo;
+    const manifest = isBdmLounge
+      ? "/assets/bdm-lounge/manifest.webmanifest"
+      : "/manifest.webmanifest";
     return {
       meta: [
         { charSet: "utf-8" },
@@ -221,7 +226,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               { rel: "icon", href: "/favicon.ico", sizes: "256x256", type: "image/x-icon" },
             ]),
         { rel: "apple-touch-icon", href: logo },
-        { rel: "manifest", href: "/manifest.webmanifest" },
+        { rel: "manifest", href: manifest },
       ],
       scripts: [
         {

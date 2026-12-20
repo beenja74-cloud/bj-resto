@@ -160,8 +160,6 @@ function CocinaPage() {
           </div>
         </div>
 
-        <OperationalNoticePanel />
-
         {/* Pedidos que los clientes mandaron desde su mesa esperando el visto bueno. */}
         <div className="mb-5">
           <SolicitudesAutoservicio rol="cocina" quien="cocina" />
@@ -292,6 +290,8 @@ function CocinaPage() {
             ))}
           </div>
         )}
+
+        <OperationalNoticePanel />
       </div>
     </AppShell>
   );

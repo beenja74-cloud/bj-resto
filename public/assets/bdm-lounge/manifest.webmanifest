@@ -1,0 +1,19 @@
+{
+  "name": "BDM Lounge",
+  "short_name": "BDM Lounge",
+  "description": "Carta, reservas y pedidos de BDM Lounge en Los Ángeles, Chile.",
+  "start_url": "/restaurante/bdm-lounge",
+  "id": "/restaurante/bdm-lounge",
+  "scope": "/restaurante/bdm-lounge",
+  "display": "standalone",
+  "background_color": "#120d12",
+  "theme_color": "#120d12",
+  "icons": [
+    {
+      "src": "/assets/bdm-lounge/bdm-lounge-logo.png",
+      "sizes": "800x800",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

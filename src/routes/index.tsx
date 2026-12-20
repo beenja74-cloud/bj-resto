@@ -4,7 +4,7 @@ import { PresentacionPage } from "./presentacion";
 const title = "Software para restaurantes: gestión integral | BJresto";
 const description =
   "Gestiona mesas, pedidos, cocina, caja e inventario desde una sola plataforma. Conoce BJresto y solicita una demo para tu restaurante.";
-const image = "https://bjresto.lovable.app/marketing/carta-real-demo.webp";
+const image = "https://bjresto.com/marketing/carta-real-demo.webp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
-      { property: "og:url", content: "https://bjresto.lovable.app/" },
+      { property: "og:url", content: "https://bjresto.com/" },
       { property: "og:site_name", content: "BJresto" },
       { property: "og:image", content: image },
       { name: "twitter:card", content: "summary_large_image" },
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: image },
     ],
-    links: [{ rel: "canonical", href: "https://bjresto.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://bjresto.com/" }],
   }),
   component: PresentacionPage,
 });

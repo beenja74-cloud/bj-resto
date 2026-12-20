@@ -58,11 +58,11 @@ export const Route = createFileRoute("/presentacion")({
         content:
           "Sistema de gestión para restaurantes, cafés y bares: conecta carta QR, pedidos, cocina, caja e inventario. Solicita una demo de BJresto.",
       },
-      { property: "og:url", content: "https://bjresto.lovable.app/" },
+      { property: "og:url", content: "https://bjresto.com/" },
       { property: "og:site_name", content: "BJresto" },
       {
         property: "og:image",
-        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+        content: "https://bjresto.com/marketing/carta-real-demo.webp",
       },
       { name: "twitter:title", content: "Software para restaurantes, cafés y bares | BJresto" },
       {
@@ -72,10 +72,10 @@ export const Route = createFileRoute("/presentacion")({
       },
       {
         name: "twitter:image",
-        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+        content: "https://bjresto.com/marketing/carta-real-demo.webp",
       },
     ],
-    links: [{ rel: "canonical", href: "https://bjresto.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://bjresto.com/" }],
     scripts: [
       {
         type: "application/ld+json",

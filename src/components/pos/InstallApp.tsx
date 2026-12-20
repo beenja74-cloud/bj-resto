@@ -48,11 +48,11 @@ export function InstallAppButton() {
     <Button variant="outline" className="mt-8" disabled={busy} onClick={() => void install()}><Download aria-hidden />{busy ? "Abriendo instalador…" : "Instalar BJresto"}</Button>
     <Dialog open={guide} onOpenChange={setGuide}>
       <DialogContent className="max-w-md"><DialogHeader><DialogTitle>Instalar BJresto</DialogTitle></DialogHeader>
-        <p className="text-sm text-ink/70">{ios ? "En Safari, pulsa Compartir y Añadir a pantalla de inicio." : "Abre bjresto.lovable.app en Chrome o Edge y elige Instalar app en el menú del navegador."}</p>
+        <p className="text-sm text-ink/70">{ios ? "En Safari, pulsa Compartir y Añadir a pantalla de inicio." : "Abre bjresto.com en Chrome o Edge y elige Instalar app en el menú del navegador."}</p>
         <p className="text-sm text-ink/70">Antes de un corte, abre tus pantallas de trabajo con internet en este equipo. Sólo las pantallas y los datos ya guardados estarán disponibles sin conexión.</p>
         <p className="text-sm text-ink/70">Sin internet, las tablets no comparten cambios entre sí. La impresión local requiere una impresora y una conexión configuradas.</p>
         {ios && <Share className="size-5 text-ink" aria-hidden />}
-        <Button asChild><a href="https://bjresto.lovable.app/entrar" target="_blank" rel="noopener noreferrer"><Smartphone aria-hidden />Abrir app publicada</a></Button>
+        <Button asChild><a href="https://bjresto.com/entrar" target="_blank" rel="noopener noreferrer"><Smartphone aria-hidden />Abrir app publicada</a></Button>
       </DialogContent>
     </Dialog>
   </>;

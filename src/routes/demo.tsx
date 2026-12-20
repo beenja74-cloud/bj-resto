@@ -46,11 +46,11 @@ export const Route = createFileRoute("/demo")({
           "Solicita una demo de BJresto para tu restaurante, café o bar. Prueba 7 días sin tarjeta y recibe confirmación del equipo por WhatsApp.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://bjresto.lovable.app/demo" },
+      { property: "og:url", content: "https://bjresto.com/demo" },
       { property: "og:site_name", content: "BJresto" },
       {
         property: "og:image",
-        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+        content: "https://bjresto.com/marketing/carta-real-demo.webp",
       },
       { name: "robots", content: "index, follow" },
       { name: "twitter:title", content: "Demo de software para restaurantes | BJresto" },
@@ -61,10 +61,10 @@ export const Route = createFileRoute("/demo")({
       },
       {
         name: "twitter:image",
-        content: "https://bjresto.lovable.app/marketing/carta-real-demo.webp",
+        content: "https://bjresto.com/marketing/carta-real-demo.webp",
       },
     ],
-    links: [{ rel: "canonical", href: "https://bjresto.lovable.app/demo" }],
+    links: [{ rel: "canonical", href: "https://bjresto.com/demo" }],
   }),
   component: DemoPage,
 });

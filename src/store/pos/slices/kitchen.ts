@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { printKitchenBatch } from "@/lib/kitchen-print";
+import { toast } from "sonner";
 import {
   enqueueOp,
   isNetworkFailure,
@@ -327,11 +328,16 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
         t.id === ticketId ? { ...t, priority, alertNote: note ?? t.alertNote } : t,
       ),
     }));
-    await softUpdate(
-      "kitchen_tickets",
-      { priority, alert_note: note ?? null },
-      ["priority", "alert_note"],
-      { column: "id", value: ticketId },
-    );
+    try {
+      await softUpdate(
+        "kitchen_tickets",
+        { priority, alert_note: note ?? null },
+        ["priority", "alert_note"],
+        { column: "id", value: ticketId },
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo guardar la prioridad");
+      throw error;
+    }
   },
 });

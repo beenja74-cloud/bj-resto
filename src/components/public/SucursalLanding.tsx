@@ -216,7 +216,7 @@ export function SucursalLanding({ sucursal }: { sucursal: string }) {
     branchCode: local.nombre,
     url: typeof window === "undefined" ? `/restaurante/${sucursal}` : window.location.href,
     image: isBdm
-      ? "https://bjresto.lovable.app/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.jpeg"
+      ? "https://bjresto.com/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.jpeg"
       : local.logo_url || "/marketing/carta-real-demo.webp",
     address: {
       "@type": "PostalAddress",
