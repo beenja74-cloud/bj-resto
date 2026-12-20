@@ -13,6 +13,16 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  nitro: {
+    cloudflare: {
+      wrangler: {
+        vars: {
+          SUPABASE_URL: "https://nvbrgayfxauqbzwhynmb.supabase.co",
+          SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x_g828KCHf_AIfKpyM9tWQ_gdtc6Ls7",
+        },
+      },
+    },
+  } as any,
   vite: {
     server: {
       // El preview del sandbox usa un subdominio dinámico de Manus.
