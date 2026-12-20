@@ -73,6 +73,28 @@ describe("describeDbError", () => {
     expect(info.message).toContain("no suman el total");
   });
 
+  it("explica que no se borra una mesa con pedido abierto", () => {
+    const info = describeDbError({
+      message: "La mesa M1 tiene un pedido abierto. Ciérralo o cóbralo antes de eliminarla.",
+      code: "23503",
+    });
+    expect(info.kind).toBe("conflicto");
+    expect(info.tag).toBe("mesa_con_pedido_abierto");
+    expect(info.message).toContain("pedido abierto");
+    expect(info.message).toContain("Cóbralo o ciérralo");
+    expect(info.message).not.toContain("dato que ya no existe");
+  });
+
+  it("explica que no se borra un sector con pedidos abiertos", () => {
+    const info = describeDbError({
+      message: "Hay 2 pedido(s) abierto(s) en ese sector.",
+      code: "23503",
+    });
+    expect(info.kind).toBe("conflicto");
+    expect(info.tag).toBe("sector_con_pedidos_abiertos");
+    expect(info.message).toContain("pedidos abiertos");
+  });
+
   it("trata el duplicado como cobro ya registrado", () => {
     const info = describeDbError({
       message: 'duplicate key value violates unique constraint "payments_idempotency_key_key"',

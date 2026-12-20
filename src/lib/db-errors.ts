@@ -264,6 +264,24 @@ export function describeDbError(error: DbErrorLike | null | undefined): DbErrorI
         "Otro equipo está trabajando en esta mesa justo ahora. Espera unos segundos y repite.",
     };
   }
+  if (code === "23503" && has(text, "tiene un pedido abierto")) {
+    return {
+      kind: "conflicto",
+      tag: "mesa_con_pedido_abierto",
+      retryable: false,
+      message:
+        "No se puede eliminar esta mesa mientras tenga un pedido abierto. Cóbralo o ciérralo primero.",
+    };
+  }
+  if (code === "23503" && has(text, "pedido(s) abierto", "pedidos abiertos")) {
+    return {
+      kind: "conflicto",
+      tag: "sector_con_pedidos_abiertos",
+      retryable: false,
+      message:
+        "No se puede eliminar este sector mientras tenga pedidos abiertos. Cóbralos o ciérralos primero.",
+    };
+  }
   if (code === "23503" || has(text, "foreign key")) {
     return {
       kind: "conflicto",
