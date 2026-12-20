@@ -19,6 +19,7 @@ import { Route as CajaRouteImport } from './routes/caja'
 import { Route as CartaQrRouteImport } from './routes/carta-qr'
 import { Route as CocinaRouteImport } from './routes/cocina'
 import { Route as CocinaTvRouteImport } from './routes/cocina-tv'
+import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as CortesRouteImport } from './routes/cortes'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemoRouteImport } from './routes/demo'
@@ -100,6 +101,11 @@ const CocinaRoute = CocinaRouteImport.update({
 const CocinaTvRoute = CocinaTvRouteImport.update({
   id: '/cocina-tv',
   path: '/cocina-tv',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactoRoute = ContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CortesRoute = CortesRouteImport.update({
@@ -276,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/carta-qr': typeof CartaQrRoute
   '/cocina': typeof CocinaRoute
   '/cocina-tv': typeof CocinaTvRoute
+  '/contacto': typeof ContactoRoute
   '/cortes': typeof CortesRoute
   '/dashboard': typeof DashboardRoute
   '/demo': typeof DemoRoute
@@ -320,6 +327,7 @@ export interface FileRoutesByTo {
   '/carta-qr': typeof CartaQrRoute
   '/cocina': typeof CocinaRoute
   '/cocina-tv': typeof CocinaTvRoute
+  '/contacto': typeof ContactoRoute
   '/cortes': typeof CortesRoute
   '/dashboard': typeof DashboardRoute
   '/demo': typeof DemoRoute
@@ -365,6 +373,7 @@ export interface FileRoutesById {
   '/carta-qr': typeof CartaQrRoute
   '/cocina': typeof CocinaRoute
   '/cocina-tv': typeof CocinaTvRoute
+  '/contacto': typeof ContactoRoute
   '/cortes': typeof CortesRoute
   '/dashboard': typeof DashboardRoute
   '/demo': typeof DemoRoute
@@ -411,6 +420,7 @@ export interface FileRouteTypes {
     | '/carta-qr'
     | '/cocina'
     | '/cocina-tv'
+    | '/contacto'
     | '/cortes'
     | '/dashboard'
     | '/demo'
@@ -455,6 +465,7 @@ export interface FileRouteTypes {
     | '/carta-qr'
     | '/cocina'
     | '/cocina-tv'
+    | '/contacto'
     | '/cortes'
     | '/dashboard'
     | '/demo'
@@ -499,6 +510,7 @@ export interface FileRouteTypes {
     | '/carta-qr'
     | '/cocina'
     | '/cocina-tv'
+    | '/contacto'
     | '/cortes'
     | '/dashboard'
     | '/demo'
@@ -544,6 +556,7 @@ export interface RootRouteChildren {
   CartaQrRoute: typeof CartaQrRoute
   CocinaRoute: typeof CocinaRoute
   CocinaTvRoute: typeof CocinaTvRoute
+  ContactoRoute: typeof ContactoRoute
   CortesRoute: typeof CortesRoute
   DashboardRoute: typeof DashboardRoute
   DemoRoute: typeof DemoRoute
@@ -648,6 +661,13 @@ declare module '@tanstack/react-router' {
       path: '/cocina-tv'
       fullPath: '/cocina-tv'
       preLoaderRoute: typeof CocinaTvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contacto': {
+      id: '/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof ContactoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cortes': {
@@ -888,6 +908,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartaQrRoute: CartaQrRoute,
   CocinaRoute: CocinaRoute,
   CocinaTvRoute: CocinaTvRoute,
+  ContactoRoute: ContactoRoute,
   CortesRoute: CortesRoute,
   DashboardRoute: DashboardRoute,
   DemoRoute: DemoRoute,

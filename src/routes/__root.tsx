@@ -332,7 +332,8 @@ function RootContent({ style }: { style: Awaited<ReturnType<typeof getStartupSty
     pathname === "/agradecimientos" ||
     pathname === "/trabaja-con-nosotros" ||
     pathname === "/mayoria-de-edad" ||
-    pathname === "/acerca-de";
+    pathname === "/acerca-de" ||
+    pathname === "/contacto";
   // También reacciona a navegación interna con otro ?sucursal=, no sólo al
   // primer arranque. Así el POS no puede mostrar temporalmente el local previo.
   useSucursalEnLaUrl();

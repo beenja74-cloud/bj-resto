@@ -39,8 +39,18 @@ export function useSucursalEnLaUrl(): void {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const isWorkRoute = inheritsStoredBranch(window.location.pathname);
     const enUrl = slugDelParametro();
     const activa = sucursalActiva();
+
+    // La landing y las páginas informativas no deben activar una sucursal.
+    // También limpiamos enlaces antiguos que todavía lleguen con ?sucursal=.
+    if (!isWorkRoute && enUrl) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("sucursal");
+      window.history.replaceState(window.history.state, "", url.toString());
+      return;
+    }
 
     // La dirección manda: esta pestaña pasa a trabajar en ese local.
     if (enUrl) {

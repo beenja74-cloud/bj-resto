@@ -1,14 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Building2, ShieldCheck, Utensils } from "lucide-react";
 import { PublicPage } from "@/components/public/PublicSite";
 
 export const Route = createFileRoute("/acerca-de")({
   head: () => ({
     meta: [
-      { title: "Acerca de BJresto" },
-      {
-        name: "description",
-        content: "Conoce BJresto, una plataforma y herramienta para restaurantes y sus clientes.",
-      },
+      { title: "Quiénes somos · BJ Servicios Informáticos SpA" },
+      { name: "description", content: "Conoce a BJ Servicios Informáticos SpA y el propósito de BJresto." },
       { name: "robots", content: "index, follow" },
     ],
     links: [{ rel: "canonical", href: "/acerca-de" }],
@@ -17,34 +15,5 @@ export const Route = createFileRoute("/acerca-de")({
 });
 
 function AboutPage() {
-  return (
-    <PublicPage>
-      <article className="prose prose-sm max-w-3xl text-ink/80">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink/50">BJresto</p>
-        <h1>Acerca de BJresto</h1>
-        <p>
-          BJresto es una plataforma y herramienta digital para que restaurantes puedan presentar su
-          propuesta, publicar cartas, recibir solicitudes y ordenar parte de su operación online.
-        </p>
-        <h2>Para restaurantes y sus clientes</h2>
-        <p>
-          Ayudamos a los locales a ofrecer información clara y experiencias digitales más simples,
-          mientras sus clientes pueden consultar una carta, conocer el lugar y usar los canales de
-          contacto habilitados por cada restaurante.
-        </p>
-        <h2>Información responsable</h2>
-        <p>
-          Cada local define sus horarios, disponibilidad, precios, reglas de acceso y
-          confirmaciones. Los pedidos públicos que se envían por WhatsApp deben ser confirmados por
-          el cliente y atendidos por el local.
-        </p>
-        <p>
-          Conoce también nuestra <Link to="/privacidad">Política de privacidad</Link>, los{" "}
-          <Link to="/terminos">Términos y condiciones</Link> y las oportunidades para{" "}
-          <Link to="/trabaja-con-nosotros">trabajar con nosotros</Link>. Para contactarnos, escribe
-          a <a href="mailto:hola@bjresto.cl">hola@bjresto.cl</a>.
-        </p>
-      </article>
-    </PublicPage>
-  );
+  return <PublicPage><div className="space-y-8"><header className="max-w-3xl space-y-3"><p className="text-xs font-bold uppercase tracking-[0.18em] text-ink/50">La empresa detrás del producto</p><h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl">Quiénes somos</h1><p className="text-base leading-relaxed text-ink/65">BJ Servicios Informáticos SpA crea herramientas digitales para que restaurantes, cafés y bares trabajen con menos fricción y más información útil.</p></header><div className="grid gap-3 sm:grid-cols-3">{[{ Icon: Building2, title: "BJ Servicios Informáticos SpA", text: "Titular, desarrolladora y distribuidora legal de BJresto." },{ Icon: Utensils, title: "Operación real", text: "Diseñamos alrededor de mesas, cocina, caja, inventario y clientes." },{ Icon: ShieldCheck, title: "Responsabilidad", text: "Priorizamos privacidad, aislamiento por sucursal y controles verificables." }].map(({Icon,title,text})=><div key={title} className="rounded-2xl border-2 border-ink bg-card p-4"><Icon className="size-5" aria-hidden /><h2 className="mt-3 font-display font-bold">{title}</h2><p className="mt-1 text-xs leading-relaxed text-ink/60">{text}</p></div>)}</div><article className="prose prose-sm max-w-3xl text-ink/80"><h2>Qué es BJresto</h2><p>BJresto es una plataforma web para publicar una carta digital y ordenar parte de la operación de un local. Conecta la experiencia pública con mesas, pedidos, cocina, caja, inventario, finanzas, agenda y fidelización según la configuración del restaurante.</p><h2>Cómo trabajamos</h2><p>Buscamos que cada pantalla responda a una tarea concreta. El restaurante mantiene el control de sus precios, horarios, contenidos, accesos y datos. El equipo de BJ Servicios Informáticos SpA mantiene el producto, la infraestructura y las medidas técnicas del servicio contratado.</p><h2>Alcance y límites</h2><p>BJresto es una herramienta de apoyo. No reemplaza las obligaciones legales, tributarias, sanitarias, laborales, contables ni de protección al consumidor del restaurante. Cada local debe revisar la información que publica y las decisiones que toma con ella.</p><p>Conoce nuestra <Link to="/privacidad">política de privacidad y cookies</Link>, los <Link to="/terminos">términos de uso</Link> o <Link to="/contacto">contacta al equipo</Link>.</p></article></div></PublicPage>;
 }
