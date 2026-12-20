@@ -1,7 +1,11 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { parseFreeTextOrder } from "@/lib/free-text-order";
+import {
+  canSubmitFreeTextOrder,
+  hasCorrectionInstruction,
+  parseFreeTextOrder,
+} from "@/lib/free-text-order";
 import type { MenuItem, ModifierOption } from "@/lib/pos-data";
 
 interface Props {
@@ -16,20 +20,20 @@ export function FreeTextOrder({ menu, cashOpen, onAdd }: Props) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const parsed = useMemo(() => parseFreeTextOrder(text, menu), [text, menu]);
-  const found = parsed.filter((l) => l.item);
+  const canSubmit = canSubmitFreeTextOrder(parsed);
 
   async function submit() {
     if (!cashOpen) {
       toast.error("Caja cerrada: abre la caja para tomar pedidos.");
       return;
     }
-    if (found.length === 0 || busy) return;
+    if (!canSubmit || busy) return;
     setBusy(true);
     try {
-      for (const l of found) {
-        for (let i = 0; i < l.qty; i++) await onAdd(l.item as MenuItem, l.modifiers);
+      for (const line of parsed) {
+        for (let i = 0; i < line.qty; i++) await onAdd(line.item, line.modifiers);
       }
-      toast.success(`${found.reduce((n, l) => n + l.qty, 0)} producto(s) agregados`);
+      toast.success(`${parsed.reduce((n, line) => n + line.qty, 0)} producto(s) agregados`);
       setText("");
       setOpen(false);
     } catch (e) {
@@ -64,22 +68,35 @@ export function FreeTextOrder({ menu, cashOpen, onAdd }: Props) {
         placeholder="Ej: 2 empanadas, 1 coca cola sin hielo y un pisco sour"
         className="w-full rounded-lg border-2 border-ink bg-background p-2 text-sm"
       />
+      {hasCorrectionInstruction(text) && (
+        <p role="status" className="rounded-lg border border-ink/20 bg-butter px-3 py-2 text-xs">
+          Detecté una corrección: se toma como válida solo la instrucción posterior. Revisa cada
+          línea antes de agregar.
+        </p>
+      )}
       {parsed.length > 0 && (
         <ul className="space-y-1 text-sm" aria-live="polite">
           {parsed.map((l, i) => (
             <li key={i} className={l.item ? "" : "text-coral"}>
               {l.item
                 ? `✓ ${l.qty} × ${l.item.name}${l.modifiers.length ? ` (${l.modifiers.map((m) => m.name).join(", ")})` : ""}`
-                : `✗ "${l.text}" no está en la carta`}
+                : `✗ Revisa “${l.text}”: no se pudo identificar con seguridad`}
             </li>
           ))}
         </ul>
       )}
+      {parsed.some((line) => !line.item) && (
+        <p role="status" className="text-xs font-semibold text-coral">
+          No se agregará ninguna parte hasta que todas las líneas estén identificadas.
+        </p>
+      )}
       <div className="flex gap-2">
-        <Button onClick={() => void submit()} disabled={busy || found.length === 0}>
+        <Button onClick={() => void submit()} disabled={busy || !cashOpen || !canSubmit}>
           {busy ? "Agregando…" : "Agregar al pedido"}
         </Button>
-        <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
+        <Button variant="ghost" onClick={() => setOpen(false)}>
+          Cancelar
+        </Button>
       </div>
     </div>
   );

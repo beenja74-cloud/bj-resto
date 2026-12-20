@@ -71,7 +71,7 @@ function CajaPage() {
   // La lista de pagos del turno vive en su propia pestaña: así cobrar no
   // obliga a hacer scroll por todo el historial.
   const [leftTab, setLeftTab] = useState<"cobrar" | "historial" | "premios">("cobrar");
-  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(Boolean(mesa));
 
   const checkout = useCheckout(selectedId, cashSession);
   const { table, order, totals } = checkout;

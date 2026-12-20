@@ -169,6 +169,27 @@ function PedidoPage() {
             />
           )}
 
+          {table.status === "por_pagar" && (
+            <div className="mb-4 space-y-2 rounded-2xl border-2 border-ink bg-butter p-3">
+              <div>
+                <p className="font-display text-sm font-semibold">
+                  Cuenta pendiente · Mesa {table.code}
+                </p>
+                <p className="text-xs text-ink/60">
+                  Abre Caja y pagos directamente en esta mesa. El pago se confirma allá.
+                </p>
+              </div>
+              <Button
+                asChild
+                className="pop w-full rounded-xl border-2 border-ink bg-coral py-3 text-sm font-semibold text-coral-foreground hover:bg-coral/90"
+              >
+                <Link to="/caja" search={{ mesa: tableId }}>
+                  Cobrar mesa {table.code}
+                </Link>
+              </Button>
+            </div>
+          )}
+
           <FreeTextOrder
             menu={menu}
             cashOpen={cashOpen}
