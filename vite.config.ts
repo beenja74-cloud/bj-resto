@@ -7,22 +7,27 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
 
+// Nitro reenvía `wrangler` aunque el tipo del wrapper solo exponga estas opciones Cloudflare.
+const cloudflareNitroConfig = {
+  cloudflare: {
+    nodeCompat: true,
+    deployConfig: true,
+    wrangler: {
+      vars: {
+        SUPABASE_URL: "https://nvbrgayfxauqbzwhynmb.supabase.co",
+        SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x_g828KCHf_AIfKpyM9tWQ_gdtc6Ls7",
+      },
+    },
+  },
+};
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  nitro: {
-    cloudflare: {
-      wrangler: {
-        vars: {
-          SUPABASE_URL: "https://nvbrgayfxauqbzwhynmb.supabase.co",
-          SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x_g828KCHf_AIfKpyM9tWQ_gdtc6Ls7",
-        },
-      },
-    },
-  } as any,
+  nitro: cloudflareNitroConfig,
   vite: {
     server: {
       // El preview del sandbox usa un subdominio dinámico de Manus.
