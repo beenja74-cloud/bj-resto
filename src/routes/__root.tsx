@@ -152,6 +152,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   loader: async ({ context, location }) => ({
     style: await context.queryClient.ensureQueryData(startupStyleQuery),
     seccion: seccionDeRuta(location.pathname),
+    pathname: location.pathname,
   }),
   staleTime: 0,
   pendingMs: 0,
@@ -161,6 +162,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     </div>
   ),
   head: ({ loaderData }) => {
+    const isBdmLounge = loaderData?.pathname === "/restaurante/bdm-lounge";
     const logo = loaderData?.style?.marca.logoUrl || SAAS_LOGO_URL;
     return {
       meta: [
@@ -208,8 +210,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           rel: "stylesheet",
           href: appCss,
         },
-        { rel: "icon", href: logo, type: logo.endsWith(".svg") ? "image/svg+xml" : undefined },
-        { rel: "icon", href: "/favicon.ico", sizes: "256x256", type: "image/x-icon" },
+        ...(isBdmLounge
+          ? [{ rel: "icon", href: "/assets/bdm-lounge/bdm-lounge-logo.png", type: "image/png" }]
+          : [
+              { rel: "icon", href: logo, type: logo.endsWith(".svg") ? "image/svg+xml" : undefined },
+              { rel: "icon", href: "/favicon.ico", sizes: "256x256", type: "image/x-icon" },
+            ]),
         { rel: "apple-touch-icon", href: logo },
         { rel: "manifest", href: "/manifest.webmanifest" },
       ],

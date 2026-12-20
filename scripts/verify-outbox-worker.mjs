@@ -11,22 +11,24 @@ const deployment = await readFile(
 );
 const contract = `${worker}\n${deployment}`;
 
-const jwtEnabled = /verify_jwt\s*[:=]\s*true/i.test(deployment);
-if (!jwtEnabled) {
-  throw new Error(
-    "Falta autenticación de la función: verify_jwt=true en el contrato de despliegue",
-  );
+if (!/verify_jwt\s*[:=]\s*false/i.test(deployment)) {
+  throw new Error("El servicio debe desactivar verify_jwt y autenticar la secret key en el handler");
 }
 
 const required = [
   ["pos_outbox_claim", "claim concurrente"],
   ["pos_outbox_complete", "finalización idempotente"],
   ["pos_outbox_fail", "reintento controlado"],
-  ["SUPABASE_SERVICE_ROLE_KEY", "secreto sólo servidor"],
-  ["pos_outbox_worker_audit", "auditoría interna de staging"],
-  ["internal_staging", "modo interno sin webhook"],
+  ["SUPABASE_SERVICE_ROLE_KEY", "credencial sólo servidor"],
+  ["RESEND_API_KEY", "clave de Resend sólo servidor"],
+  ["withSupabase({ auth: \"secret\" }", "autenticación service-to-service"],
+  ["pos_outbox_worker_audit", "auditoría interna"],
+  ["reserva.solicitud_recibida", "evento de nueva reserva"],
+  ["bdm-lounge", "filtro exclusivo de BDM"],
+  ["diego.almendras103@gmail.com", "destinatario BDM autorizado"],
+  ["api.resend.com/emails", "endpoint transaccional Resend"],
+  ["Idempotency-Key", "prevención de duplicados de correo"],
   ["sanitizedEvent", "payload sanitizado"],
-  ["payload completo", "exclusión de datos sensibles"],
   ["precios", "protección explícita de precios"],
 ];
 
