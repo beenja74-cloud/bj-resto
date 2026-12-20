@@ -126,14 +126,6 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
     };
     const wasFree = get().tables.find((t) => t.id === tableId)?.status === "libre";
     const openedAt = createdAt;
-    set((s) => ({
-      orders: s.orders.map((o) => (o.id === order.id ? { ...o, lines: [...o.lines, line] } : o)),
-      tables: s.tables.map((t) =>
-        t.id === tableId && t.status === "libre"
-          ? { ...t, status: "ocupada", guests: t.guests || 2, openedAt, openedMinutes: 0 }
-          : t,
-      ),
-    }));
     await runOrQueue({
       kind: "rpc",
       payload: buildServerOrderLineRpc({
@@ -145,6 +137,18 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
         clientKey: lineId,
       }),
     });
+
+    // No se expone la línea como pendiente de cocina hasta que el servidor la
+    // acepte o la cola offline la guarde. Si la RPC es rechazada, no queda una
+    // línea optimista que pueda enviarse a cocina y desaparecer de Caja.
+    set((s) => ({
+      orders: s.orders.map((o) => (o.id === order.id ? { ...o, lines: [...o.lines, line] } : o)),
+      tables: s.tables.map((t) =>
+        t.id === tableId && t.status === "libre"
+          ? { ...t, status: "ocupada", guests: t.guests || 2, openedAt, openedMinutes: 0 }
+          : t,
+      ),
+    }));
 
     // Si la mesa estaba libre, se ocupa y arranca su temporizador.
     if (wasFree) {

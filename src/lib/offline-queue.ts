@@ -481,8 +481,9 @@ function backoff(tries: number): number {
 }
 
 /**
- * Intenta enviar todo lo pendiente. Se detiene al primer fallo de red para no
- * romper el orden (una comanda antes que su cobro).
+ * Intenta enviar todo lo pendiente. Se detiene ante cualquier fallo para no
+ * saltarse una operación de la que dependan las siguientes (por ejemplo, una
+ * línea de pedido rechazada antes de su comanda de cocina).
  */
 export async function flushQueue(): Promise<void> {
   if (flushing) return;
@@ -537,11 +538,13 @@ export async function flushQueue(): Promise<void> {
           ),
         });
         persist();
-        // Sin red: se corta el ciclo y se reintenta más tarde, en orden.
+        // No se adelantan operaciones dependientes tras ningún error. Los
+        // rechazos quedan bloqueados para revisión humana y no habilitan una
+        // comanda o un cobro posterior que dependa de ellos.
         if (network) {
           reportNetwork(false);
-          break;
         }
+        break;
       }
     }
   } finally {
@@ -562,7 +565,10 @@ export function startOfflineQueue(): () => void {
     if (released) return;
     released = true;
     queueUsers -= 1;
-    if (queueUsers === 0) { stopQueue?.(); stopQueue = null; }
+    if (queueUsers === 0) {
+      stopQueue?.();
+      stopQueue = null;
+    }
   };
   if (queueUsers > 1) return release;
   let stopped = false;
@@ -586,22 +592,34 @@ export function startOfflineQueue(): () => void {
   const schedule = () => {
     if (stopped || document.hidden) return;
     if (timer) clearTimeout(timer);
-    timer = setTimeout(() => void tick(), isOffline() ? Math.max(5000, recoveryProbe.delay()) : 15000);
+    timer = setTimeout(
+      () => void tick(),
+      isOffline() ? Math.max(5000, recoveryProbe.delay()) : 15000,
+    );
   };
   const tick = (): Promise<void> => {
     if (stopped || document.hidden) return Promise.resolve();
     if (ticking) return ticking;
-    if (timer) { clearTimeout(timer); timer = null; }
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
     ticking = (async () => {
       if (isOffline() && !(await heartbeat())) return;
       if (!stopped) await flushQueue();
-    })().finally(() => { ticking = null; schedule(); });
+    })().finally(() => {
+      ticking = null;
+      schedule();
+    });
     return ticking;
   };
   schedule();
   const alVolver = () => {
     if (document.hidden) {
-      if (timer) { clearTimeout(timer); timer = null; }
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
       return;
     }
     void tick();
@@ -610,7 +628,9 @@ export function startOfflineQueue(): () => void {
     document.addEventListener("visibilitychange", alVolver);
   }
 
-  void heartbeat().then(async (ok) => { if (ok && !stopped) await flushQueue(); });
+  void heartbeat().then(async (ok) => {
+    if (ok && !stopped) await flushQueue();
+  });
 
   stopQueue = () => {
     stopped = true;
