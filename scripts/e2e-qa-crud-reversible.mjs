@@ -11,6 +11,17 @@ const branchSlug = "los-angeles-casa-matriz";
 const tenantId = "2bbf568e-76a2-4abb-ad23-2d8da77a937d";
 if (!email || !password) throw new Error("Faltan TEST_EMAIL y TEST_PASSWORD");
 
+function rutDv(body) {
+  let sum = 0;
+  let factor = 2;
+  for (const digit of String(body).split("").reverse()) {
+    sum += Number(digit) * factor;
+    factor = factor === 7 ? 2 : factor + 1;
+  }
+  const remainder = 11 - (sum % 11);
+  return remainder === 11 ? "0" : remainder === 10 ? "K" : String(remainder);
+}
+
 const authClient = createClient(url, key, { auth: { persistSession: false } });
 const login = await authClient.auth.signInWithPassword({ email, password });
 if (login.error) throw login.error;
@@ -33,7 +44,9 @@ const client = createClient(url, key, {
 });
 const runId = Date.now();
 const prefix = `QA-CRUD-${runId}`;
-const cleanup = { itemDeleted: false, staffDeleted: false };
+const rutBody = String(10_000_000 + (runId % 80_000_000));
+const rut = `${rutBody}-${rutDv(rutBody)}`;
+const cleanup = { itemDeleted: false, staffIds: [] };
 try {
   const cat = await client
     .from("menu_categories")
@@ -85,11 +98,13 @@ try {
     p_nombre: `${prefix} Garzon`,
     p_rol: "garzon",
     p_pin: "895001",
+    p_rut: rut,
     p_views: ["mesas", "cocina", "propinas"],
   });
   if (createdStaff.error) throw createdStaff.error;
   const staffId = Array.isArray(createdStaff.data) ? createdStaff.data[0] : createdStaff.data;
   if (!staffId) throw new Error("No se obtuvo id del personal QA");
+  cleanup.staffIds.push(staffId);
 
   const editedStaff = await authClient.rpc("saas_staff_guardar", {
     p_staff: staffId,
@@ -107,11 +122,38 @@ try {
 
   const removedStaff = await authClient.rpc("saas_staff_eliminar", { p_staff: staffId });
   if (removedStaff.error) throw removedStaff.error;
-  cleanup.staffDeleted = true;
   const afterStaff = await authClient.rpc("saas_staff_listar", { p_sucursal: branchId });
   if (afterStaff.error) throw afterStaff.error;
   if ((Array.isArray(afterStaff.data) ? afterStaff.data : []).some((row) => row.id === staffId))
     throw new Error("El personal QA no fue eliminado");
+
+  const recreatedStaff = await authClient.rpc("saas_staff_crear", {
+    p_sucursal: branchId,
+    p_nombre: `${prefix} Garzon Recreado`,
+    p_rol: "garzon",
+    p_pin: "895002",
+    p_rut: rut,
+    p_views: ["mesas", "cocina", "propinas"],
+  });
+  if (recreatedStaff.error) throw recreatedStaff.error;
+  const recreatedStaffId = Array.isArray(recreatedStaff.data)
+    ? recreatedStaff.data[0]
+    : recreatedStaff.data;
+  if (!recreatedStaffId || recreatedStaffId === staffId)
+    throw new Error("El RUT no se recreó con un nuevo ID");
+  cleanup.staffIds.push(recreatedStaffId);
+  const recreatedList = await authClient.rpc("saas_staff_listar", { p_sucursal: branchId });
+  if (recreatedList.error) throw recreatedList.error;
+  const recreatedRow = (Array.isArray(recreatedList.data) ? recreatedList.data : []).find(
+    (row) => row.id === recreatedStaffId,
+  );
+  if (!recreatedRow?.rut_configurado)
+    throw new Error("El personal recreado no conserva la asignación de RUT");
+
+  const removedRecreated = await authClient.rpc("saas_staff_eliminar", {
+    p_staff: recreatedStaffId,
+  });
+  if (removedRecreated.error) throw removedRecreated.error;
 
   console.log(
     JSON.stringify(
@@ -119,7 +161,15 @@ try {
         passed: true,
         branch: branchSlug,
         item: { id: item.id, created: true, renamed: true, deleted: cleanup.itemDeleted },
-        staff: { id: staffId, created: true, renamed: true, deleted: cleanup.staffDeleted },
+        staff: {
+          id: staffId,
+          recreatedId: recreatedStaffId,
+          rut,
+          created: true,
+          renamed: true,
+          deleted: true,
+          recreatedWithSameRut: true,
+        },
         developerAccountsUntouched: true,
       },
       null,
@@ -127,5 +177,8 @@ try {
     ),
   );
 } finally {
+  for (const id of cleanup.staffIds) {
+    await authClient.rpc("saas_staff_eliminar", { p_staff: id });
+  }
   await client.auth.signOut();
 }
