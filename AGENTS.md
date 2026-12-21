@@ -36,3 +36,10 @@
 - En PL/pgSQL, después de `SELECT INTO v_actor` o cualquier record, comprueba `FOUND` en una rama separada antes de leer `v_actor.campo`; nunca combines `NOT FOUND` con acceso a un campo del record. Para actores administrativos usa variables/valores escalares y deja explícito el fallback de superadmin para evitar `record "v_actor" is not assigned yet`.
 - Las consultas de validación Supabase deben limitar lecturas (`LIMIT` explícito), seleccionar sólo las columnas necesarias y probar el contexto real de tenant/sucursal. Una ejecución SQL sin JWT no representa a un superadmin autenticado: no la presentes como prueba de permisos de usuario.
 - Las pruebas reversibles de mesas, personal o pagos requieren sesión autenticada del tenant correcto, identificadores QA inequívocos y limpieza confirmada. Si el navegador se congela o falta una precondición, reporta la prueba como no concluyente; no inventes un resultado ni uses datos de otra sucursal.
+
+## Plan de escalamiento modular
+
+- Antes de trabajar en la eliminación del monolito, separación de motores, estado global, sincronización offline o cuellos de botella, lee `docs/PLAN-ESCALAMIENTO-MODULAR.md`.
+- Continúa la primera fase pendiente y no bloqueada que corresponda al alcance solicitado. Trabaja por fase o flujo vertical; actualiza allí el estado, pruebas, métricas, commit/PR, riesgos y bloqueos de cada entrega.
+- Mantén inicialmente un monorepo y un runtime modular. No propongas microservicios ni bases por tenant sin métricas y límites de dominio que lo justifiquen.
+- Nunca uses IDs o scope del cliente como autorización. Mantén verificación tenant/sucursal/rol en servidor y la caja/pagos para una fase posterior con contratos SQL reales, idempotencia y QA autorizado.

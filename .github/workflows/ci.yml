@@ -65,6 +65,9 @@ jobs:
       - name: Verify offline service worker output
         run: test -s .output/public/sw.js
 
+      - name: Verify PWA assets in Cloudflare Build Output
+        run: node scripts/sync-cloudflare-pwa-assets.mjs --verify-only
+
       - name: Scan client bundle for server secrets
         run: npm run security:scan-client
 
