@@ -62,6 +62,9 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Verify offline service worker output
+        run: test -s .output/public/sw.js
+
       - name: Scan client bundle for server secrets
         run: npm run security:scan-client
 
