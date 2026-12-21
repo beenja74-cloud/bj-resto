@@ -1,16 +1,3 @@
-<!-- LOVABLE:BEGIN -->
-
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
-
-<!-- LOVABLE:END -->
-
 - Resolve public startup branding through a root loader and a public server function before SSR, then reuse that snapshot during hydration; this prevents cached/default/global styles from flashing sequentially without touching the external database.
 - Keep branding normalization and CSS calculation browser-safe with lazy browser-client imports; SSR must use the same validated palette and typography as interactive updates.
 - Only operational and staff-entry routes inherit a stored branch into the URL; public and global-management destinations keep their own URLs so shared links cannot carry a previous restaurant's context.
@@ -20,7 +7,7 @@
 - Use SessionControls for workplace exits: pause live subscriptions, block pending offline operations, clear private query state, and reload before changing branches.
 - Reverify chief assignments when selecting a workplace and resolve the target role without cached authorization; this prevents revoked access and previous-branch state from carrying into a switch.
 - Generate the offline worker into .output/public with no HTML fallback; register only through offline-app and refuse preview/dev/iframe contexts, because cached app shells must never mask editor changes.
-- Use content-hashed client assets for offline deployment and one public manifest without changing installed start_url; this keeps asset revisions safe on Lovable hosting.
+- Use content-hashed client assets for offline deployment and one public manifest without changing installed start_url; this keeps asset revisions safe on the published hosting platform.
 - LAN printing uses a device/branch-paired HTTPS bridge with explicit printer and origin allowlists; never POST HTTP to a raw ESC/POS TCP port or route LAN traffic through the cloud.
 - Persist successfully read printer profiles per tenant for outages; failed cloud reads must not erase the last confirmed configuration.
 - Import presentation photography through asset pointers, prioritize only the cover and lazy-load section images; this keeps media lightweight without changing stored branding.
@@ -46,5 +33,6 @@
 - El mínimo previo a push es `pnpm check && pnpm test && pnpm build && pnpm exec prettier --check <archivos-modificados> && git diff --check`. Si el cambio toca seguridad, ejecuta también `node scripts/verify-security-contract.mjs`; si toca Supabase, `node scripts/verify-supabase-layout.mjs` y el smoke check disponible.
 - Tras hacer push, comprueba que `git rev-parse HEAD` coincida con `git ls-remote origin refs/heads/main`; después consulta `gh run list --repo beenja74-cloud/bj-resto --branch main --commit <sha>` y no declares el trabajo terminado hasta que el workflow `CI` esté `completed` con `conclusion: success`.
 - En migraciones SQL no uses nombres históricos sin comprobarlos. Antes de `CREATE OR REPLACE`, inspecciona firma y existencia en `pg_proc`; verifica que las funciones llamadas por la migración existan y que sus firmas coincidan. Si una migración remota se corrige manualmente, crea inmediatamente una migración versionada equivalente en `supabase/migrations/` y publícala.
+- En PL/pgSQL, después de `SELECT INTO v_actor` o cualquier record, comprueba `FOUND` en una rama separada antes de leer `v_actor.campo`; nunca combines `NOT FOUND` con acceso a un campo del record. Para actores administrativos usa variables/valores escalares y deja explícito el fallback de superadmin para evitar `record "v_actor" is not assigned yet`.
 - Las consultas de validación Supabase deben limitar lecturas (`LIMIT` explícito), seleccionar sólo las columnas necesarias y probar el contexto real de tenant/sucursal. Una ejecución SQL sin JWT no representa a un superadmin autenticado: no la presentes como prueba de permisos de usuario.
 - Las pruebas reversibles de mesas, personal o pagos requieren sesión autenticada del tenant correcto, identificadores QA inequívocos y limpieza confirmada. Si el navegador se congela o falta una precondición, reporta la prueba como no concluyente; no inventes un resultado ni uses datos de otra sucursal.

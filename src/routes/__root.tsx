@@ -49,7 +49,7 @@ import {
 } from "@/lib/sucursal";
 import { useSucursalEnLaUrl } from "@/lib/sucursal-url";
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportRuntimeError } from "../lib/runtime-error-reporting";
 import { CookieConsent, PublicAnalytics } from "@/components/public/PublicSite";
 import { InstallAppProvider } from "@/components/pos/InstallApp";
 import { SAAS_LOGO_URL } from "@/components/brand-assets";
@@ -100,7 +100,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const [retryCount, setRetryCount] = useState(0);
   const retryAllowed = retryCount < 2;
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportRuntimeError(error, { boundary: "tanstack_root_error_component" });
     void import("@/lib/logs").then(({ logError, flushLogs }) => {
       logError("pantalla_caida", error, { boundary: "root" });
       void flushLogs();

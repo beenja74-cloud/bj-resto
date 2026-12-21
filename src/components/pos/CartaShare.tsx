@@ -56,7 +56,7 @@ export function CartaShare() {
   // cada mesa puede tener el suyo (`?mesa=4`).
   const ruta = slug ? `/carta/${slug}` : "/carta";
   const url = base ? `${base}${ruta}${mesa ? `?mesa=${encodeURIComponent(mesa)}` : ""}` : "";
-  const unreachable = /localhost|127\.0\.0\.1|id-preview|lovableproject|\.local/i.test(base);
+  const unreachable = /localhost|127\.0\.0\.1|id-preview|\.local/i.test(base);
 
   useEffect(() => {
     setOrigin(window.location.origin);

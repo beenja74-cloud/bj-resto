@@ -13,12 +13,8 @@ describe("offline registration boundaries", () => {
   });
   it("refuses all platform preview forms, not published custom domains", () => {
     for (const hostname of [
-      "id-preview--abc.lovable.app",
       "preview-2--abc.gpt-eng.com",
       "preview-workspace--abc.gptengineer.run",
-      "project--abc-dev.lovable.app",
-      "sub.beta.lovable.dev",
-      "sub.lovableproject-dev.com",
     ]) {
       expect(refusesOfflineRegistration({ ...base, hostname })).toBe(true);
     }

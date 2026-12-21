@@ -6,21 +6,21 @@
 
 ## Recomendación ejecutiva
 
-Para llegar a los primeros 20 clientes, la opción recomendada es **Lovable para desarrollo y previews, Git como fuente de código, Supabase gestionado para backend y datos, y un hosting frontend gestionado**. No conviene comenzar con un VPS dedicado como primera plataforma de producción: agrega responsabilidad operativa en backups, TLS, actualizaciones, firewall, observabilidad y recuperación sin aportar una ventaja necesaria para veinte clientes.
+Para llegar a los primeros 20 clientes, la opción recomendada es **un entorno de desarrollo conectado a Git, Git como fuente de código, Supabase gestionado para backend y datos, y un hosting frontend gestionado**. No conviene comenzar con un VPS dedicado como primera plataforma de producción: agrega responsabilidad operativa en backups, TLS, actualizaciones, firewall, observabilidad y recuperación sin aportar una ventaja necesaria para veinte clientes.
 
 La primera configuración práctica es:
 
 | Componente      | Recomendación inicial                                                   | Motivo                                                                          |
 | --------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Desarrollo      | Lovable conectado a Git                                                 | Iteración rápida, previews y continuidad de código                              |
-| Frontend        | Lovable Hosting o Cloudflare Workers/Pages                              | Despliegue simple, CDN y rollback razonable                                     |
+| Desarrollo      | Entorno de desarrollo conectado a Git                                   | Iteración rápida, previews y continuidad de código                              |
+| Frontend        | Cloudflare Workers/Pages                                                | Despliegue simple, CDN y rollback razonable                                     |
 | Backend y datos | Supabase gestionado                                                     | PostgreSQL, Auth, Storage, RLS, RPC y Edge Functions ya forman parte del diseño |
 | Observabilidad  | Sentry desde staging                                                    | Errores, trazas, releases y source maps sin esperar producción                  |
 | QA              | Proyecto Supabase staging separado                                      | Pruebas de roles, sucursales y concurrencia sin tocar clientes                  |
 | Dominio         | Un dominio principal y subdominios por tenant sólo cuando sea necesario | Reduce complejidad inicial y deja camino para custom domains                    |
 | Backup          | Backups gestionados más exportación periódica verificada                | Recuperación independiente del proveedor                                        |
 
-Lovable documenta que el código y los datos son portables, que el frontend puede moverse a plataformas gestionadas o infraestructura propia y que el backend puede permanecer en Supabase gestionado o migrarse a Supabase autohospedado.[1] Cloudflare documenta soporte para React + Vite y TanStack Start en Workers, por lo que es una alternativa técnicamente compatible con una evolución serverless.[2] Vercel ofrece capacidades específicas para SaaS multi-tenant, dominios y certificados automáticos, aunque introduce una dependencia adicional de plataforma y conviene reservarla para cuando el producto necesite onboarding de dominios a mayor escala.[3]
+El código y los datos son portables: el frontend puede moverse a plataformas gestionadas o infraestructura propia y el backend puede permanecer en Supabase gestionado o migrarse a Supabase autohospedado.[1] Cloudflare documenta soporte para React + Vite y TanStack Start en Workers, por lo que es una alternativa técnicamente compatible con una evolución serverless.[2] Vercel ofrece capacidades específicas para SaaS multi-tenant, dominios y certificados automáticos, aunque introduce una dependencia adicional de plataforma y conviene reservarla para cuando el producto necesite onboarding de dominios a mayor escala.[3]
 
 ## Fases recomendadas
 
@@ -44,13 +44,13 @@ En esta fase se puede mover el frontend a Cloudflare o Vercel si se requiere may
 
 ## Criterios para elegir plataforma frontend
 
-| Opción                   | Encaje con BJresto                              | Ventajas                                                                                 | Riesgos o límites                                                                                            | Decisión                                 |
-| ------------------------ | ----------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
-| Lovable Hosting          | Alto para desarrollo y beta inicial             | Integración directa con editor, previews, dominios y operación administrada              | Menor control fino sobre runtime y observabilidad que una plataforma dedicada                                | Opción por defecto hasta validar demanda |
-| Cloudflare Workers/Pages | Alto para frontend y algunas rutas serverless   | CDN global, despliegue edge y compatibilidad documentada con React/Vite y TanStack Start | Revisar compatibilidad exacta del runtime SSR, bindings y límites de ejecución antes de migrar               | Mejor alternativa de crecimiento         |
-| Vercel                   | Alto si se priorizan dominios por tenant        | Integración madura, SSL y patrones explícitos para multi-tenant                          | Coste y dependencia de plataforma; revisar el runtime de TanStack Start                                      | Buena alternativa para custom domains    |
-| VPS dedicado             | Adecuado cuando exista necesidad operativa real | Control total, Sentry self-hosted y costes previsibles a más escala                      | Backups, seguridad, TLS, despliegues, alta disponibilidad y respuesta a incidentes quedan a cargo del equipo | No recomendado como primer paso          |
-| Netlify                  | Adecuado para frontend estático                 | Flujo simple y CDN                                                                       | Revisar SSR, funciones y compatibilidad con el runtime actual                                                | Alternativa secundaria                   |
+| Opción                      | Encaje con BJresto                              | Ventajas                                                                                 | Riesgos o límites                                                                                            | Decisión                                 |
+| --------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Hosting frontend gestionado | Alto para desarrollo y beta inicial             | Integración directa con editor, previews, dominios y operación administrada              | Menor control fino sobre runtime y observabilidad que una plataforma dedicada                                | Opción por defecto hasta validar demanda |
+| Cloudflare Workers/Pages    | Alto para frontend y algunas rutas serverless   | CDN global, despliegue edge y compatibilidad documentada con React/Vite y TanStack Start | Revisar compatibilidad exacta del runtime SSR, bindings y límites de ejecución antes de migrar               | Mejor alternativa de crecimiento         |
+| Vercel                      | Alto si se priorizan dominios por tenant        | Integración madura, SSL y patrones explícitos para multi-tenant                          | Coste y dependencia de plataforma; revisar el runtime de TanStack Start                                      | Buena alternativa para custom domains    |
+| VPS dedicado                | Adecuado cuando exista necesidad operativa real | Control total, Sentry self-hosted y costes previsibles a más escala                      | Backups, seguridad, TLS, despliegues, alta disponibilidad y respuesta a incidentes quedan a cargo del equipo | No recomendado como primer paso          |
+| Netlify                     | Adecuado para frontend estático                 | Flujo simple y CDN                                                                       | Revisar SSR, funciones y compatibilidad con el runtime actual                                                | Alternativa secundaria                   |
 
 ## Arquitectura de dominios
 
@@ -85,11 +85,10 @@ Las advertencias de Supabase sobre objetos GraphQL visibles y funciones `SECURIT
 
 ## Conclusión
 
-La decisión prudente es continuar con Lovable como entorno de construcción y Supabase gestionado como backend, mientras el frontend se mantiene en Lovable Hosting durante la beta. Cloudflare es la primera alternativa de evolución técnica y Vercel es una alternativa especialmente atractiva si el producto necesita muchos dominios por cliente. Un VPS dedicado debe entrar después de demostrar una necesidad de control, coste o cumplimiento que justifique operar la infraestructura directamente.
+La decisión prudente es continuar con un entorno de construcción conectado a Git y Supabase gestionado como backend, mientras el frontend se mantiene en Hosting frontend gestionado durante la beta. Cloudflare es la primera alternativa de evolución técnica y Vercel es una alternativa especialmente atractiva si el producto necesita muchos dominios por cliente. Un VPS dedicado debe entrar después de demostrar una necesidad de control, coste o cumplimiento que justifique operar la infraestructura directamente.
 
 ## Referencias
 
-[1]: https://docs.lovable.dev/tips-tricks/deployment-hosting-ownership "Lovable — Deployment, hosting, and ownership options"
 [2]: https://developers.cloudflare.com/workers/framework-guides/web-apps/ "Cloudflare Workers — Web applications"
 [3]: https://vercel.com/solutions/multi-tenant-saas "Vercel — Multi-tenant SaaS"
 [4]: https://docs.sentry.io/platforms/javascript/guides/react/ "Sentry — React integration and source maps"

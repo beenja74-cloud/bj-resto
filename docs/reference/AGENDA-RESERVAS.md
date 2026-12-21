@@ -2,7 +2,7 @@
 
 ## Entrega y activación pendiente
 
-Las pantallas están conectadas a seis RPCs del proyecto externo existente. No se creó Lovable Cloud ni se aplicó SQL sobre restaurantes reales. `local-agenda-reservas.sql` es una referencia para revisar y promover como migración nueva en staging por quien administra la base externa; no es una migración aplicada ni reemplaza la historia canónica.
+Las pantallas están conectadas a seis RPCs del proyecto externo existente. No se creó infraestructura administrada adicional ni se aplicó SQL sobre restaurantes reales. `local-agenda-reservas.sql` es una referencia para revisar y promover como migración nueva en staging por quien administra la base externa; no es una migración aplicada ni reemplaza la historia canónica.
 
 Dependencias: `saas_sucursales`, `pos_session_can_view_any`, `tenant_rls_can_access`, autenticación de correo del jefe. Validar su comportamiento con dos cuentas de locales diferentes antes de activar. Sin las RPCs la app muestra que el servicio no está habilitado y no presenta una reserva recibida.
 

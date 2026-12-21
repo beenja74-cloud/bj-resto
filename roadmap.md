@@ -103,8 +103,8 @@ BJresto opera como un SaaS multi-tenant y multi-sucursal. La autoridad transacci
 
 ### 4.0 Decisiones operativas para las próximas iteraciones
 
-- **Clientes iniciales:** durante la validación comercial se trabajará con los primeros 10 clientes reales en el entorno controlado de Lovable/preview. No se debe pedir nuevamente esta decisión al agente: es la ruta comercial acordada para validar el producto antes de contratar infraestructura definitiva.
-- **Hosting:** mientras se valida el producto, usar el despliegue de Lovable/preview. Después de conseguir los primeros clientes y validar la operación, contratar el hosting definitivo y promover el artefacto de producción.
+- **Clientes iniciales:** durante la validación comercial se trabajará con los primeros 10 clientes reales en el entorno controlado de preview conectado a Git. No se debe pedir nuevamente esta decisión al agente: es la ruta comercial acordada para validar el producto antes de contratar infraestructura definitiva.
+- **Hosting:** mientras se valida el producto, usar el despliegue de preview conectado a Git. Después de conseguir los primeros clientes y validar la operación, contratar el hosting definitivo y promover el artefacto de producción.
 - **Supabase:** no crear una branch pagada todavía. Cuando exista el primer ingreso/compromiso comercial, contratar el plan superior de Supabase, crear una branch aislada de staging, reconciliar migraciones, probar backup/restore y recién entonces separar staging de producción.
 - **Build para hosting tradicional:** el build debe producir assets con nombres estables y legibles, sin hashes en los nombres (`assets/[name].js`, `assets/[name].css`, etc.). La invalidación se hará mediante deploy versionado, cabeceras y purga de CDN; no volver a cambiar esta decisión sin comparar el hosting objetivo.
 - **Datos manuales persistentes:** se dejó en RESTO-SAAS una fixture editable con 10 restaurantes, 10 sucursales, 10 dueños, 40 garzones, 200 productos y 60 mesas. Sus credenciales POS están documentadas fuera de las migraciones y deben tratarse como datos QA/manuales, no como usuarios productivos.

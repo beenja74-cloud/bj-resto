@@ -711,7 +711,7 @@ export const AUTOSERVICIO_APROBACION_KEYS = [
 export const PUBLISHED_CARTA_BASE = "https://bjresto.com";
 
 /** Direcciones de prueba/previsualización que no sirven en el teléfono del cliente. */
-const PREVIEW_HOST = /localhost|127\.0\.0\.1|id-preview|lovableproject|lovable\.dev|\.local\b/i;
+const PREVIEW_HOST = /localhost|127\.0\.0\.1|id-preview|\.local\b/i;
 
 /**
  * Dirección pública de la carta.
