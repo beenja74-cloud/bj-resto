@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { normalizeInventoryImageUrl } from "@/lib/inventory-image";
+import { resolvePosScope } from "@/lib/tenant/pos-scope";
 
 import { fail, softUpdate } from "../helpers";
 import { str } from "../mappers";
@@ -12,6 +13,7 @@ export const createInventorySlice: PosSlice<InventorySlice> = (set, get) => ({
   recipes: [],
 
   createInventoryItem: async (input) => {
+    const scope = await resolvePosScope();
     const base = {
       name: input.name,
       area: input.area,
@@ -24,11 +26,21 @@ export const createInventorySlice: PosSlice<InventorySlice> = (set, get) => ({
     if (input.imageUrl && !imageUrl) {
       throw new Error("El enlace de imagen no es válido.");
     }
-    fail((await supabase.from("inventory_items").insert({ ...base, image_url: imageUrl })).error);
+    fail(
+      (
+        await supabase.from("inventory_items").insert({
+          ...base,
+          image_url: imageUrl,
+          tenant_id: scope.tenantId,
+          sucursal_id: scope.sucursalId,
+        })
+      ).error,
+    );
     await get().load();
   },
 
   updateInventoryItem: async (id, patch) => {
+    const scope = await resolvePosScope();
     const row: Record<string, unknown> = {};
     if (patch.name !== undefined) row["name"] = patch.name;
     if (patch.area !== undefined) row["area"] = patch.area;
@@ -42,15 +54,26 @@ export const createInventorySlice: PosSlice<InventorySlice> = (set, get) => ({
       row["image_url"] = imageUrl;
     }
     set((s) => ({ inventory: s.inventory.map((i) => (i.id === id ? { ...i, ...patch } : i)) }));
-    await softUpdate("inventory_items", row, ["image_url"], { column: "id", value: id });
+    await softUpdate("inventory_items", row, ["image_url"], { column: "id", value: id }, scope);
   },
 
   deleteInventoryItem: async (id) => {
-    fail((await supabase.from("inventory_items").delete().eq("id", id)).error);
+    const scope = await resolvePosScope();
+    fail(
+      (
+        await supabase
+          .from("inventory_items")
+          .delete()
+          .eq("id", id)
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
+      ).error,
+    );
     set((s) => ({ inventory: s.inventory.filter((i) => i.id !== id) }));
   },
 
   adjustStock: async (itemId, delta) => {
+    const scope = await resolvePosScope();
     const item = get().inventory.find((i) => i.id === itemId);
     if (!item) return;
     const stockAfter = Math.max(0, item.stock + delta);
@@ -58,6 +81,8 @@ export const createInventorySlice: PosSlice<InventorySlice> = (set, get) => ({
     // Los ajustes manuales también quedan en la bitácora del inventario.
     const actor = get().actor;
     await supabase.from("inventory_movements").insert({
+      tenant_id: scope.tenantId,
+      sucursal_id: scope.sucursalId,
       inventory_item_id: itemId,
       delta,
       stock_after: stockAfter,
@@ -94,18 +119,32 @@ export const createInventorySlice: PosSlice<InventorySlice> = (set, get) => ({
       return;
     }
     if (existing) {
+      const scope = await resolvePosScope();
       fail(
-        (await supabase.from("menu_item_recipes").update({ qty: value }).eq("id", existing.id))
-          .error,
+        (
+          await supabase
+            .from("menu_item_recipes")
+            .update({ qty: value })
+            .eq("id", existing.id)
+            .eq("tenant_id", scope.tenantId)
+            .eq("sucursal_id", scope.sucursalId)
+        ).error,
       );
       set({
         recipes: get().recipes.map((r) => (r.id === existing.id ? { ...r, qty: value } : r)),
       });
       return;
     }
+    const scope = await resolvePosScope();
     const res = await supabase
       .from("menu_item_recipes")
-      .insert({ item_id: itemId, inventory_item_id: inventoryItemId, qty: value })
+      .insert({
+        item_id: itemId,
+        inventory_item_id: inventoryItemId,
+        qty: value,
+        tenant_id: scope.tenantId,
+        sucursal_id: scope.sucursalId,
+      })
       .select()
       .single();
     fail(res.error);
@@ -123,7 +162,17 @@ export const createInventorySlice: PosSlice<InventorySlice> = (set, get) => ({
   },
 
   removeRecipe: async (id) => {
-    fail((await supabase.from("menu_item_recipes").delete().eq("id", id)).error);
+    const scope = await resolvePosScope();
+    fail(
+      (
+        await supabase
+          .from("menu_item_recipes")
+          .delete()
+          .eq("id", id)
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
+      ).error,
+    );
     set({ recipes: get().recipes.filter((r) => r.id !== id) });
   },
 });

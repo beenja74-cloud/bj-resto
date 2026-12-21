@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { sucursalSlug } from "@/lib/sucursal";
+import { resolvePosScope } from "@/lib/tenant/pos-scope";
 
 type SelfserviceState = {
   mesas: Record<string, boolean>;
@@ -25,10 +26,15 @@ export function useMesasSelfservice() {
     setBranchKey(currentBranch);
     setState({ mesas: {}, tags: {} });
 
-    void supabase
-      .from("restaurant_tables")
-      .select("id,selfservice,selfservice_tag")
-      .limit(500)
+    void resolvePosScope()
+      .then((scope) =>
+        supabase
+          .from("restaurant_tables")
+          .select("id,selfservice,selfservice_tag")
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
+          .limit(500),
+      )
       .then(({ data, error }) => {
         if (!alive || error || !data) return;
         const mesas: Record<string, boolean> = {};
@@ -78,7 +84,15 @@ export function useMesasSelfservice() {
       await runMutation(
         [id],
         () => setState((current) => ({ ...current, mesas: { ...current.mesas, [id]: valor } })),
-        async () => supabase.from("restaurant_tables").update({ selfservice: valor }).eq("id", id),
+        async () => {
+          const scope = await resolvePosScope();
+          return supabase
+            .from("restaurant_tables")
+            .update({ selfservice: valor })
+            .eq("id", id)
+            .eq("tenant_id", scope.tenantId)
+            .eq("sucursal_id", scope.sucursalId);
+        },
       );
     },
     [runMutation],
@@ -96,7 +110,15 @@ export function useMesasSelfservice() {
             });
             return { ...current, mesas };
           }),
-        async () => supabase.from("restaurant_tables").update({ selfservice: valor }).in("id", ids),
+        async () => {
+          const scope = await resolvePosScope();
+          return supabase
+            .from("restaurant_tables")
+            .update({ selfservice: valor })
+            .in("id", ids)
+            .eq("tenant_id", scope.tenantId)
+            .eq("sucursal_id", scope.sucursalId);
+        },
       );
     },
     [runMutation],
@@ -108,8 +130,15 @@ export function useMesasSelfservice() {
       await runMutation(
         [id],
         () => setState((current) => ({ ...current, tags: { ...current.tags, [id]: limpio } })),
-        async () =>
-          supabase.from("restaurant_tables").update({ selfservice_tag: limpio }).eq("id", id),
+        async () => {
+          const scope = await resolvePosScope();
+          return supabase
+            .from("restaurant_tables")
+            .update({ selfservice_tag: limpio })
+            .eq("id", id)
+            .eq("tenant_id", scope.tenantId)
+            .eq("sucursal_id", scope.sucursalId);
+        },
       );
     },
     [runMutation],

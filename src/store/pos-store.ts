@@ -8,6 +8,7 @@ import { createPaymentsSlice } from "@/store/pos/slices/payments";
 import { createSyncSlice } from "@/store/pos/slices/sync";
 import { createTablesSlice } from "@/store/pos/slices/tables";
 import type { PosState } from "@/store/pos/types";
+import { sucursalSlug } from "@/lib/sucursal";
 
 export type { PayDetail, PosActor, PosState } from "@/store/pos/types";
 
@@ -28,6 +29,7 @@ export const usePos = create<PosState>((...a) => ({
 if (typeof window !== "undefined") {
   window.addEventListener("bjresto:tenant-change", () => {
     usePos.setState({
+      tenantScope: sucursalSlug() ?? "",
       loaded: false,
       loading: false,
       error: null,

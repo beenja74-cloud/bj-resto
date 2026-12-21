@@ -15,6 +15,7 @@ import {
   type Priority,
   type Station,
 } from "@/lib/pos-data";
+import { resolvePosScope } from "@/lib/tenant/pos-scope";
 
 import { fail, softUpdate } from "../helpers";
 import { buildConsumptionPlan, groupByStation, nextStock } from "../logic";
@@ -36,6 +37,7 @@ function missingKitchenColumns(error: { code?: string; message?: string } | null
  * evita descontar dos veces si se vuelve a marcar como entregada.
  */
 async function consumeTicket(set: PosSet, get: PosGet, ticket: KitchenTicket): Promise<void> {
+  const scope = await resolvePosScope();
   const { recipes, inventory, menu, actor } = get();
   const plan = buildConsumptionPlan(ticket.lines, { recipes, inventory, menu });
   if (plan.length === 0) return;
@@ -48,6 +50,8 @@ async function consumeTicket(set: PosSet, get: PosGet, ticket: KitchenTicket): P
     // El movimiento se registra primero: si ya existía (comanda repetida) el
     // índice único falla y no se vuelve a tocar el stock.
     const ins = await supabase.from("inventory_movements").insert({
+      tenant_id: scope.tenantId,
+      sucursal_id: scope.sucursalId,
       inventory_item_id: inventoryItemId,
       delta: -qty,
       stock_after: stockAfter,
@@ -62,7 +66,9 @@ async function consumeTicket(set: PosSet, get: PosGet, ticket: KitchenTicket): P
     const upd = await supabase
       .from("inventory_items")
       .update({ stock: stockAfter })
-      .eq("id", inventoryItemId);
+      .eq("id", inventoryItemId)
+      .eq("tenant_id", scope.tenantId)
+      .eq("sucursal_id", scope.sucursalId);
     if (upd.error) continue;
 
     set({
@@ -92,6 +98,7 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
   tickets: [],
 
   sendToKitchen: async (tableId) => {
+    const scope = await resolvePosScope();
     const state = get();
     const order = state.orders.find((o) => o.tableId === tableId);
     const table = state.tables.find((t) => t.id === tableId);
@@ -105,6 +112,8 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
     // Una llave única por estación: si la red se corta a mitad del envío, el
     // reintento reconoce la misma comanda y no sale duplicada en cocina.
     const rows = Object.entries(byStation).map(([station, lines]) => ({
+      tenant_id: scope.tenantId,
+      sucursal_id: scope.sucursalId,
       order_id: order.id,
       table_code: table.code,
       station,
@@ -207,10 +216,21 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
       const withTime = await supabase
         .from("order_lines")
         .update({ sent: true, sent_at: sentAt })
-        .in("id", ids);
+        .in("id", ids)
+        .eq("tenant_id", scope.tenantId)
+        .eq("sucursal_id", scope.sucursalId);
       if (withTime.error) {
         // Base sin la columna sent_at todavía (migración pendiente).
-        fail((await supabase.from("order_lines").update({ sent: true }).in("id", ids)).error);
+        fail(
+          (
+            await supabase
+              .from("order_lines")
+              .update({ sent: true })
+              .in("id", ids)
+              .eq("tenant_id", scope.tenantId)
+              .eq("sucursal_id", scope.sucursalId)
+          ).error,
+        );
       }
     } catch (e) {
       // Se cayó la red a mitad del envío: la comanda se guarda y se reenvía sola.
@@ -224,6 +244,7 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
   },
 
   setTicketLineDelivered: async (ticketId, lineIndex, delivered) => {
+    const scope = await resolvePosScope();
     const ticket = get().tickets.find((t) => t.id === ticketId);
     if (!ticket) return;
     const actor = get().actor;
@@ -271,12 +292,14 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
       },
       ["delivered_at", "delivered_by_name", "delivered_by"],
       { column: "id", value: ticketId },
+      scope,
     );
 
     if (todos) await consumeTicket(set, get, { ...ticket, lines });
   },
 
   setTicketStatus: async (ticketId, status) => {
+    const scope = await resolvePosScope();
     const ticket = get().tickets.find((t) => t.id === ticketId);
     const actor = get().actor;
     const entregado = status === "entregado";
@@ -315,6 +338,7 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
       row,
       ["delivered_at", "delivered_by_name", "delivered_by"],
       { column: "id", value: ticketId },
+      scope,
     );
 
     // Al entregar se descuentan los insumos: así el stock queda justificado.
@@ -323,6 +347,7 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
 
   /** Alerta de una comanda completa (cocina o garzón). */
   setTicketPriority: async (ticketId, priority, note) => {
+    const scope = await resolvePosScope();
     set((s) => ({
       tickets: s.tickets.map((t) =>
         t.id === ticketId ? { ...t, priority, alertNote: note ?? t.alertNote } : t,
@@ -334,6 +359,7 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
         { priority, alert_note: note ?? null },
         ["priority", "alert_note"],
         { column: "id", value: ticketId },
+        scope,
       );
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "No se pudo guardar la prioridad");

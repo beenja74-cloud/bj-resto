@@ -16,6 +16,30 @@ create or replace function public.pos_authed()
 returns boolean language sql stable security definer set search_path = public
 as $$ select exists (select 1 from public.staff_ctx()) or public.has_role(auth.uid(), 'admin') or public.saas_es_superadmin() $$;
 
+-- Esta función se referencia inmediatamente debajo y debe existir también en
+-- instalaciones limpias antes de definir pos_has_session(). La migración de
+-- cierre del boundary vuelve a endurecer la misma firma sin argumento roto.
+create or replace function public.pos_sucursal_operativa(
+  p_sucursal uuid default public.pos_sucursal_actual()
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+set row_security = off
+as $$
+  select p_sucursal is not null and exists (
+    select 1
+      from public.saas_sucursales s
+      join public.saas_restaurantes r on r.id = s.restaurante_id
+     where s.id = p_sucursal
+       and s.activa is true
+       and coalesce(s.archivada, false) is false
+       and coalesce(r.archivada, false) is false
+  )
+$$;
+
 create or replace function public.pos_has_session()
 returns boolean language sql stable security definer set search_path = public, extensions
 as $$ select public.pos_sucursal_operativa(public.pos_actor_sucursal()) and (exists(select 1 from public.pos_try_session(public.pos_request_token())) or (auth.uid() is not null and (public.has_role(auth.uid(), 'admin') or public.saas_es_superadmin()))) $$;

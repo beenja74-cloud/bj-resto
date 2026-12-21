@@ -96,7 +96,7 @@ export const Route = createFileRoute("/api/public/pos-terminal-webhook")({
         // cerrar el cobro de otro restaurante.
         const encontrada = await supabaseAdmin
           .from("payment_intents")
-          .select("id, sucursal_id, status")
+          .select("id, sucursal_id, tenant_id, status")
           .eq("provider", provider)
           .eq("external_id", externalId)
           .order("created_at", { ascending: false })
@@ -106,7 +106,19 @@ export const Route = createFileRoute("/api/public/pos-terminal-webhook")({
         if (filas.length === 0) return new Response("Cobro desconocido", { status: 404 });
         if (filas.length > 1) return new Response("Cobro ambiguo entre locales", { status: 409 });
 
-        const intent = filas[0] as { id: string; sucursal_id: string | null; status: string };
+        const intent = filas[0] as {
+          id: string;
+          sucursal_id: string | null;
+          tenant_id: string | null;
+          status: string;
+        };
+        if (!intent.sucursal_id || !intent.tenant_id)
+          return new Response("Cobro sin linaje de tenant/sucursal", { status: 409 });
+        const operativa = await supabaseAdmin.rpc("pos_sucursal_operativa", {
+          p_sucursal: intent.sucursal_id,
+        });
+        if (operativa.error || operativa.data !== true)
+          return new Response("La sucursal del cobro no está operativa", { status: 410 });
         if (!dentroDelLimite(intent.sucursal_id ?? "sin-local"))
           return new Response("Demasiados avisos para este local", { status: 429 });
         if (!canApplyPaymentIntentStatus(intent.status, status)) return new Response("ok");
@@ -123,6 +135,8 @@ export const Route = createFileRoute("/api/public/pos-terminal-webhook")({
             updated_at: new Date().toISOString(),
           })
           .eq("id", intent.id)
+          .eq("tenant_id", intent.tenant_id)
+          .eq("sucursal_id", intent.sucursal_id)
           // Evita que dos webhooks concurrentes sobrescriban una transición
           // que ya ocurrió después de la lectura anterior.
           .eq("status", intent.status);

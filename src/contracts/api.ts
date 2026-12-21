@@ -8,7 +8,7 @@ export const terminalChargeSchema = z.object({
   amount: z.number().finite().positive().max(100_000_000),
   tip: z.number().finite().min(0).max(100_000_000).optional(),
   reference: z.string().trim().max(240).optional(),
-  clientKey: z.string().trim().min(8).max(160).optional(),
+  clientKey: z.string().trim().min(8).max(160),
 });
 
 export type TerminalChargeInput = z.infer<typeof terminalChargeSchema>;

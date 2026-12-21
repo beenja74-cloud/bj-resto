@@ -18,6 +18,10 @@ alter table public.payments add column if not exists tenant_id uuid;
 alter table public.staff add column if not exists tenant_id uuid;
 alter table public.staff_sessions add column if not exists sucursal_id uuid;
 alter table public.staff_sessions add column if not exists tenant_id uuid;
+alter table public.inventory_items add column if not exists tenant_id uuid;
+alter table public.inventory_movements add column if not exists tenant_id uuid;
+alter table public.menu_item_recipes add column if not exists tenant_id uuid;
+alter table public.cash_movements add column if not exists tenant_id uuid;
 
 -- El backfill sólo completa metadatos de pertenencia; algunos triggers de
 -- negocio rechazan cualquier UPDATE sobre pedidos ya pagados. Se desactivan
@@ -36,6 +40,10 @@ alter table public.sections disable trigger user;
 alter table public.payments disable trigger user;
 alter table public.staff disable trigger user;
 alter table public.staff_sessions disable trigger user;
+alter table public.inventory_items disable trigger user;
+alter table public.inventory_movements disable trigger user;
+alter table public.menu_item_recipes disable trigger user;
+alter table public.cash_movements disable trigger user;
 
 -- Backfill desde la sucursal canónica.
 update public.print_jobs x set tenant_id=s.restaurante_id from public.saas_sucursales s where x.tenant_id is null and x.sucursal_id=s.id;
@@ -52,6 +60,20 @@ update public.sections x set tenant_id=s.restaurante_id from public.saas_sucursa
 update public.payments x set tenant_id=s.restaurante_id from public.saas_sucursales s where x.tenant_id is null and x.sucursal_id=s.id;
 update public.staff x set tenant_id=s.restaurante_id from public.saas_sucursales s where x.tenant_id is null and x.sucursal_id=s.id;
 update public.staff_sessions ss set sucursal_id=st.sucursal_id, tenant_id=st.tenant_id from public.staff st where ss.staff_id=st.id and (ss.sucursal_id is null or ss.tenant_id is null);
+update public.inventory_items x set tenant_id=s.restaurante_id from public.saas_sucursales s where x.tenant_id is null and x.sucursal_id=s.id;
+update public.inventory_movements x set tenant_id=s.restaurante_id from public.saas_sucursales s where x.tenant_id is null and x.sucursal_id=s.id;
+update public.menu_item_recipes x set tenant_id=s.restaurante_id from public.saas_sucursales s where x.tenant_id is null and x.sucursal_id=s.id;
+update public.cash_movements x set tenant_id=s.restaurante_id from public.saas_sucursales s where x.tenant_id is null and x.sucursal_id=s.id;
+
+-- No inferir ni reasignar sucursal: abortar si queda lineage faltante o ambiguo.
+do $$
+begin
+  if exists (select 1 from public.inventory_items x left join public.saas_sucursales s on s.id=x.sucursal_id where x.sucursal_id is null or x.tenant_id is null or s.id is null or x.tenant_id is distinct from s.restaurante_id) then raise exception 'inventory_items: sucursal/tenant ausente o inconsistente'; end if;
+  if exists (select 1 from public.inventory_movements x left join public.saas_sucursales s on s.id=x.sucursal_id where x.sucursal_id is null or x.tenant_id is null or s.id is null or x.tenant_id is distinct from s.restaurante_id) then raise exception 'inventory_movements: sucursal/tenant ausente o inconsistente'; end if;
+  if exists (select 1 from public.menu_item_recipes x left join public.saas_sucursales s on s.id=x.sucursal_id where x.sucursal_id is null or x.tenant_id is null or s.id is null or x.tenant_id is distinct from s.restaurante_id) then raise exception 'menu_item_recipes: sucursal/tenant ausente o inconsistente'; end if;
+  if exists (select 1 from public.cash_movements x left join public.saas_sucursales s on s.id=x.sucursal_id where x.sucursal_id is null or x.tenant_id is null or s.id is null or x.tenant_id is distinct from s.restaurante_id) then raise exception 'cash_movements: sucursal/tenant ausente o inconsistente'; end if;
+end;
+$$;
 
 alter table public.print_jobs enable trigger user;
 alter table public.printer_profiles enable trigger user;
@@ -67,6 +89,10 @@ alter table public.sections enable trigger user;
 alter table public.payments enable trigger user;
 alter table public.staff enable trigger user;
 alter table public.staff_sessions enable trigger user;
+alter table public.inventory_items enable trigger user;
+alter table public.inventory_movements enable trigger user;
+alter table public.menu_item_recipes enable trigger user;
+alter table public.cash_movements enable trigger user;
 
 create or replace function public.set_operational_tenant()
 returns trigger language plpgsql security definer set search_path=public as $$
@@ -113,6 +139,29 @@ drop trigger if exists trg_operational_tenant on public.staff;
 create trigger trg_operational_tenant before insert or update of sucursal_id,tenant_id on public.staff for each row execute function public.set_operational_tenant();
 drop trigger if exists trg_operational_tenant on public.staff_sessions;
 create trigger trg_operational_tenant before insert or update of staff_id,sucursal_id,tenant_id on public.staff_sessions for each row execute function public.set_operational_tenant();
+drop trigger if exists trg_operational_tenant on public.inventory_items;
+create trigger trg_operational_tenant before insert or update of sucursal_id,tenant_id on public.inventory_items for each row execute function public.set_operational_tenant();
+drop trigger if exists trg_operational_tenant on public.inventory_movements;
+create trigger trg_operational_tenant before insert or update of sucursal_id,tenant_id on public.inventory_movements for each row execute function public.set_operational_tenant();
+drop trigger if exists trg_operational_tenant on public.menu_item_recipes;
+create trigger trg_operational_tenant before insert or update of sucursal_id,tenant_id on public.menu_item_recipes for each row execute function public.set_operational_tenant();
+drop trigger if exists trg_operational_tenant on public.cash_movements;
+create trigger trg_operational_tenant before insert or update of sucursal_id,tenant_id on public.cash_movements for each row execute function public.set_operational_tenant();
+
+-- Contención RESTRICTIVE: ninguna política permisiva anterior puede abrir el
+-- acceso a otra sucursal; tenant_rls_can_access se endurece al final del chain.
+alter table public.inventory_items enable row level security;
+alter table public.inventory_movements enable row level security;
+alter table public.menu_item_recipes enable row level security;
+alter table public.cash_movements enable row level security;
+drop policy if exists tenant_cascade_boundary on public.inventory_items;
+create policy tenant_cascade_boundary on public.inventory_items as restrictive for all to anon,authenticated using (public.tenant_rls_can_access(sucursal_id)) with check (public.tenant_rls_can_access(sucursal_id));
+drop policy if exists tenant_cascade_boundary on public.inventory_movements;
+create policy tenant_cascade_boundary on public.inventory_movements as restrictive for all to anon,authenticated using (public.tenant_rls_can_access(sucursal_id)) with check (public.tenant_rls_can_access(sucursal_id));
+drop policy if exists tenant_cascade_boundary on public.menu_item_recipes;
+create policy tenant_cascade_boundary on public.menu_item_recipes as restrictive for all to anon,authenticated using (public.tenant_rls_can_access(sucursal_id)) with check (public.tenant_rls_can_access(sucursal_id));
+drop policy if exists tenant_cascade_boundary on public.cash_movements;
+create policy tenant_cascade_boundary on public.cash_movements as restrictive for all to anon,authenticated using (public.tenant_rls_can_access(sucursal_id)) with check (public.tenant_rls_can_access(sucursal_id));
 
 -- staff_sessions queda protegido por la misma frontera.
 alter table public.staff_sessions enable row level security;
@@ -139,6 +188,14 @@ alter table public.payments alter column tenant_id set not null;
 alter table public.staff alter column tenant_id set not null;
 alter table public.staff_sessions alter column sucursal_id set not null;
 alter table public.staff_sessions alter column tenant_id set not null;
+alter table public.inventory_items alter column sucursal_id set not null;
+alter table public.inventory_items alter column tenant_id set not null;
+alter table public.inventory_movements alter column sucursal_id set not null;
+alter table public.inventory_movements alter column tenant_id set not null;
+alter table public.menu_item_recipes alter column sucursal_id set not null;
+alter table public.menu_item_recipes alter column tenant_id set not null;
+alter table public.cash_movements alter column sucursal_id set not null;
+alter table public.cash_movements alter column tenant_id set not null;
 
 -- FKs empresariales principales: impiden que un registro apunte a una sucursal de otro tenant.
 alter table public.print_jobs add constraint print_jobs_sucursal_tenant_fk foreign key (sucursal_id,tenant_id) references public.saas_sucursales(id,restaurante_id);
@@ -155,6 +212,14 @@ alter table public.sections add constraint sections_sucursal_tenant_fk foreign k
 alter table public.payments add constraint payments_sucursal_tenant_fk foreign key (sucursal_id,tenant_id) references public.saas_sucursales(id,restaurante_id);
 alter table public.staff add constraint staff_sucursal_tenant_fk foreign key (sucursal_id,tenant_id) references public.saas_sucursales(id,restaurante_id);
 alter table public.staff_sessions add constraint staff_sessions_sucursal_tenant_fk foreign key (sucursal_id,tenant_id) references public.saas_sucursales(id,restaurante_id);
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conrelid='public.inventory_items'::regclass and conname='inventory_items_sucursal_tenant_fk') then alter table public.inventory_items add constraint inventory_items_sucursal_tenant_fk foreign key (sucursal_id,tenant_id) references public.saas_sucursales(id,restaurante_id); end if;
+  if not exists (select 1 from pg_constraint where conrelid='public.inventory_movements'::regclass and conname='inventory_movements_sucursal_tenant_fk') then alter table public.inventory_movements add constraint inventory_movements_sucursal_tenant_fk foreign key (sucursal_id,tenant_id) references public.saas_sucursales(id,restaurante_id); end if;
+  if not exists (select 1 from pg_constraint where conrelid='public.menu_item_recipes'::regclass and conname='menu_item_recipes_sucursal_tenant_fk') then alter table public.menu_item_recipes add constraint menu_item_recipes_sucursal_tenant_fk foreign key (sucursal_id,tenant_id) references public.saas_sucursales(id,restaurante_id); end if;
+  if not exists (select 1 from pg_constraint where conrelid='public.cash_movements'::regclass and conname='cash_movements_sucursal_tenant_fk') then alter table public.cash_movements add constraint cash_movements_sucursal_tenant_fk foreign key (sucursal_id,tenant_id) references public.saas_sucursales(id,restaurante_id); end if;
+end;
+$$;
 
 create index if not exists print_jobs_tenant_sucursal_idx on public.print_jobs(tenant_id,sucursal_id,created_at desc);
 create index if not exists printer_profiles_tenant_sucursal_idx on public.printer_profiles(tenant_id,sucursal_id);
@@ -162,5 +227,9 @@ create index if not exists order_lines_tenant_sucursal_idx on public.order_lines
 create index if not exists orders_tenant_sucursal_idx on public.orders(tenant_id,sucursal_id,created_at desc);
 create index if not exists kitchen_tickets_tenant_sucursal_idx on public.kitchen_tickets(tenant_id,sucursal_id,created_at desc);
 create index if not exists staff_sessions_tenant_sucursal_idx on public.staff_sessions(tenant_id,sucursal_id,expires_at);
+create index if not exists inventory_items_tenant_sucursal_idx on public.inventory_items(tenant_id,sucursal_id);
+create index if not exists inventory_movements_tenant_sucursal_idx on public.inventory_movements(tenant_id,sucursal_id,created_at desc);
+create index if not exists menu_item_recipes_tenant_sucursal_idx on public.menu_item_recipes(tenant_id,sucursal_id);
+create index if not exists cash_movements_tenant_sucursal_idx on public.cash_movements(tenant_id,sucursal_id,created_at desc);
 
 commit;

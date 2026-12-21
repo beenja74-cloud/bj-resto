@@ -4,16 +4,54 @@ import type { TenantContext } from "@/lib/tenant/context";
 
 export function createInventarioService(ctx: TenantContext) {
   return {
-    listar: () => ctx.db.from("inventory_items").select("*").order("name"),
+    listar: async () => {
+      const scope = await ctx.scope();
+      return ctx.db
+        .from("inventory_items")
+        .select("*")
+        .eq("tenant_id", scope.tenantId)
+        .eq("sucursal_id", scope.sucursalId)
+        .order("name");
+    },
 
-    agregar: (item: Record<string, unknown>) => ctx.db.from("inventory_items").insert(item),
+    agregar: async (item: Record<string, unknown>) => {
+      const scope = await ctx.scope();
+      return ctx.db.from("inventory_items").insert({
+        ...item,
+        tenant_id: scope.tenantId,
+        sucursal_id: scope.sucursalId,
+      });
+    },
 
-    actualizar: (id: string, cambios: Record<string, unknown>) =>
-      ctx.db.from("inventory_items").update(cambios).eq("id", id),
+    actualizar: async (id: string, cambios: Record<string, unknown>) => {
+      const scope = await ctx.scope();
+      const { tenant_id: _tenantId, sucursal_id: _sucursalId, ...patch } = cambios;
+      return ctx.db
+        .from("inventory_items")
+        .update(patch)
+        .eq("id", id)
+        .eq("tenant_id", scope.tenantId)
+        .eq("sucursal_id", scope.sucursalId);
+    },
 
-    eliminar: (id: string) => ctx.db.from("inventory_items").delete().eq("id", id),
+    eliminar: async (id: string) => {
+      const scope = await ctx.scope();
+      return ctx.db
+        .from("inventory_items")
+        .delete()
+        .eq("id", id)
+        .eq("tenant_id", scope.tenantId)
+        .eq("sucursal_id", scope.sucursalId);
+    },
 
-    recetas: () => ctx.db.from("menu_item_recipes").select("*"),
+    recetas: async () => {
+      const scope = await ctx.scope();
+      return ctx.db
+        .from("menu_item_recipes")
+        .select("*")
+        .eq("tenant_id", scope.tenantId)
+        .eq("sucursal_id", scope.sucursalId);
+    },
   };
 }
 

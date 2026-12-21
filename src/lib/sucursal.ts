@@ -165,8 +165,8 @@ export function fijarSucursalDeLaUrl(): void {
 }
 
 /**
- * Igual que `fijarSucursalDeLaUrl`, pero además confirma contra la base que el
- * local existe y está activo antes de dejarlo fijo.
+ * Igual que `fijarSucursalDeLaUrl`, pero además confirma contra el catálogo
+ * server-side que el local está activo y no archivado antes de dejarlo fijo.
  *
  * Sin esto, alguien que invente `/c/<local-que-no-existe>` deja la app en un
  * estado raro: el servidor igual lo frena, pero es mejor fallar temprano y
@@ -175,26 +175,35 @@ export function fijarSucursalDeLaUrl(): void {
 export async function fijarSucursalDeLaUrlVerificada(): Promise<boolean> {
   const slug = sucursalDeLaUrl();
   if (!slug) return false;
-  const actual = sucursalActiva();
-  if (actual?.slug === slug) return true;
 
   try {
     // Import dinámico: este archivo lo usa el propio cliente de la base y una
     // importación estática rompería el arranque.
     const { supabase } = await import("@/integrations/supabase/client");
-    const { data, error } = await supabase.rpc("saas_estado", { p_slug: slug });
-    const fila = (data as { activa?: boolean; nombre?: string }[] | null)?.[0];
-    if (error || !fila) {
-      // Sin respuesta clara no se inventa un local: se deja lo que ya había.
-      if (!error && !fila) return false;
-      entrarASucursal({ slug, nombre: slug });
-      return true;
+    const { data, error } = await supabase.rpc("saas_sucursales_publicas");
+    const filas = data as
+      | {
+          slug?: string;
+          activa?: boolean;
+          nombre?: string;
+          archivada?: boolean;
+          restaurante_archivado?: boolean;
+        }[]
+      | null;
+    const fila = filas?.find((item) => item.slug === slug);
+    if (
+      error ||
+      !fila ||
+      fila.activa !== true ||
+      fila.archivada !== false ||
+      fila.restaurante_archivado !== false
+    ) {
+      return false;
     }
-    if (fila.activa === false) return false;
     entrarASucursal({ slug, nombre: fila.nombre ?? slug });
     return true;
   } catch {
-    entrarASucursal({ slug, nombre: slug });
-    return true;
+    // No se fija ni se habilita una sucursal si el estado no pudo comprobarse.
+    return false;
   }
 }

@@ -10,22 +10,28 @@
 import type { PrinterProfile } from "@/lib/printers";
 
 import { tenantKey } from "@/lib/tenant-storage";
+import { sucursalSlug } from "@/lib/sucursal";
 
-const KEY = () => tenantKey("orderly-printers-cache");
+function key(branchSlug?: string | null): string | null {
+  const resolvedSlug = branchSlug === undefined ? sucursalSlug() : branchSlug;
+  return resolvedSlug ? tenantKey(`orderly-printers-cache:${resolvedSlug}`) : null;
+}
 
-export function cachePrinters(profiles: PrinterProfile[]) {
-  if (typeof window === "undefined") return;
+export function cachePrinters(profiles: PrinterProfile[], branchSlug?: string | null) {
+  const cacheKey = key(branchSlug);
+  if (typeof window === "undefined" || !cacheKey) return;
   try {
-    window.localStorage.setItem(KEY(), JSON.stringify(profiles));
+    window.localStorage.setItem(cacheKey, JSON.stringify(profiles));
   } catch {
     /* cuota llena: se seguirá imprimiendo por el diálogo del navegador */
   }
 }
 
-export function cachedPrinters(): PrinterProfile[] {
-  if (typeof window === "undefined") return [];
+export function cachedPrinters(branchSlug?: string | null): PrinterProfile[] {
+  const cacheKey = key(branchSlug);
+  if (typeof window === "undefined" || !cacheKey) return [];
   try {
-    const raw = window.localStorage.getItem(KEY());
+    const raw = window.localStorage.getItem(cacheKey);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as PrinterProfile[];
     return Array.isArray(parsed) ? parsed : [];

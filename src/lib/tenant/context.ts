@@ -15,6 +15,7 @@ import { deviceId, deviceName } from "@/lib/device";
 import { getPosToken } from "@/lib/pos-session";
 import { sucursalActiva, sucursalSlug } from "@/lib/sucursal";
 import { tenantKey } from "@/lib/tenant-storage";
+import { resolvePosScope, type PosScope } from "@/lib/tenant/pos-scope";
 
 export interface TenantContext {
   /** Local abierto en esta pestaña (`null` = el de la instalación). */
@@ -26,6 +27,8 @@ export interface TenantContext {
   deviceName: string;
   /** Cliente de base de datos con las cabeceras del local ya puestas. */
   db: typeof supabase;
+  /** Tenant y sucursal operativos, validados en Postgres antes de cada servicio. */
+  scope: () => Promise<PosScope>;
   /** Llave de almacenamiento con el local pegado (reemplaza a `tenantKey`). */
   key: (base: string) => string;
 }
@@ -40,6 +43,7 @@ export function getTenantContext(): TenantContext {
     deviceId: safe(deviceId, "servidor"),
     deviceName: safe(deviceName, "Servidor"),
     db: supabase,
+    scope: resolvePosScope,
     key: tenantKey,
   };
 }

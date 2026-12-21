@@ -40,7 +40,9 @@ export const Route = createFileRoute("/api/public/pos-terminal-charge")({
             const term = await ctx.db
               .from("payment_terminals")
               .select("id, sucursal_id, config")
+              .eq("tenant_id", ctx.tenantId)
               .eq("sucursal_id", ctx.sucursalId)
+              .eq("active", true)
               .limit(200);
             if (term.error)
               return Response.json(
@@ -74,14 +76,14 @@ export const Route = createFileRoute("/api/public/pos-terminal-charge")({
                 headers: {
                   authorization: `Bearer ${token}`,
                   "content-type": "application/json",
-                  "x-idempotency-key": String(body.clientKey ?? crypto.randomUUID()),
+                  "x-idempotency-key": body.clientKey,
                 },
                 signal: AbortSignal.timeout(10_000),
                 body: JSON.stringify({
                   amount: Math.round(amount),
                   description: String(body.reference ?? "Consumo"),
                   additional_info: {
-                    external_reference: String(body.clientKey ?? ""),
+                    external_reference: body.clientKey,
                     print_on_terminal: true,
                   },
                 }),
@@ -98,15 +100,28 @@ export const Route = createFileRoute("/api/public/pos-terminal-charge")({
                 { status: 502 },
               );
 
-            // Deja constancia del local que originó el cobro: el webhook cierra
-            // sólo intenciones de ese mismo local.
-            if (data?.id && ctx.sucursalId) {
-              await ctx.db
+            // Enlaza el identificador externo únicamente con la intención
+            // idempotente que ya pertenece al tenant y sucursal resueltos.
+            if (data?.id) {
+              const linked = await ctx.db
                 .from("payment_intents")
-                .update({ sucursal_id: ctx.sucursalId })
+                .update({ external_id: String(data.id), updated_at: new Date().toISOString() })
                 .eq("provider", "mercadopago")
-                .eq("external_id", String(data.id))
-                .is("sucursal_id", null);
+                .eq("client_key", body.clientKey)
+                .eq("tenant_id", ctx.tenantId)
+                .eq("sucursal_id", ctx.sucursalId)
+                .eq("status", "pendiente")
+                .select("id")
+                .maybeSingle();
+              if (linked.error || !linked.data)
+                return Response.json(
+                  {
+                    id: data.id,
+                    status: data.state ?? "pendiente",
+                    warning: "Cobro enviado; conciliación de la intención pendiente.",
+                  },
+                  { status: 202 },
+                );
             }
 
             return Response.json({ id: data?.id ?? null, status: data?.state ?? "pendiente" });

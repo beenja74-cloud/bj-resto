@@ -9,12 +9,68 @@
 
 begin;
 
+-- Inventario y caja nacieron antes del SaaS y sus migraciones posteriores ya
+-- filtran por sucursal. No asignar filas huérfanas al local por defecto: una
+-- fila sin linaje determinista bloquea la migración para revisión manual.
+alter table public.inventory_items
+  add column if not exists sucursal_id uuid references public.saas_sucursales(id) on delete cascade;
+alter table public.inventory_movements
+  add column if not exists sucursal_id uuid references public.saas_sucursales(id) on delete cascade;
+alter table public.cash_sessions
+  add column if not exists sucursal_id uuid references public.saas_sucursales(id) on delete cascade;
+alter table public.cash_movements
+  add column if not exists sucursal_id uuid references public.saas_sucursales(id) on delete cascade;
+
+update public.inventory_movements m
+   set sucursal_id = i.sucursal_id
+  from public.inventory_items i
+ where m.sucursal_id is null
+   and m.inventory_item_id = i.id
+   and i.sucursal_id is not null;
+update public.cash_movements m
+   set sucursal_id = cs.sucursal_id
+  from public.cash_sessions cs
+ where m.sucursal_id is null
+   and m.session_id = cs.id
+   and cs.sucursal_id is not null;
+
+do $$ begin
+  if exists (select 1 from public.inventory_items where sucursal_id is null)
+     or exists (select 1 from public.inventory_movements where sucursal_id is null)
+     or exists (select 1 from public.cash_sessions where sucursal_id is null)
+     or exists (select 1 from public.cash_movements where sucursal_id is null) then
+    raise exception 'Hay filas legacy de inventario/caja sin sucursal determinista; revisar lineage antes de continuar';
+  end if;
+end $$;
+
+alter table public.inventory_items
+  alter column sucursal_id set not null,
+  alter column sucursal_id drop default;
+alter table public.inventory_movements
+  alter column sucursal_id set not null,
+  alter column sucursal_id drop default;
+alter table public.cash_sessions
+  alter column sucursal_id set not null,
+  alter column sucursal_id drop default;
+alter table public.cash_movements
+  alter column sucursal_id set not null,
+  alter column sucursal_id drop default;
+
+create index if not exists inventory_items_sucursal_idx on public.inventory_items(sucursal_id);
+create index if not exists inventory_movements_sucursal_created_idx on public.inventory_movements(sucursal_id, created_at desc);
+create index if not exists cash_sessions_sucursal_opened_idx on public.cash_sessions(sucursal_id, opened_at desc);
+create index if not exists cash_movements_sucursal_created_idx on public.cash_movements(sucursal_id, created_at desc);
+
 -- Los candados son estado efímero. Un candado sin mesa/sucursal ya no puede
 -- representar una edición válida y no debe quedar como fila global.
-delete from public.table_locks where sucursal_id is null;
+do $$ begin
+  if exists (select 1 from public.table_locks where sucursal_id is null) then
+    raise exception 'Hay table_locks sin sucursal; resolver su mesa asociada antes de continuar';
+  end if;
+end $$;
 alter table public.table_locks
   alter column sucursal_id set not null,
-  alter column sucursal_id set default public.pos_local_de_trabajo();
+  alter column sucursal_id drop default;
 
 -- Los dos trabajos históricos se pueden resolver por su perfil de impresora.
 update public.print_jobs j
@@ -25,7 +81,7 @@ update public.print_jobs j
    and p.sucursal_id is not null;
 
 -- El único terminal legacy sin sucursal pertenece a la instalación histórica
--- principal: la misma sucursal del primer perfil de impresora creado.
+-- principal sólo si conserva una relación inequívoca con un perfil de impresora.
 update public.payment_terminals t
    set sucursal_id = x.sucursal_id
   from (
@@ -38,20 +94,20 @@ update public.payment_terminals t
  where t.sucursal_id is null;
 
 -- Si una instalación no conserva el perfil antiguo, usar la primera sucursal
--- creada como fallback determinista y auditable.
-update public.payment_terminals
-   set sucursal_id = (select s.id from public.saas_sucursales s order by s.creada asc limit 1)
- where sucursal_id is null;
-update public.print_jobs
-   set sucursal_id = (select s.id from public.saas_sucursales s order by s.creada asc limit 1)
- where sucursal_id is null;
+-- no es seguro adivinar el tenant: se aborta y se requiere reconciliación manual.
+do $$ begin
+  if exists (select 1 from public.payment_terminals where sucursal_id is null)
+     or exists (select 1 from public.print_jobs where sucursal_id is null) then
+    raise exception 'Hay terminales o trabajos de impresión sin sucursal determinista';
+  end if;
+end $$;
 
 alter table public.payment_terminals
   alter column sucursal_id set not null,
-  alter column sucursal_id set default public.pos_local_de_trabajo();
+  alter column sucursal_id drop default;
 alter table public.print_jobs
   alter column sucursal_id set not null,
-  alter column sucursal_id set default public.pos_local_de_trabajo();
+  alter column sucursal_id drop default;
 
 create index if not exists payment_terminals_sucursal_idx
   on public.payment_terminals (sucursal_id, sort);
@@ -70,7 +126,7 @@ update public.menu_item_ingredients i
    and m.sucursal_id is not null;
 alter table public.menu_item_ingredients
   alter column sucursal_id set not null,
-  alter column sucursal_id set default public.pos_local_de_trabajo();
+  alter column sucursal_id drop default;
 create index if not exists menu_item_ingredients_sucursal_idx
   on public.menu_item_ingredients (sucursal_id);
 alter table public.menu_item_ingredients enable row level security;

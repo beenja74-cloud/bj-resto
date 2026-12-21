@@ -21,6 +21,7 @@ import { dbErrorMessage } from "@/lib/db-errors";
 import { kvGet, kvSet } from "@/lib/kv";
 import { getPosToken } from "@/lib/pos-session";
 import { createConnectionProbe } from "@/lib/connection-probe";
+import { resolvePosScope, type PosScope } from "@/lib/tenant/pos-scope";
 
 import { sucursalSlug } from "@/lib/sucursal";
 import { tenantKey } from "@/lib/tenant-storage";
@@ -245,12 +246,16 @@ async function checkConnection(): Promise<boolean> {
   const ac = new AbortController();
   const corte = setTimeout(() => ac.abort(), PROBE_TIMEOUT_MS);
   try {
-    const res = await supabase
-      .from("restaurant_tables")
-      .select("id")
-      .limit(1)
-      .abortSignal(ac.signal);
-    const ok = !res.error || (!isNetworkFailure(res.error) && !ac.signal.aborted);
+    const res = await supabase.rpc("pos_scope_operativo").abortSignal(ac.signal);
+    const row = (Array.isArray(res.data) ? res.data[0] : res.data) as
+      | { tenant_id?: unknown; sucursal_id?: unknown; sucursal_slug?: unknown }
+      | null;
+    const ok =
+      !res.error &&
+      typeof row?.tenant_id === "string" &&
+      typeof row.sucursal_id === "string" &&
+      typeof row.sucursal_slug === "string" &&
+      !ac.signal.aborted;
     reportNetwork(ok);
     return ok;
   } catch (e) {
@@ -279,7 +284,7 @@ export function newLocalId(): string {
 }
 
 /** Encola una operación y devuelve su identificador local. */
-export function enqueueOp(op: OpBody): string {
+export function enqueueOp(op: OpBody, validatedSucursalSlug?: string | null): string {
   const id = newId();
   setState({
     ops: [
@@ -287,7 +292,7 @@ export function enqueueOp(op: OpBody): string {
       {
         id,
         at: Date.now(),
-        sucursalSlug: sucursalSlug(),
+        sucursalSlug: validatedSucursalSlug === undefined ? sucursalSlug() : validatedSucursalSlug,
         tries: 0,
         lastError: null,
         nextTry: 0,
@@ -318,11 +323,48 @@ export function retryOp(id: string) {
 }
 
 /** Inserta tolerando columnas que la base todavía no tenga. */
-async function insertRows(table: string, rows: Record<string, unknown>[], optional: string[] = []) {
-  const first = await supabase.from(table).insert(rows);
+const TENANT_SCOPED_OFFLINE_TABLES = new Set([
+  "restaurant_tables",
+  "orders",
+  "order_lines",
+  "kitchen_tickets",
+]);
+
+function scopedRows(
+  table: string,
+  rows: Record<string, unknown>[],
+  scope: PosScope,
+): Record<string, unknown>[] {
+  if (!TENANT_SCOPED_OFFLINE_TABLES.has(table)) {
+    throw new Error(`Replay offline bloqueado: tabla sin contrato de scope (${table})`);
+  }
+  return rows.map((row) => ({ ...row, tenant_id: scope.tenantId, sucursal_id: scope.sucursalId }));
+}
+
+function scopedUpdate(table: string, patch: Record<string, unknown>, ids: string[], scope: PosScope) {
+  if (!TENANT_SCOPED_OFFLINE_TABLES.has(table)) {
+    throw new Error(`Replay offline bloqueado: tabla sin contrato de scope (${table})`);
+  }
+  return supabase
+    .from(table)
+    .update({ ...patch, tenant_id: scope.tenantId, sucursal_id: scope.sucursalId })
+    .in("id", ids)
+    .eq("tenant_id", scope.tenantId)
+    .eq("sucursal_id", scope.sucursalId);
+}
+
+/** Inserta tolerando columnas que la base todavía no tenga. */
+async function insertRows(
+  table: string,
+  rows: Record<string, unknown>[],
+  scope: PosScope,
+  optional: string[] = [],
+) {
+  const safeRows = scopedRows(table, rows, scope);
+  const first = await supabase.from(table).insert(safeRows);
   if (!first.error) return;
   if (isNetworkFailure(first.error) || optional.length === 0) throw new Error(first.error.message);
-  const clean = rows.map((r) => {
+  const clean = safeRows.map((r) => {
     const copy: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(r)) if (!optional.includes(k)) copy[k] = v;
     return copy;
@@ -336,16 +378,17 @@ async function updateRows(
   table: string,
   patch: Record<string, unknown>,
   ids: string[],
+  scope: PosScope,
   optional: string[] = [],
 ) {
   if (ids.length === 0) return;
-  const first = await supabase.from(table).update(patch).in("id", ids);
+  const first = await scopedUpdate(table, patch, ids, scope);
   if (!first.error) return;
   if (isNetworkFailure(first.error) || optional.length === 0) throw new Error(first.error.message);
   const clean: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(patch)) if (!optional.includes(k)) clean[k] = v;
   if (Object.keys(clean).length === 0) return;
-  const retry = await supabase.from(table).update(clean).in("id", ids);
+  const retry = await scopedUpdate(table, clean, ids, scope);
   if (retry.error) throw new Error(retry.error.message);
 }
 
@@ -356,39 +399,46 @@ async function updateRows(
  * insert y el marcado de líneas, el reintento vuelve a "insertar" la misma
  * comanda: el upsert por `batch_id` la reconoce y no sale dos veces.
  */
-async function upsertKitchen(rows: Record<string, unknown>[]) {
+async function upsertKitchen(rows: Record<string, unknown>[], scope: PosScope) {
   if (rows.length === 0) return;
+  const safeRows = scopedRows("kitchen_tickets", rows, scope);
   if (rows.every((r) => r["batch_id"])) {
     const res = await supabase
       .from("kitchen_tickets")
-      .upsert(rows, { onConflict: "batch_id", ignoreDuplicates: true });
+      .upsert(safeRows, { onConflict: "batch_id", ignoreDuplicates: true });
     if (!res.error) return;
     if (isNetworkFailure(res.error)) throw new Error(dbErrorMessage(res.error));
     // Base sin la columna batch_id todavía (falta correr supabase/pos-offline.sql).
-    const sinBatch = rows.map(({ batch_id: _b, ...rest }) => rest);
-    await insertRows("kitchen_tickets", sinBatch, ["priority", "alert_note"]);
+    const sinBatch = safeRows.map(({ batch_id: _b, ...rest }) => rest);
+    await insertRows("kitchen_tickets", sinBatch, scope, ["priority", "alert_note"]);
     return;
   }
-  await insertRows("kitchen_tickets", rows, ["priority", "alert_note", "batch_id"]);
+  await insertRows("kitchen_tickets", safeRows, scope, ["priority", "alert_note", "batch_id"]);
 }
 
-async function runOp(op: OpBody): Promise<void> {
+async function runOp(op: OpBody, scope: PosScope): Promise<void> {
   if (op.kind === "kitchen") {
     const { rows, lineIds, sentAt } = op.payload;
-    await upsertKitchen(rows);
+    await upsertKitchen(rows, scope);
     if (lineIds.length > 0) {
-      await updateRows("order_lines", { sent: true, sent_at: sentAt }, lineIds, ["sent_at"]);
+      await updateRows("order_lines", { sent: true, sent_at: sentAt }, lineIds, scope, ["sent_at"]);
     }
     return;
   }
 
   if (op.kind === "insert") {
-    await insertRows(op.payload.table, op.payload.rows, op.payload.optional ?? []);
+    await insertRows(op.payload.table, op.payload.rows, scope, op.payload.optional ?? []);
     return;
   }
 
   if (op.kind === "update") {
-    await updateRows(op.payload.table, op.payload.patch, op.payload.ids, op.payload.optional ?? []);
+    await updateRows(
+      op.payload.table,
+      op.payload.patch,
+      op.payload.ids,
+      scope,
+      op.payload.optional ?? [],
+    );
     return;
   }
 
@@ -455,14 +505,21 @@ export async function runOrQueue(op: OpBody): Promise<"sent" | "queued"> {
     enqueueOp(op);
     return "queued";
   }
+  let validatedSucursalSlug: string | null = null;
   try {
-    await runOp(op);
+    const scope = await resolvePosScope();
+    validatedSucursalSlug = scope.sucursalSlug;
+    const browserBranch = sucursalSlug();
+    if (browserBranch && browserBranch !== scope.sucursalSlug) {
+      throw new Error("El contexto de sucursal del navegador no coincide con el servidor");
+    }
+    await runOp(op, scope);
     reportNetwork(true);
     return "sent";
   } catch (e) {
     if (!isNetworkFailure(e)) throw e;
     reportNetwork(false);
-    enqueueOp(op);
+    enqueueOp(op, validatedSucursalSlug);
     return "queued";
   }
 }
@@ -498,25 +555,25 @@ export async function flushQueue(): Promise<void> {
   let sent = 0;
   try {
     for (const op of pending) {
-      const actual = sucursalSlug();
-      if (!queueContextMatches(op.sucursalSlug, actual)) {
-        setState({
-          ops: state.ops.map((o) =>
-            o.id === op.id
-              ? {
-                  ...o,
-                  blocked: true,
-                  lastError:
-                    "La sucursal activa cambió; revisar esta operación en el local original",
-                }
-              : o,
-          ),
-        });
-        persist();
-        continue;
-      }
       try {
-        await runOp(op);
+        const scope = await resolvePosScope();
+        if (!queueContextMatches(op.sucursalSlug, scope.sucursalSlug)) {
+          setState({
+            ops: state.ops.map((o) =>
+              o.id === op.id
+                ? {
+                    ...o,
+                    blocked: true,
+                    lastError:
+                      "El scope operativo del servidor cambió; revisar esta operación en su sucursal original",
+                  }
+                : o,
+            ),
+          });
+          persist();
+          continue;
+        }
+        await runOp(op, scope);
         setState({ ops: state.ops.filter((o) => o.id !== op.id) });
         persist();
         sent += 1;

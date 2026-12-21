@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logMoney } from "@/lib/logs";
 import { isOffline, newLocalId, runOrQueue } from "@/lib/offline-queue";
+import { resolvePosScope } from "@/lib/tenant/pos-scope";
 
 import { fail } from "../helpers";
 import { planAutoBalance } from "../logic";
@@ -78,12 +79,22 @@ export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
   },
 
   updateTable: async (id, patch) => {
+    const scope = await resolvePosScope();
     const row: Record<string, unknown> = {};
     if (patch.code !== undefined) row["code"] = patch.code;
     if (patch.sectionId !== undefined) row["section_id"] = patch.sectionId || null;
     if (patch.seats !== undefined) row["seats"] = patch.seats;
     if (patch.color !== undefined) row["color"] = patch.color || null;
-    fail((await supabase.from("restaurant_tables").update(row).eq("id", id)).error);
+    fail(
+      (
+        await supabase
+          .from("restaurant_tables")
+          .update(row)
+          .eq("id", id)
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
+      ).error,
+    );
     await get().load();
   },
 
@@ -186,18 +197,30 @@ export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
   freeTable: async (tableId, reason) => {
     if (isOffline()) throw new Error("Necesitas conexión para liberar la mesa");
     const state = get();
+    const scope = await resolvePosScope();
     const table = state.tables.find((t) => t.id === tableId);
     const order = state.orders.find((o) => o.tableId === tableId);
     const motivo = reason.trim() || "sin motivo indicado";
 
     if (order) {
-      fail((await supabase.from("orders").update({ status: "anulada" }).eq("id", order.id)).error);
+      fail(
+        (
+          await supabase
+            .from("orders")
+            .update({ status: "anulada" })
+            .eq("id", order.id)
+            .eq("tenant_id", scope.tenantId)
+            .eq("sucursal_id", scope.sucursalId)
+        ).error,
+      );
       fail(
         (
           await supabase
             .from("kitchen_tickets")
             .update({ status: "entregado" })
             .eq("order_id", order.id)
+            .eq("tenant_id", scope.tenantId)
+            .eq("sucursal_id", scope.sucursalId)
             .neq("status", "entregado")
         ).error,
       );
@@ -208,6 +231,8 @@ export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
           .from("restaurant_tables")
           .update({ status: "libre", guests: 0, opened_at: null })
           .eq("id", tableId)
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
       ).error,
     );
 
@@ -247,6 +272,7 @@ export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
 
   autoBalance: async () => {
     const { tables, staff } = get();
+    const scope = await resolvePosScope();
     const updates = planAutoBalance(tables, staff);
     if (updates.length === 0) return 0;
 
@@ -258,8 +284,14 @@ export const createTablesSlice: PosSlice<TablesSlice> = (set, get) => ({
     }));
     for (const u of updates) {
       fail(
-        (await supabase.from("restaurant_tables").update({ waiter_id: u.waiterId }).eq("id", u.id))
-          .error,
+        (
+          await supabase
+            .from("restaurant_tables")
+            .update({ waiter_id: u.waiterId })
+            .eq("id", u.id)
+            .eq("tenant_id", scope.tenantId)
+            .eq("sucursal_id", scope.sucursalId)
+        ).error,
       );
     }
     return updates.length;

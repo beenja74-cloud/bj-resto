@@ -12,6 +12,7 @@ import {
 import { mapPayment, type DbRow } from "@/store/pos/mappers";
 import { getPosToken } from "@/lib/pos-session";
 import { sucursalSlug } from "@/lib/sucursal";
+import { resolvePosScope } from "@/lib/tenant/pos-scope";
 import type { PosActor } from "@/store/pos/types";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -192,39 +193,38 @@ export const useCash = create<CashState>((set, get) => ({
     cashLoadingScope = scope;
     set({ loading: true, error: null });
     try {
-      const branch = await supabase.rpc("pos_sucursal_actual");
-      if (branch.error || !branch.data) {
-        throw new Error(
-          branch.error?.message ?? "No se pudo confirmar la sucursal activa para cargar la caja.",
-        );
-      }
+      const posScope = await resolvePosScope();
       if (requestVersion !== cashLoadVersion || scope !== (sucursalSlug() ?? "")) return;
       const from = new Date(Date.now() - Math.max(1, days) * 86400000).toISOString();
       const [sessions, movements, handovers, payments] = await Promise.all([
         supabase
           .from("cash_sessions")
           .select("*")
-          .eq("sucursal_id", branch.data)
+          .eq("tenant_id", posScope.tenantId)
+          .eq("sucursal_id", posScope.sucursalId)
           .order("opened_at", { ascending: false })
           .limit(200),
         supabase
           .from("cash_movements")
           .select("*")
-          .eq("sucursal_id", branch.data)
+          .eq("tenant_id", posScope.tenantId)
+          .eq("sucursal_id", posScope.sucursalId)
           .gte("created_at", from)
           .order("created_at", { ascending: false })
           .limit(1000),
         supabase
           .from("shift_handovers")
           .select("*")
-          .eq("sucursal_id", branch.data)
+          .eq("tenant_id", posScope.tenantId)
+          .eq("sucursal_id", posScope.sucursalId)
           .gte("created_at", from)
           .order("created_at", { ascending: false })
           .limit(500),
         supabase
           .from("payments")
           .select("*")
-          .eq("sucursal_id", branch.data)
+          .eq("tenant_id", posScope.tenantId)
+          .eq("sucursal_id", posScope.sucursalId)
           .gte("created_at", from)
           .order("created_at", { ascending: false })
           .limit(2000),
@@ -272,6 +272,7 @@ export const useCash = create<CashState>((set, get) => ({
   },
 
   async openSession(actor, openingAmount) {
+    await resolvePosScope();
     const { error } = await supabase.rpc("pos_open_cash_session", {
       p_token: token(actor),
       p_opening_amount: Math.max(0, Math.round(Number(openingAmount) || 0)),
@@ -281,6 +282,7 @@ export const useCash = create<CashState>((set, get) => ({
   },
 
   async closeSession(actor, input) {
+    await resolvePosScope();
     const scope = sucursalSlug() ?? "";
     if (get().tenantScope !== scope) await get().load();
     if (get().tenantScope !== scope)
@@ -306,6 +308,7 @@ export const useCash = create<CashState>((set, get) => ({
   },
 
   async addMovement(actor, input) {
+    await resolvePosScope();
     const scope = sucursalSlug() ?? "";
     if (get().tenantScope !== scope) await get().load();
     if (get().tenantScope !== scope)
@@ -327,6 +330,7 @@ export const useCash = create<CashState>((set, get) => ({
   },
 
   async handover(actor, input) {
+    const posScope = await resolvePosScope();
     const scope = sucursalSlug() ?? "";
     if (get().tenantScope !== scope) await get().load();
     if (get().tenantScope !== scope)
@@ -340,6 +344,8 @@ export const useCash = create<CashState>((set, get) => ({
     ).efectivoEsperado;
     const countedCash = Math.round(Number(input.countedCash) || 0);
     const { error } = await supabase.from("shift_handovers").insert({
+      tenant_id: posScope.tenantId,
+      sucursal_id: posScope.sucursalId,
       session_id: active.id,
       from_staff_id: actor?.id ?? null,
       from_staff_name: actor?.name ?? null,

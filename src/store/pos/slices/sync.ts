@@ -4,6 +4,7 @@ import { flushQueue, isNetworkFailure, isOffline, reportNetwork } from "@/lib/of
 import { setOfflineSyncHandler } from "@/lib/offline-queue";
 import { sucursalSlug } from "@/lib/sucursal";
 import { listOperationalNotices } from "@/lib/operational-notices";
+import { PosScopeUnavailableError, resolvePosScope } from "@/lib/tenant/pos-scope";
 
 import { cacheOwner, fetchStaffRoster } from "../helpers";
 import {
@@ -35,7 +36,8 @@ let lastChangeAt = Date.now();
 /** Fallos seguidos: espacian el sondeo para no martillar un servidor caído. */
 let failStreak = 0;
 /** Carga compartida en curso (evita pedidos duplicados en paralelo). */
-let inflight: Promise<void> | null = null;
+let inflight: { contextKey: string; promise: Promise<void> } | null = null;
+let lastContextKey = "";
 
 /** Sondeo cuando el local está en movimiento (algo cambió hace poco). */
 const POLL_MIN_MS = 8_000;
@@ -194,27 +196,45 @@ export const createSyncSlice: PosSlice<SyncSlice> = (set, get) => ({
   },
 
   load: () => {
-    // Cambiar de módulo no recarga: si ya hay una carga en curso, se comparte.
-    if (inflight) return inflight;
-    inflight = runLoadFactory(set, get)().finally(() => {
-      inflight = null;
+    const contextKey = `${sucursalSlug() ?? ""}::${cacheOwner()}`;
+    // Sólo se comparte una carga del mismo usuario/sucursal. Una respuesta de
+    // BDM nunca debe repoblar el store luego de cambiar a otro contexto.
+    if (inflight?.contextKey === contextKey) return inflight.promise;
+    let promise: Promise<void>;
+    promise = runLoadFactory(set, get, contextKey)().finally(() => {
+      if (inflight?.promise === promise) inflight = null;
     });
-    return inflight;
+    inflight = { contextKey, promise };
+    return promise;
   },
 });
 
 const runLoadFactory =
-  (set: Parameters<PosSlice<SyncSlice>>[0], get: Parameters<PosSlice<SyncSlice>>[1]) =>
+  (
+    set: Parameters<PosSlice<SyncSlice>>[0],
+    get: Parameters<PosSlice<SyncSlice>>[1],
+    contextKey: string,
+  ) =>
   async () => {
-    // Primer arranque: si hay foto local se pinta ya y la red sólo refresca.
-    const cold = !get().loaded;
-    if (cold) {
-      const cached = readPosCache<Partial<PosState>>(cacheOwner());
-      if (cached) set({ ...cached, loading: true, error: null });
+    const isCurrentContext = () => `${sucursalSlug() ?? ""}::${cacheOwner()}` === contextKey;
+    if (!isCurrentContext()) return;
+    if (lastContextKey !== contextKey) {
+      lastContextKey = contextKey;
+      lastSlowAt = 0;
+      lastCacheAt = 0;
+      lastSignature = "";
+      failStreak = 0;
+      lastChangeAt = Date.now();
     }
+
+    const cold = !get().loaded;
     // Sin internet no se castiga la pantalla: se conserva lo último conocido y
     // se opera desde la memoria local (modo offline).
     if (isOffline()) {
+      if (cold && sucursalSlug()) {
+        const cached = readPosCache<Partial<PosState>>(cacheOwner());
+        if (cached?.tenantScope === sucursalSlug()) set({ ...cached, loading: false });
+      }
       set({
         loading: false,
         loaded: true,
@@ -226,6 +246,20 @@ const runLoadFactory =
     // actualizaciones automáticas repintar toda la pantalla es puro gasto.
     if (cold) set({ loading: true, error: null });
     try {
+      const scope = await resolvePosScope();
+      if (!isCurrentContext()) return;
+      const requestedSlug = sucursalSlug();
+      if (requestedSlug && scope.sucursalSlug !== requestedSlug) {
+        throw new PosScopeUnavailableError();
+      }
+      // La caché sólo se pinta después de validar el scope server-side y si su
+      // sello de sucursal coincide con la sucursal resuelta.
+      if (cold) {
+        const cached = readPosCache<Partial<PosState>>(cacheOwner());
+        if (cached?.tenantScope === scope.sucursalSlug) {
+          set({ ...cached, loading: true, error: null, tenantScope: scope.sucursalSlug });
+        }
+      }
       // Lo que cambia a cada rato (mesas, pedidos, cocina, cobros) se pide
       // siempre; la carta, el inventario y el personal cambian poco y se
       // refrescan cada minuto. Así cada ciclo mueve mucha menos información.
@@ -233,38 +267,84 @@ const runLoadFactory =
       const prev = get();
 
       const hot = Promise.all([
-        supabase.from("restaurant_tables").select("*").order("code"),
-        supabase.from("orders").select("*").eq("status", "abierta").order("created_at"),
+        supabase
+          .from("restaurant_tables")
+          .select("*")
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
+          .order("code"),
+        supabase
+          .from("orders")
+          .select("*")
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
+          .eq("status", "abierta")
+          .order("created_at"),
         // Las comandas entregadas siguen a la vista un rato: el garzón necesita
         // ver en verde lo que ya llevó a la mesa durante el turno.
         supabase
           .from("kitchen_tickets")
           .select("*")
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
           .or(
             `status.neq.entregado,created_at.gte.${new Date(Date.now() - 8 * 3600 * 1000).toISOString()}`,
           )
           .order("created_at"),
-        supabase.from("payments").select("*").order("created_at", { ascending: false }).limit(50),
-        supabase.from("menu_items").select("*").order("name"),
+        supabase
+          .from("payments")
+          .select("*")
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
+          .order("created_at", { ascending: false })
+          .limit(50),
+        supabase
+          .from("menu_items")
+          .select("*")
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
+          .order("name"),
         listOperationalNotices(),
       ]);
 
       const slowData = slow
         ? await Promise.all([
-            supabase.from("sections").select("*").order("sort"),
-            supabase.from("menu_categories").select("*").order("sort"),
-            supabase.from("inventory_items").select("*").order("name"),
-            supabase.from("menu_item_recipes").select("*"),
+            supabase
+              .from("sections")
+              .select("*")
+              .eq("tenant_id", scope.tenantId)
+              .eq("sucursal_id", scope.sucursalId)
+              .order("sort"),
+            supabase
+              .from("menu_categories")
+              .select("*")
+              .eq("tenant_id", scope.tenantId)
+              .eq("sucursal_id", scope.sucursalId)
+              .order("sort"),
+            supabase
+              .from("inventory_items")
+              .select("*")
+              .eq("tenant_id", scope.tenantId)
+              .eq("sucursal_id", scope.sucursalId)
+              .order("name"),
+            supabase
+              .from("menu_item_recipes")
+              .select("*")
+              .eq("tenant_id", scope.tenantId)
+              .eq("sucursal_id", scope.sucursalId),
             supabase
               .from("inventory_movements")
               .select("*")
+              .eq("tenant_id", scope.tenantId)
+              .eq("sucursal_id", scope.sucursalId)
               .order("created_at", { ascending: false })
               .limit(80),
-            fetchStaffRoster(),
+            fetchStaffRoster(scope),
           ])
         : null;
 
       const [tbl, ord, kt, pay, hotMenu, notices] = await hot;
+      if (!isCurrentContext()) return;
 
       // Sólo las líneas de los pedidos abiertos: antes se descargaba el
       // historial completo de la mesa en cada actualización.
@@ -272,8 +352,15 @@ const runLoadFactory =
         .map((r) => String((r as Record<string, unknown>)["id"] ?? ""))
         .filter(Boolean);
       const lin = openIds.length
-        ? await supabase.from("order_lines").select("*").in("order_id", openIds).order("created_at")
+        ? await supabase
+            .from("order_lines")
+            .select("*")
+            .eq("tenant_id", scope.tenantId)
+            .eq("sucursal_id", scope.sucursalId)
+            .in("order_id", openIds)
+            .order("created_at")
         : { data: [] as DbRow[], error: null };
+      if (!isCurrentContext()) return;
 
       // La carga completa confirma que el servidor responde.
       reportNetwork(true);
@@ -296,6 +383,7 @@ const runLoadFactory =
       const orders = mapOrders(rows(ord.data), rows(lin.data));
 
       const snapshot = {
+        tenantScope: scope.sucursalSlug,
         loaded: true,
         loading: false,
         error: warn || null,
@@ -316,6 +404,7 @@ const runLoadFactory =
       // que toda la pantalla se vuelva a dibujar cada pocos segundos.
       const signature = JSON.stringify(snapshot);
       if (signature !== lastSignature) {
+        if (!isCurrentContext()) return;
         lastSignature = signature;
         lastChangeAt = Date.now();
 
@@ -329,8 +418,31 @@ const runLoadFactory =
         set({ loading: false, loaded: true });
       }
     } catch (e) {
+      if (!isCurrentContext()) return;
       failStreak += 1;
       void import("@/lib/traps").then((t) => t.logFailed("sync_load", e));
+      if (e instanceof PosScopeUnavailableError) {
+        set({
+          loaded: true,
+          loading: false,
+          error: e.message,
+          tenantScope: sucursalSlug() ?? "",
+          staff: [],
+          operationalNotices: [],
+          actor: null,
+          sections: [],
+          tables: [],
+          categories: [],
+          menu: [],
+          orders: [],
+          tickets: [],
+          payments: [],
+          inventory: [],
+          movements: [],
+          recipes: [],
+        });
+        return;
+      }
       // Si ya había datos en pantalla no se borran: sólo se avisa del fallo.
       // Un fallo de red además pone la app en modo offline (sigue operando).
       if (isNetworkFailure(e)) {

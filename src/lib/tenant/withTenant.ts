@@ -16,6 +16,8 @@
  * ========================================================================== */
 
 export interface ApiTenantContext {
+  /** Tenant dueño de la sucursal operativa, resuelto por el servidor. */
+  tenantId: string;
   /** Local dueño de la operación, resuelto en la base. */
   sucursalId: string;
   sucursalSlug: string;
@@ -87,22 +89,28 @@ export function withTenant(handler: Handler, opciones: WithTenantOptions = {}) {
     if (!d || !d.sucursal_id)
       return Response.json({ error: "Turno inválido o sin permiso" }, { status: 401 });
 
+    const sucursalId = d.sucursal_id;
+    const sucursalSlug = d.sucursal_slug ?? slug;
+    if (sucursalSlug !== slug)
+      return Response.json({ error: "Sucursal no autorizada" }, { status: 403 });
+
+    const sucursal = await supabaseAdmin
+      .from("saas_sucursales")
+      .select("restaurante_id")
+      .eq("id", sucursalId)
+      .maybeSingle();
+    if (sucursal.error || !sucursal.data?.restaurante_id)
+      return Response.json({ error: "No se pudo resolver el tenant operativo" }, { status: 503 });
+
     const ctx: ApiTenantContext = {
-      sucursalId: d.sucursal_id,
-      sucursalSlug: d.sucursal_slug ?? slug,
+      tenantId: sucursal.data.restaurante_id,
+      sucursalId,
+      sucursalSlug,
       staffId: d.staff_id ?? null,
       staffName: d.name ?? null,
       role: d.role ?? null,
       db: supabaseAdmin,
     };
-    if (!ctx.sucursalId) return Response.json({ error: "Sucursal no resuelta" }, { status: 401 });
-
-    /*
-     * Mantener esta comprobación explícita evita que una futura refactorización
-     * vuelva a introducir una resolución basada en datos del cliente.
-     */
-    if (ctx.sucursalSlug !== slug)
-      return Response.json({ error: "Sucursal no autorizada" }, { status: 403 });
 
     /* La llamada canónica ya validó actor, tenant, sucursal y permiso. */
 

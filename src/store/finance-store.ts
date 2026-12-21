@@ -4,6 +4,7 @@ import { DEFAULT_FINANCE_SETTINGS, costKey, type FinanceSettings } from "@/lib/f
 import { DEFAULT_PROFILE, type PrinterProfile, type Transport } from "@/lib/printers";
 import { supabase } from "@/integrations/supabase/client";
 import { cachePrinters, cachedPrinters } from "@/lib/printer-cache";
+import { resolvePosScope, type PosScope } from "@/lib/tenant/pos-scope";
 
 export interface MenuCost {
   id: string;
@@ -119,21 +120,11 @@ function failure(error: { message?: string } | null): Error {
   return new Error(error?.message || "No se pudo guardar la configuración financiera.");
 }
 
-async function branchId(): Promise<string | null> {
-  const { data, error } = await supabase.rpc("pos_local_de_trabajo");
-  if (error) return null;
-  if (typeof data === "string") return data;
-  if (Array.isArray(data)) {
-    const first = data[0] as { pos_local_de_trabajo?: string } | string | undefined;
-    return typeof first === "string" ? first : (first?.pos_local_de_trabajo ?? null);
-  }
-  return null;
-}
-
-function settingsRow(settings: FinanceSettings, sucursalId: string | null) {
+function settingsRow(settings: FinanceSettings, scope: PosScope) {
   return {
     id: true,
-    ...(sucursalId ? { sucursal_id: sucursalId } : {}),
+    tenant_id: scope.tenantId,
+    sucursal_id: scope.sucursalId,
     business_name: settings.businessName.trim(),
     tax_id: settings.taxId?.trim() || null,
     address: settings.address?.trim() || null,
@@ -162,33 +153,59 @@ export const useFinance = create<FinanceState>((set, get) => ({
 
   async load() {
     if (get().loading) return;
-    set({ loading: true, error: null, printers: cachedPrinters() });
-    const sucursalId = await branchId();
-    const settingsQuery = sucursalId
-      ? supabase
-          .from("finance_settings")
-          .select("*")
-          .eq("sucursal_id", sucursalId)
-          .limit(1)
-          .maybeSingle()
-      : supabase.from("finance_settings").select("*").limit(1).maybeSingle();
-    const printerQuery = sucursalId
-      ? supabase
-          .from("printer_profiles")
-          .select("*")
-          .eq("sucursal_id", sucursalId)
-          .order("sort")
-          .order("created_at")
-      : supabase.from("printer_profiles").select("*").order("sort").order("created_at");
+    set({ loading: true, error: null, printers: [] });
+    let scope: PosScope;
+    try {
+      scope = await resolvePosScope();
+    } catch (error) {
+      set({
+        loading: false,
+        loaded: true,
+        error: error instanceof Error ? error.message : "No se pudo validar la sucursal operativa.",
+        settings: DEFAULT_FINANCE_SETTINGS,
+        costs: {},
+        menuCosts: [],
+        printers: [],
+        jobs: [],
+      });
+      return;
+    }
+    const settingsQuery = supabase
+      .from("finance_settings")
+      .select("*")
+      .eq("tenant_id", scope.tenantId)
+      .eq("sucursal_id", scope.sucursalId)
+      .limit(1)
+      .maybeSingle();
+    const printerQuery = supabase
+      .from("printer_profiles")
+      .select("*")
+      .eq("tenant_id", scope.tenantId)
+      .eq("sucursal_id", scope.sucursalId)
+      .order("sort")
+      .order("created_at");
     const [settings, menu, printers, jobs] = await Promise.all([
       settingsQuery,
-      supabase.from("menu_items").select("id,name,price,cost").order("name"),
+      supabase
+        .from("menu_items")
+        .select("id,name,price,cost")
+        .eq("tenant_id", scope.tenantId)
+        .eq("sucursal_id", scope.sucursalId)
+        .order("name"),
       printerQuery,
-      supabase.from("print_jobs").select("*").order("created_at", { ascending: false }).limit(100),
+      supabase
+        .from("print_jobs")
+        .select("*")
+        .eq("tenant_id", scope.tenantId)
+        .eq("sucursal_id", scope.sucursalId)
+        .order("created_at", { ascending: false })
+        .limit(100),
     ]);
     const firstError = settings.error ?? menu.error ?? printers.error ?? jobs.error;
-    const profiles = printers.error ? cachedPrinters() : (printers.data ?? []).map((row) => mapPrinter(row as Record<string, unknown>));
-    if (!printers.error) cachePrinters(profiles);
+    const profiles = printers.error
+      ? cachedPrinters(scope.sucursalSlug)
+      : (printers.data ?? []).map((row) => mapPrinter(row as Record<string, unknown>));
+    if (!printers.error) cachePrinters(profiles, scope.sucursalSlug);
     if (firstError) {
       set({
         loading: false,
@@ -219,25 +236,27 @@ export const useFinance = create<FinanceState>((set, get) => ({
   },
 
   async saveSettings(settings) {
-    const sucursalId = await branchId();
-    const row = settingsRow(settings, sucursalId);
-    const result = sucursalId
-      ? await supabase
-          .from("finance_settings")
-          .update(row)
-          .eq("id", true)
-          .eq("sucursal_id", sucursalId)
-      : await supabase.from("finance_settings").update(row).eq("id", true);
+    const scope = await resolvePosScope();
+    const row = settingsRow(settings, scope);
+    const result = await supabase
+      .from("finance_settings")
+      .update(row)
+      .eq("id", true)
+      .eq("tenant_id", scope.tenantId)
+      .eq("sucursal_id", scope.sucursalId);
     if (result.error) throw failure(result.error);
     set({ settings: mapSettings(row) });
   },
 
   async saveCost(menuItemId, cost) {
     const value = Math.max(0, Math.round(Number(cost) || 0));
+    const scope = await resolvePosScope();
     const { error } = await supabase
       .from("menu_items")
       .update({ cost: value })
-      .eq("id", menuItemId);
+      .eq("id", menuItemId)
+      .eq("tenant_id", scope.tenantId)
+      .eq("sucursal_id", scope.sucursalId);
     if (error) throw failure(error);
     set((state) => ({
       menuCosts: state.menuCosts.map((item) =>
@@ -253,9 +272,10 @@ export const useFinance = create<FinanceState>((set, get) => ({
   },
 
   async savePrinter(profile) {
-    const sucursalId = await branchId();
+    const scope = await resolvePosScope();
     const row = {
-      ...(sucursalId ? { sucursal_id: sucursalId } : {}),
+      tenant_id: scope.tenantId,
+      sucursal_id: scope.sucursalId,
       name: profile.name ?? DEFAULT_PROFILE.name,
       transport: profile.transport ?? DEFAULT_PROFILE.transport,
       roles: profile.roles ?? DEFAULT_PROFILE.roles,
@@ -280,21 +300,35 @@ export const useFinance = create<FinanceState>((set, get) => ({
       sort: profile.sort ?? 0,
     };
     const result = profile.id
-      ? await supabase.from("printer_profiles").update(row).eq("id", profile.id)
+      ? await supabase
+          .from("printer_profiles")
+          .update(row)
+          .eq("id", profile.id)
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
       : await supabase.from("printer_profiles").insert(row);
     if (result.error) throw failure(result.error);
     await get().load();
   },
 
   async removePrinter(id) {
-    const { error } = await supabase.from("printer_profiles").delete().eq("id", id);
+    const scope = await resolvePosScope();
+    const { error } = await supabase
+      .from("printer_profiles")
+      .delete()
+      .eq("id", id)
+      .eq("tenant_id", scope.tenantId)
+      .eq("sucursal_id", scope.sucursalId);
     if (error) throw failure(error);
     set((state) => ({ printers: state.printers.filter((printer) => printer.id !== id) }));
-    cachePrinters(get().printers);
+    cachePrinters(get().printers, scope.sucursalSlug);
   },
 
   async logJob(input) {
+    const scope = await resolvePosScope();
     const { error } = await supabase.from("print_jobs").insert({
+      tenant_id: scope.tenantId,
+      sucursal_id: scope.sucursalId,
       profile_id: input.profile?.id ?? null,
       profile_name: input.profile?.name ?? null,
       doc: input.doc,

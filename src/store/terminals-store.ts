@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { supabase } from "@/integrations/supabase/client";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { getPosToken } from "@/lib/pos-session";
+import { resolvePosScope } from "@/lib/tenant/pos-scope";
 import {
   DEFAULT_TERMINAL,
   driverFor,
@@ -12,6 +13,8 @@ import {
   type PaymentTerminal,
   type TerminalProvider,
 } from "@/lib/pos-terminals";
+
+let terminalsLoadGeneration = 0;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -115,15 +118,39 @@ export const useTerminals = create<TerminalsState>((set, get) => ({
   error: null,
 
   load: async () => {
-    set({ loading: true, error: null });
+    const generation = ++terminalsLoadGeneration;
+    set({ loading: true, loaded: false, error: null, terminals: [], intents: [] });
+    let scope;
+    try {
+      scope = await resolvePosScope();
+    } catch (error) {
+      if (generation !== terminalsLoadGeneration) return;
+      set({
+        loading: false,
+        loaded: true,
+        error: error instanceof Error ? error.message : "Sucursal operativa no disponible",
+      });
+      return;
+    }
+    if (generation !== terminalsLoadGeneration) return;
+
     const [t, i] = await Promise.all([
-      supabase.from("payment_terminals").select("*").order("sort").order("created_at"),
+      supabase
+        .from("payment_terminals")
+        .select("*")
+        .eq("tenant_id", scope.tenantId)
+        .eq("sucursal_id", scope.sucursalId)
+        .order("sort")
+        .order("created_at"),
       supabase
         .from("payment_intents")
         .select("*")
+        .eq("tenant_id", scope.tenantId)
+        .eq("sucursal_id", scope.sucursalId)
         .order("created_at", { ascending: false })
         .limit(60),
     ]);
+    if (generation !== terminalsLoadGeneration) return;
     const err = t.error ?? i.error;
     if (err) {
       set({ loading: false, loaded: true, error: dbErrorMessage(err) });
@@ -138,23 +165,57 @@ export const useTerminals = create<TerminalsState>((set, get) => ({
   },
 
   save: async (t) => {
+    const scope = await resolvePosScope();
     const row = toRow({ ...DEFAULT_TERMINAL, ...t });
     const res = t.id
-      ? await supabase.from("payment_terminals").update(row).eq("id", t.id)
-      : await supabase.from("payment_terminals").insert(row);
+      ? await supabase
+          .from("payment_terminals")
+          .update(row)
+          .eq("id", t.id)
+          .eq("tenant_id", scope.tenantId)
+          .eq("sucursal_id", scope.sucursalId)
+          .select("id")
+      : await supabase
+          .from("payment_terminals")
+          .insert({ ...row, tenant_id: scope.tenantId, sucursal_id: scope.sucursalId })
+          .select("id");
     if (res.error) throw new Error(dbErrorMessage(res.error));
+    if (t.id && !res.data?.length)
+      throw new Error("La terminal no pertenece a la sucursal operativa actual.");
     await get().load();
   },
 
   remove: async (id) => {
-    const { error } = await supabase.from("payment_terminals").delete().eq("id", id);
+    const scope = await resolvePosScope();
+    const { data, error } = await supabase
+      .from("payment_terminals")
+      .delete()
+      .eq("id", id)
+      .eq("tenant_id", scope.tenantId)
+      .eq("sucursal_id", scope.sucursalId)
+      .select("id");
     if (error) throw new Error(dbErrorMessage(error));
+    if (!data?.length) throw new Error("La terminal no pertenece a la sucursal operativa actual.");
     await get().load();
   },
 
   charge: async (terminal, req) => {
-    const driver = driverFor(terminal.provider);
-    const invalid = driver.validate(terminal);
+    const scope = await resolvePosScope();
+    const { data: savedTerminal, error: terminalError } = await supabase
+      .from("payment_terminals")
+      .select("*")
+      .eq("id", terminal.id)
+      .eq("tenant_id", scope.tenantId)
+      .eq("sucursal_id", scope.sucursalId)
+      .eq("active", true)
+      .maybeSingle();
+    if (terminalError) throw new Error(dbErrorMessage(terminalError));
+    if (!savedTerminal)
+      throw new Error("Terminal inexistente, inactiva o fuera de la sucursal operativa.");
+
+    const currentTerminal = mapTerminal(savedTerminal);
+    const driver = driverFor(currentTerminal.provider);
+    const invalid = driver.validate(currentTerminal);
     if (invalid) throw new Error(invalid);
 
     const clientKey = req.clientKey ?? terminalClientKey(req.reference, req.amount);
@@ -163,21 +224,35 @@ export const useTerminals = create<TerminalsState>((set, get) => ({
     //    apaga en medio del cobro, queda el rastro para conciliar.
     // La tabla de intentos ya no acepta escritura directa: todo pasa por
     // funciones con permiso, así nadie puede inventar cobros desde fuera.
-    const { data: created } = await supabase.rpc("pos_payment_intent_create", {
+    const { data: created, error: createError } = await supabase.rpc("pos_payment_intent_begin", {
       p_token: getPosToken(),
-      p_terminal_id: terminal.id || null,
+      p_terminal_id: currentTerminal.id || null,
       p_client_key: clientKey,
       p_table_code: req.reference,
       p_amount: Math.round(req.amount),
       p_tip: Math.round(req.tip ?? 0),
-      p_provider: terminal.provider,
+      p_provider: currentTerminal.provider,
     });
-    const intentId = (created as { id?: string } | null)?.id ?? null;
+    if (createError) throw new Error(dbErrorMessage(createError));
+    const createdRow = (Array.isArray(created) ? created[0] : created) as {
+      intent_id?: string;
+      should_start?: boolean;
+      current_status?: string;
+    } | null;
+    const intentId = createdRow?.intent_id ?? null;
+    if (!intentId)
+      throw new Error("El servidor no registró el intento de cobro; no se inició el terminal.");
+    if (!createdRow?.should_start) {
+      await get().load();
+      throw new Error(
+        `Ya existe un intento ${createdRow?.current_status ?? "pendiente"}; no se inició otro cobro.`,
+      );
+    }
 
     // 2) El driver hace lo suyo (deep link, puente local, nube o manual).
     let result: ChargeResult;
     try {
-      result = await driver.charge(terminal, { ...req, clientKey });
+      result = await driver.charge(currentTerminal, { ...req, clientKey });
     } catch (e) {
       result = {
         status: "rechazado",
@@ -186,8 +261,8 @@ export const useTerminals = create<TerminalsState>((set, get) => ({
     }
 
     // 3) Se guarda la respuesta normalizada.
-    if (intentId) {
-      await supabase.rpc("pos_payment_intent_update", {
+    if (intentId && result.status !== "pendiente") {
+      const { error: updateError } = await supabase.rpc("pos_payment_intent_update", {
         p_token: getPosToken(),
         p_intent_id: intentId,
         p_status: result.status,
@@ -198,6 +273,10 @@ export const useTerminals = create<TerminalsState>((set, get) => ({
         p_error_detail: result.status === "rechazado" ? (result.message ?? null) : null,
         p_raw: (result.raw ?? {}) as never,
       });
+      if (updateError)
+        throw new Error(
+          "El cobro pudo iniciarse, pero no se guardó su respuesta. No repitas el cobro; revisa el intento en caja.",
+        );
     }
     await get().load();
     return { intentId, result };

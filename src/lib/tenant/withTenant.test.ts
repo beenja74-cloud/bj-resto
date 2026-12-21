@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { withTenant } from "@/lib/tenant/withTenant";
 
 vi.mock("@/integrations/supabase/client.server", () => ({
-  supabaseAdmin: { rpc: vi.fn() },
+  supabaseAdmin: { rpc: vi.fn(), from: vi.fn() },
 }));
 
 describe("withTenant", () => {
@@ -51,5 +51,41 @@ describe("withTenant", () => {
 
     expect(response.status).toBe(403);
     expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("entrega tenant y sucursal obtenidos desde el servidor al handler", async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    vi.mocked(supabaseAdmin.rpc).mockResolvedValue({
+      data: {
+        staff_id: "staff-a",
+        name: "QA",
+        role: "encargado",
+        sucursal_id: "branch-a",
+        sucursal_slug: "local-a",
+      },
+      error: null,
+    } as never);
+    const maybeSingle = vi.fn().mockResolvedValue({
+      data: { restaurante_id: "tenant-a" },
+      error: null,
+    });
+    const eq = vi.fn().mockReturnValue({ maybeSingle });
+    const select = vi.fn().mockReturnValue({ eq });
+    vi.mocked(supabaseAdmin.from).mockReturnValue({ select } as never);
+    const handler = vi.fn().mockResolvedValue(new Response("ok"));
+
+    const response = await withTenant(handler)({
+      request: new Request("https://example.test/api", {
+        headers: { "x-pos-token": "qa-token", "x-pos-sucursal": "local-a" },
+      }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(handler).toHaveBeenCalledWith(
+      expect.objectContaining({ tenantId: "tenant-a", sucursalId: "branch-a" }),
+      expect.any(Request),
+    );
+    expect(supabaseAdmin.from).toHaveBeenCalledWith("saas_sucursales");
+    expect(eq).toHaveBeenCalledWith("id", "branch-a");
   });
 });

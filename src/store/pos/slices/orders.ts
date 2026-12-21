@@ -9,6 +9,7 @@ import {
   runOrQueue,
 } from "@/lib/offline-queue";
 import { failPos, getPosToken } from "@/lib/pos-session";
+import { resolvePosScope } from "@/lib/tenant/pos-scope";
 import type { Order, Priority } from "@/lib/pos-data";
 import { buildServerOrderLineRpc } from "@/lib/server-order-line";
 
@@ -279,6 +280,12 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
           : o,
       ),
     }));
-    await softUpdate("order_lines", { priority }, ["priority"], { column: "id", value: lineId });
+    await softUpdate(
+      "order_lines",
+      { priority },
+      ["priority"],
+      { column: "id", value: lineId },
+      await resolvePosScope(),
+    );
   },
 });
