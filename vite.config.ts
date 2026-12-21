@@ -57,6 +57,11 @@ const config = {
     }),
   ],
   server: { allowedHosts: true },
+  build: { outDir: ".output" },
+  environments: {
+    client: { build: { outDir: ".output/public" } },
+    server: { build: { outDir: ".output/server" } },
+  },
   nitro: cloudflareNitroConfig,
   resolve: { tsconfigPaths: true },
 } as unknown as UserConfig;
