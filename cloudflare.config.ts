@@ -5,6 +5,8 @@ export default defineConfig({
   worker: {
     name: "beenja74-cloud-bj-resto",
     entrypoint: "@tanstack/react-start/server-entry",
+    workersDev: true,
+    previewUrls: true,
     compatibilityDate: "2026-12-21",
     compatibilityFlags: ["nodejs_compat"],
     env: {
