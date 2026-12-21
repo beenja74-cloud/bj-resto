@@ -162,10 +162,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     </div>
   ),
   head: ({ loaderData }) => {
-    const isBdmLounge = loaderData?.pathname === "/restaurante/bdm-lounge";
+    const isBdmLounge =
+      loaderData?.pathname === "/restaurante/bdm-lounge" ||
+      loaderData?.pathname === "/carta/bdm-lounge" ||
+      loaderData?.pathname === "/c/bdm-lounge";
     const saasLogo = SAAS_LOGO_URL;
+    const socialLogo = "https://bjresto.com/assets/brand/bj-servicios-informaticos.webp";
     const bdmLogo = "/assets/bdm-lounge/bdm-lounge-logo.png";
     const logo = isBdmLounge ? bdmLogo : saasLogo;
+    const socialImage = isBdmLounge
+      ? "https://bjresto.com/assets/bdm-lounge/bdm-lounge-logo.png"
+      : socialLogo;
     const manifest = isBdmLounge
       ? "/assets/bdm-lounge/manifest.webmanifest"
       : "/manifest.webmanifest";
@@ -192,10 +199,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           property: "og:description",
           content: "Opera mesas, comandas, cocina y cobros desde un solo terminal.",
         },
-        { property: "og:image", content: logo },
+        { property: "og:image", content: socialImage },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:image", content: logo },
+        { name: "twitter:image", content: socialImage },
         { name: "theme-color", content: "#fcfbf8" },
       ],
       links: [

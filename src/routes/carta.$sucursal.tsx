@@ -8,7 +8,11 @@ import { CartaPublicaSucursal } from "@/components/pos/CartaPublicaSucursal";
  */
 export const Route = createFileRoute("/carta/$sucursal")({
   head: ({ params }) => {
-    const url = `/carta/${params.sucursal}`;
+    const isBdm = params.sucursal === "bdm-lounge";
+    const url = `https://bjresto.com/carta/${encodeURIComponent(params.sucursal)}`;
+    const image = isBdm
+      ? "https://bjresto.com/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.jpeg"
+      : "https://bjresto.com/marketing/carta-real-demo.webp";
     return {
       meta: [
         { title: "Carta del local · precios y disponibilidad" },
@@ -24,10 +28,24 @@ export const Route = createFileRoute("/carta/$sucursal")({
         },
         { property: "og:type", content: "website" },
         { property: "og:url", content: url },
+        { property: "og:site_name", content: "BJresto" },
+        { property: "og:image", content: image },
+        {
+          property: "og:image:alt",
+          content: isBdm ? "Cóctel de autor de BDM Lounge en Los Ángeles" : "Carta digital del restaurante",
+        },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: "Carta del local · precios y disponibilidad" },
+        { name: "twitter:description", content: "Escanea, mira la carta con fotos y precios, y pide desde tu mesa." },
+        { name: "twitter:image", content: image },
         { name: "robots", content: "index, follow" },
       ],
-      links: [{ rel: "canonical", href: url }],
+      links: [
+        { rel: "canonical", href: url },
+        ...(isBdm
+          ? [{ rel: "icon", href: "/assets/bdm-lounge/bdm-lounge-logo.png", type: "image/png" }]
+          : []),
+      ],
     };
   },
   component: CartaDeRestaurante,
