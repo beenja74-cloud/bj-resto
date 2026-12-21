@@ -25,6 +25,33 @@ jobs:
       SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
       APP_HEALTH_URL: ${{ secrets.APP_HEALTH_URL }}
     steps:
+      - name: Resolver configuración pública de Supabase
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from "node:fs";
+
+          const config = readFileSync("cloudflare.config.ts", "utf8");
+          const configuredUrl = config.match(
+            /SUPABASE_URL:\s*bindings\.text\("([^"]+)"\)/,
+          )?.[1];
+          const configuredKey = config.match(
+            /SUPABASE_PUBLISHABLE_KEY:\s*bindings\.text\("([^"]+)"\)/,
+          )?.[1];
+          const url = process.env.SUPABASE_URL || configuredUrl;
+          const key = process.env.SUPABASE_ANON_KEY || configuredKey;
+
+          if (!url || !key) {
+            throw new Error("No se pudo resolver la configuración pública de Supabase");
+          }
+
+          appendFileSync(
+            process.env.GITHUB_ENV,
+            `SUPABASE_URL=${url}\nSUPABASE_ANON_KEY=${key}\n`,
+          );
+          console.log("Se resolvió la configuración pública de Supabase.");
+          NODE
+
       - name: Validar configuración
         shell: bash
         run: |
