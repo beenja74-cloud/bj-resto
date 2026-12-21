@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Honeypot, isHoneypotFilled } from "@/components/pos/Honeypot";
+import { Honeypot } from "@/components/pos/Honeypot";
+import { isHoneypotFilled } from "@/lib/honeypot";
 import { trapIntruder } from "@/lib/traps";
 import { useEffect, useRef, useState } from "react";
 import {

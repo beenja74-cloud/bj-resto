@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Honeypot, isHoneypotFilled } from "@/components/pos/Honeypot";
+import { Honeypot } from "@/components/pos/Honeypot";
+import { isHoneypotFilled } from "@/lib/honeypot";
 import { trapIntruder } from "@/lib/traps";
 import { BriefcaseBusiness, CheckCircle2, Send, TriangleAlert } from "lucide-react";
 import { useState } from "react";

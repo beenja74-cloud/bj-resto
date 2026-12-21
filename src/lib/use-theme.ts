@@ -45,7 +45,7 @@ export function useTheme() {
     };
     window.addEventListener(EVENT, onChange);
     return () => window.removeEventListener(EVENT, onChange);
-  }, []);
+  }, [startup]);
 
   const toggle = useCallback(() => {
     setTheme((prev) => {

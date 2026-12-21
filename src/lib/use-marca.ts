@@ -107,7 +107,7 @@ export function useMarca(): Marca {
     };
     window.addEventListener(MARCA_EVENT, alCambiar);
     return () => window.removeEventListener(MARCA_EVENT, alCambiar);
-  }, []);
+  }, [startup]);
 
   return marca;
 }
