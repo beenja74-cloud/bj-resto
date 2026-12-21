@@ -50,6 +50,7 @@ import { Route as CartaIndexRouteImport } from './routes/carta.index'
 import { Route as CartaSucursalRouteImport } from './routes/carta.$sucursal'
 import { Route as PedidoTableIdRouteImport } from './routes/pedido.$tableId'
 import { Route as RestauranteSucursalRouteImport } from './routes/restaurante.$sucursal'
+import { Route as ApiPublicBranchManifestRouteImport } from './routes/api/public/branch-manifest'
 import { Route as ApiPublicPosTerminalChargeRouteImport } from './routes/api/public/pos-terminal-charge'
 import { Route as ApiPublicPosTerminalWebhookRouteImport } from './routes/api/public/pos-terminal-webhook'
 
@@ -258,6 +259,11 @@ const RestauranteSucursalRoute = RestauranteSucursalRouteImport.update({
   path: '/restaurante/$sucursal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBranchManifestRoute = ApiPublicBranchManifestRouteImport.update({
+  id: '/api/public/branch-manifest',
+  path: '/api/public/branch-manifest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPosTerminalChargeRoute =
   ApiPublicPosTerminalChargeRouteImport.update({
     id: '/api/public/pos-terminal-charge',
@@ -313,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/pedido/$tableId': typeof PedidoTableIdRoute
   '/restaurante/$sucursal': typeof RestauranteSucursalRoute
   '/carta/': typeof CartaIndexRoute
+  '/api/public/branch-manifest': typeof ApiPublicBranchManifestRoute
   '/api/public/pos-terminal-charge': typeof ApiPublicPosTerminalChargeRoute
   '/api/public/pos-terminal-webhook': typeof ApiPublicPosTerminalWebhookRoute
 }
@@ -358,6 +365,7 @@ export interface FileRoutesByTo {
   '/pedido/$tableId': typeof PedidoTableIdRoute
   '/restaurante/$sucursal': typeof RestauranteSucursalRoute
   '/carta': typeof CartaIndexRoute
+  '/api/public/branch-manifest': typeof ApiPublicBranchManifestRoute
   '/api/public/pos-terminal-charge': typeof ApiPublicPosTerminalChargeRoute
   '/api/public/pos-terminal-webhook': typeof ApiPublicPosTerminalWebhookRoute
 }
@@ -404,6 +412,7 @@ export interface FileRoutesById {
   '/pedido/$tableId': typeof PedidoTableIdRoute
   '/restaurante/$sucursal': typeof RestauranteSucursalRoute
   '/carta/': typeof CartaIndexRoute
+  '/api/public/branch-manifest': typeof ApiPublicBranchManifestRoute
   '/api/public/pos-terminal-charge': typeof ApiPublicPosTerminalChargeRoute
   '/api/public/pos-terminal-webhook': typeof ApiPublicPosTerminalWebhookRoute
 }
@@ -451,6 +460,7 @@ export interface FileRouteTypes {
     | '/pedido/$tableId'
     | '/restaurante/$sucursal'
     | '/carta/'
+    | '/api/public/branch-manifest'
     | '/api/public/pos-terminal-charge'
     | '/api/public/pos-terminal-webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -496,6 +506,7 @@ export interface FileRouteTypes {
     | '/pedido/$tableId'
     | '/restaurante/$sucursal'
     | '/carta'
+    | '/api/public/branch-manifest'
     | '/api/public/pos-terminal-charge'
     | '/api/public/pos-terminal-webhook'
   id:
@@ -541,6 +552,7 @@ export interface FileRouteTypes {
     | '/pedido/$tableId'
     | '/restaurante/$sucursal'
     | '/carta/'
+    | '/api/public/branch-manifest'
     | '/api/public/pos-terminal-charge'
     | '/api/public/pos-terminal-webhook'
   fileRoutesById: FileRoutesById
@@ -587,6 +599,7 @@ export interface RootRouteChildren {
   PedidoTableIdRoute: typeof PedidoTableIdRoute
   RestauranteSucursalRoute: typeof RestauranteSucursalRoute
   CartaIndexRoute: typeof CartaIndexRoute
+  ApiPublicBranchManifestRoute: typeof ApiPublicBranchManifestRoute
   ApiPublicPosTerminalChargeRoute: typeof ApiPublicPosTerminalChargeRoute
   ApiPublicPosTerminalWebhookRoute: typeof ApiPublicPosTerminalWebhookRoute
 }
@@ -880,6 +893,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RestauranteSucursalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/branch-manifest': {
+      id: '/api/public/branch-manifest'
+      path: '/api/public/branch-manifest'
+      fullPath: '/api/public/branch-manifest'
+      preLoaderRoute: typeof ApiPublicBranchManifestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/pos-terminal-charge': {
       id: '/api/public/pos-terminal-charge'
       path: '/api/public/pos-terminal-charge'
@@ -939,6 +959,7 @@ const rootRouteChildren: RootRouteChildren = {
   PedidoTableIdRoute: PedidoTableIdRoute,
   RestauranteSucursalRoute: RestauranteSucursalRoute,
   CartaIndexRoute: CartaIndexRoute,
+  ApiPublicBranchManifestRoute: ApiPublicBranchManifestRoute,
   ApiPublicPosTerminalChargeRoute: ApiPublicPosTerminalChargeRoute,
   ApiPublicPosTerminalWebhookRoute: ApiPublicPosTerminalWebhookRoute,
 }

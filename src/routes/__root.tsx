@@ -35,6 +35,8 @@ import {
 } from "@/lib/marca";
 import { getStartupStyle } from "@/lib/startup-style.functions";
 import { StartupStyleContext } from "@/lib/startup-style-context";
+import { getPublicBranchMetadata } from "@/lib/public-branch-meta.functions";
+import { buildPublicBranchHead } from "@/lib/public-branch-meta";
 
 const startupStyleQuery = queryOptions({
   queryKey: ["startup-style"],
@@ -149,11 +151,25 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  loader: async ({ context, location }) => ({
-    style: await context.queryClient.ensureQueryData(startupStyleQuery),
-    seccion: seccionDeRuta(location.pathname),
-    pathname: location.pathname,
-  }),
+  loader: async ({ context, location }) => {
+    const pathMatch = location.pathname.match(/^\/(?:restaurante|carta|c)\/([^/]+)\/?$/);
+    let publicBranch = null;
+    if (pathMatch?.[1]) {
+      let slug = pathMatch[1];
+      try {
+        slug = decodeURIComponent(slug);
+      } catch {
+        // El validador de la server function rechazará el slug mal formado.
+      }
+      publicBranch = await getPublicBranchMetadata({ data: { slug } });
+    }
+    return {
+      style: await context.queryClient.ensureQueryData(startupStyleQuery),
+      seccion: seccionDeRuta(location.pathname),
+      pathname: location.pathname,
+      publicBranch,
+    };
+  },
   staleTime: 0,
   pendingMs: 0,
   pendingComponent: () => (
@@ -162,20 +178,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     </div>
   ),
   head: ({ loaderData }) => {
-    const isBdmLounge =
-      loaderData?.pathname === "/restaurante/bdm-lounge" ||
-      loaderData?.pathname === "/carta/bdm-lounge" ||
-      loaderData?.pathname === "/c/bdm-lounge";
+    const branchHead = loaderData
+      ? buildPublicBranchHead(
+          loaderData.pathname,
+          loaderData.publicBranch ?? { status: "unavailable" },
+        )
+      : null;
     const saasLogo = SAAS_LOGO_URL;
     const socialLogo = "https://bjresto.com/assets/brand/bj-servicios-informaticos.webp";
-    const bdmLogo = "/assets/bdm-lounge/bdm-lounge-logo.png";
-    const logo = isBdmLounge ? bdmLogo : saasLogo;
-    const socialImage = isBdmLounge
-      ? "https://bjresto.com/assets/bdm-lounge/bdm-lounge-logo.png"
-      : socialLogo;
-    const manifest = isBdmLounge
-      ? "/assets/bdm-lounge/manifest.webmanifest"
-      : "/manifest.webmanifest";
+    const logo = branchHead?.iconUrl ?? saasLogo;
+    const socialImage = branchHead?.image ?? socialLogo;
+    const manifest = branchHead?.manifestUrl ?? "/manifest.webmanifest";
     return {
       meta: [
         { charSet: "utf-8" },
@@ -188,22 +201,41 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "google-site-verification",
           content: "QP0M6KwlHtaZN_H0ntZS3sbYNf55hCxMXVaNrpD0IeQ",
         },
-        { title: "BJresto · Terminal de restaurante" },
+        { title: branchHead?.title ?? "BJresto · Terminal de restaurante" },
         {
           name: "description",
           content:
+            branchHead?.description ??
             "Terminal de punto de venta para restaurantes: mesas, pedidos, cocina, caja e inventario.",
         },
-        { property: "og:title", content: "BJresto · Terminal de restaurante" },
-        {
-          property: "og:description",
-          content: "Opera mesas, comandas, cocina y cobros desde un solo terminal.",
-        },
-        { property: "og:image", content: socialImage },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:image", content: socialImage },
-        { name: "theme-color", content: "#fcfbf8" },
+        ...(branchHead
+          ? [
+              { name: "robots", content: branchHead.robots },
+              { property: "og:title", content: branchHead.title },
+              { property: "og:description", content: branchHead.description },
+              { property: "og:url", content: branchHead.canonical },
+              { property: "og:site_name", content: branchHead.siteName },
+              { property: "og:image", content: branchHead.image },
+              { property: "og:image:alt", content: branchHead.imageAlt },
+              { property: "og:type", content: branchHead.type },
+              { property: "og:locale", content: "es_CL" },
+              { name: "twitter:card", content: "summary_large_image" },
+              { name: "twitter:title", content: branchHead.title },
+              { name: "twitter:description", content: branchHead.description },
+              { name: "twitter:image", content: branchHead.image },
+            ]
+          : [
+              { property: "og:title", content: "BJresto · Terminal de restaurante" },
+              {
+                property: "og:description",
+                content: "Opera mesas, comandas, cocina y cobros desde un solo terminal.",
+              },
+              { property: "og:image", content: socialImage },
+              { property: "og:type", content: "website" },
+              { name: "twitter:card", content: "summary_large_image" },
+              { name: "twitter:image", content: socialImage },
+            ]),
+        { name: "theme-color", content: branchHead?.themeColor ?? "#fcfbf8" },
       ],
       links: [
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -222,8 +254,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           rel: "stylesheet",
           href: appCss,
         },
-        ...(isBdmLounge
-          ? [{ rel: "icon", href: "/assets/bdm-lounge/bdm-lounge-logo.png", type: "image/png" }]
+        ...(branchHead
+          ? [
+              { rel: "icon", href: logo, type: branchHead.iconType },
+              { rel: "apple-touch-icon", href: logo },
+              { rel: "manifest", href: manifest },
+            ]
           : [
               {
                 rel: "icon",
@@ -231,9 +267,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
                 type: logo.endsWith(".svg") ? "image/svg+xml" : undefined,
               },
               { rel: "icon", href: "/favicon.ico", sizes: "256x256", type: "image/x-icon" },
+              { rel: "apple-touch-icon", href: logo },
+              { rel: "manifest", href: manifest },
             ]),
-        { rel: "apple-touch-icon", href: logo },
-        { rel: "manifest", href: manifest },
+        ...(branchHead ? [{ rel: "canonical", href: branchHead.canonical }] : []),
       ],
       scripts: [
         {
