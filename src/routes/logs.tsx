@@ -172,7 +172,8 @@ function LogsPage() {
   const deviceOf = useMemo(() => new Map(devices.map((d) => [d.clientId, d])), [devices]);
 
   const visibleRows = useMemo(
-    () => rows.filter((r) => (!level || r.level === level) && (!policy || r.meta["policy"] === policy)),
+    () =>
+      rows.filter((r) => (!level || r.level === level) && (!policy || r.meta["policy"] === policy)),
     [rows, level, policy],
   );
 

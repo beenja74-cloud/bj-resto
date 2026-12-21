@@ -160,13 +160,22 @@ function devicePayload() {
 
 function safeText(value: unknown, max = 500): string | null {
   const text = value instanceof Error ? `${value.name}: ${value.message}` : String(value ?? "");
-  return text.replace(/(Bearer\s+)[^\s]+/gi, "$1[redacted]").replace(/(token|password|pin|secret|authorization)[=:]\s*[^,;\s]+/gi, "$1=[redacted]").slice(0, max) || null;
+  return (
+    text
+      .replace(/(Bearer\s+)[^\s]+/gi, "$1[redacted]")
+      .replace(/(token|password|pin|secret|authorization)[=:]\s*[^,;\s]+/gi, "$1=[redacted]")
+      .slice(0, max) || null
+  );
 }
 
 function safeMeta(meta: Record<string, unknown> | undefined): Record<string, unknown> {
   if (!meta) return {};
   const blocked = /token|password|pin|secret|authorization|email|phone|address/i;
-  return Object.fromEntries(Object.entries(meta).filter(([key]) => !blocked.test(key)).map(([key, value]) => [key, typeof value === "string" ? safeText(value, 300) : value]));
+  return Object.fromEntries(
+    Object.entries(meta)
+      .filter(([key]) => !blocked.test(key))
+      .map(([key, value]) => [key, typeof value === "string" ? safeText(value, 300) : value]),
+  );
 }
 
 function tickActive() {

@@ -152,5 +152,7 @@ export function resolveSeasonalCampaign(date = new Date()): SeasonalCampaign | n
 
 export function seasonalCampaignFor(surface: SeasonalSurface, date = new Date()) {
   const campaign = resolveSeasonalCampaign(date);
-  return campaign && (campaign.surface === "both" || campaign.surface === surface) ? campaign : null;
+  return campaign && (campaign.surface === "both" || campaign.surface === surface)
+    ? campaign
+    : null;
 }

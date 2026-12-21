@@ -88,8 +88,11 @@ function AuthPage() {
     entrarASucursal(local);
     // Set the explicit URL before resolving the role: URL context overrides storage.
     window.history.replaceState(window.history.state, "", entryUrl("/auth", local.slug));
-    const resolved = withPassword ? await signInAdmin(email.trim().toLowerCase(), password) : await refreshAdmin(true);
-    if (!resolved || resolved.role !== "admin" || resolved.kind !== "admin") throw new Error("Tu cuenta no tiene acceso de jefe a este local.");
+    const resolved = withPassword
+      ? await signInAdmin(email.trim().toLowerCase(), password)
+      : await refreshAdmin(true);
+    if (!resolved || resolved.role !== "admin" || resolved.kind !== "admin")
+      throw new Error("Tu cuenta no tiene acceso de jefe a este local.");
     irASucursal(local, entryUrl(entryDestination(resolved, hint.returnTo), local.slug));
   }
 
@@ -98,28 +101,38 @@ function AuthPage() {
     setError(null);
     try {
       const { data, error: verifyError } = await supabase.auth.getUser();
-      if (verifyError || !data.user?.email) throw new Error("Vuelve a ingresar con tu correo y contraseña.");
+      if (verifyError || !data.user?.email)
+        throw new Error("Vuelve a ingresar con tu correo y contraseña.");
       const correo = data.user.email;
       setEmail(correo);
       const roleResult = await supabase.rpc("saas_mi_rol");
-      if (roleResult.error) throw new Error("No pudimos confirmar tu acceso. Reintenta; no abriremos un local anterior.");
+      if (roleResult.error)
+        throw new Error(
+          "No pudimos confirmar tu acceso. Reintenta; no abriremos un local anterior.",
+        );
       if (roleResult.data) {
         salirDeSucursal();
         window.location.replace("/equipo");
         return;
       }
       const locales = await accountLocals(correo);
-      if (!locales.length) throw new Error("No tienes locales asignados. Pide al administrador que revise tu acceso.");
+      if (!locales.length)
+        throw new Error("No tienes locales asignados. Pide al administrador que revise tu acceso.");
       const local = chooseEntryLocal(locales, hint.slug);
       if (!local) {
         setOpciones(locales);
-        if (hint.slug && !locales.some((item) => item.slug === hint.slug)) setError("El enlace corresponde a otro local. Elige uno de tus locales.");
+        if (hint.slug && !locales.some((item) => item.slug === hint.slug))
+          setError("El enlace corresponde a otro local. Elige uno de tus locales.");
         return;
       }
       await openLocal(local, withPassword);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "No pudimos confirmar tus locales. Reintenta.");
-    } finally { setBusy(false); }
+      setError(
+        failure instanceof Error ? failure.message : "No pudimos confirmar tus locales. Reintenta.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   useEffect(() => {
@@ -127,12 +140,22 @@ function AuthPage() {
     routingStarted.current = true;
     let alive = true;
     setBusy(true);
-    void supabase.auth.getSession().then(async ({ data }) => {
-      if (!alive) return;
-      if (data.session) await resolveAccount();
-      else setBusy(false);
-    }).catch(() => { if (alive) { setBusy(false); setError("No pudimos preparar el acceso. Reintenta."); } });
-    return () => { alive = false; };
+    void supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        if (!alive) return;
+        if (data.session) await resolveAccount();
+        else setBusy(false);
+      })
+      .catch(() => {
+        if (alive) {
+          setBusy(false);
+          setError("No pudimos preparar el acceso. Reintenta.");
+        }
+      });
+    return () => {
+      alive = false;
+    };
     // Runs once after hydration; login submits own the same resolver.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
@@ -168,8 +191,12 @@ function AuthPage() {
   async function elegirSucursal(o: Opcion) {
     if (busy) return;
     setBusy(true);
-    try { await openLocal(o, Boolean(password)); }
-    catch (failure) { setError(failure instanceof Error ? failure.message : "No pudimos abrir el local."); setBusy(false); }
+    try {
+      await openLocal(o, Boolean(password));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "No pudimos abrir el local.");
+      setBusy(false);
+    }
   }
 
   return (
@@ -199,7 +226,8 @@ function AuthPage() {
             en una sola pantalla.
           </h2>
           <p className="text-sm text-ink/70">
-            Administra tus locales con tu correo. El personal de turno entra por separado con RUT y PIN.
+            Administra tus locales con tu correo. El personal de turno entra por separado con RUT y
+            PIN.
           </p>
           <ul className="space-y-3 text-sm font-medium text-ink/75">
             {[
@@ -249,10 +277,31 @@ function AuthPage() {
                 </button>
               ))}
             </div>
-            {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+            {error && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {error}
+              </p>
+            )}
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button type="button" variant="outline" disabled={busy} onClick={() => void resolveAccount()}>Reintentar</Button>
-              <Button type="button" variant="ghost" disabled={busy} onClick={async () => { await supabase.auth.signOut(); window.location.replace("/entrar"); }}>Salir</Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void resolveAccount()}
+              >
+                Reintentar
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={busy}
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  window.location.replace("/entrar");
+                }}
+              >
+                Salir
+              </Button>
             </div>
             {rolPanel ? (
               <button
@@ -366,7 +415,29 @@ function AuthPage() {
                 {error}
               </p>
             ) : null}
-            {error && <div className="mt-3 flex gap-2"><Button type="button" variant="outline" disabled={locked} onClick={() => void resolveAccount()}>Reintentar</Button><Button type="button" variant="ghost" disabled={locked} onClick={async () => { await supabase.auth.signOut(); window.location.replace("/entrar"); }}>Salir</Button></div>}
+            {error && (
+              <div className="mt-3 flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={locked}
+                  onClick={() => void resolveAccount()}
+                >
+                  Reintentar
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={locked}
+                  onClick={async () => {
+                    await supabase.auth.signOut();
+                    window.location.replace("/entrar");
+                  }}
+                >
+                  Salir
+                </Button>
+              </div>
+            )}
 
             <button
               type="button"
@@ -389,7 +460,10 @@ function AuthPage() {
 
             <p className="mt-6 border-t-2 border-ink/10 pt-4 text-center text-xs text-ink/60">
               ¿Eres garzón, caja o cocina?{" "}
-              <Link to={entryUrl("/ingreso", hint.slug, hint.returnTo)} className="font-semibold underline underline-offset-2">
+              <Link
+                to={entryUrl("/ingreso", hint.slug, hint.returnTo)}
+                className="font-semibold underline underline-offset-2"
+              >
                 Ingresa con tu PIN
               </Link>
             </p>
@@ -400,10 +474,17 @@ function AuthPage() {
               </Link>
             </p>
             <p className="mt-4 text-center text-xs">
-              <Link to="/acceso" className="font-semibold underline underline-offset-2">Activar un acceso entregado</Link>
+              <Link to="/acceso" className="font-semibold underline underline-offset-2">
+                Activar un acceso entregado
+              </Link>
             </p>
             <p className="mt-4 text-center text-xs">
-              <Link to={entryUrl("/entrar", hint.slug, hint.returnTo)} className="font-semibold underline underline-offset-2">← Elegir otro acceso</Link>
+              <Link
+                to={entryUrl("/entrar", hint.slug, hint.returnTo)}
+                className="font-semibold underline underline-offset-2"
+              >
+                ← Elegir otro acceso
+              </Link>
             </p>
             <p className="mt-4 text-center text-xs">
               <Link to="/presentacion" className="font-semibold underline underline-offset-2">

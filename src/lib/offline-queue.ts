@@ -247,9 +247,11 @@ async function checkConnection(): Promise<boolean> {
   const corte = setTimeout(() => ac.abort(), PROBE_TIMEOUT_MS);
   try {
     const res = await supabase.rpc("pos_scope_operativo").abortSignal(ac.signal);
-    const row = (Array.isArray(res.data) ? res.data[0] : res.data) as
-      | { tenant_id?: unknown; sucursal_id?: unknown; sucursal_slug?: unknown }
-      | null;
+    const row = (Array.isArray(res.data) ? res.data[0] : res.data) as {
+      tenant_id?: unknown;
+      sucursal_id?: unknown;
+      sucursal_slug?: unknown;
+    } | null;
     const ok =
       !res.error &&
       typeof row?.tenant_id === "string" &&
@@ -341,7 +343,12 @@ function scopedRows(
   return rows.map((row) => ({ ...row, tenant_id: scope.tenantId, sucursal_id: scope.sucursalId }));
 }
 
-function scopedUpdate(table: string, patch: Record<string, unknown>, ids: string[], scope: PosScope) {
+function scopedUpdate(
+  table: string,
+  patch: Record<string, unknown>,
+  ids: string[],
+  scope: PosScope,
+) {
   if (!TENANT_SCOPED_OFFLINE_TABLES.has(table)) {
     throw new Error(`Replay offline bloqueado: tabla sin contrato de scope (${table})`);
   }

@@ -4,7 +4,10 @@ import { variables } from "./marca";
 
 describe("server startup styles", () => {
   it("uses the server's global style rather than the local fallback", () => {
-    const style = resolveStartupStyle({ app_skin: "glass", modo: "dark", marca_acento: "#123456" }, { app_skin: "spatial" });
+    const style = resolveStartupStyle(
+      { app_skin: "glass", modo: "dark", marca_acento: "#123456" },
+      { app_skin: "spatial" },
+    );
     expect(style.skin).toBe("glass");
     expect(style.modo).toBe("dark");
     expect(variables(style.marca, { oscuro: true })["--butter"]).toBe("#123456");
@@ -19,7 +22,10 @@ describe("server startup styles", () => {
     expect(variables(style.marca, { oscuro: false })["--canvas"]).toBe("#f5f2e9");
   });
   it("ignores invalid saved values instead of breaking the page", () => {
-    const style = resolveStartupStyle({ app_skin: "hack", modo: "x", marca_acento: "red;}body{" }, null);
+    const style = resolveStartupStyle(
+      { app_skin: "hack", modo: "x", marca_acento: "red;}body{" },
+      null,
+    );
     expect(style.skin).toBe("neobrutal");
     expect(style.modo).toBe("light");
     expect(variables(style.marca, { oscuro: false })["--butter"]).not.toContain(";");

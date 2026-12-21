@@ -17,9 +17,7 @@ describe("catálogo de errores del CRUD de personal", () => {
   });
 
   it("clasifica sólo la restricción de RUT como conflicto de RUT", () => {
-    const occurrences = migration.match(
-      /if v_constraint = 'staff_rut_private_branch_rut_uq'/g,
-    );
+    const occurrences = migration.match(/if v_constraint = 'staff_rut_private_branch_rut_uq'/g);
     expect(occurrences).toHaveLength(3);
     expect(migration).toContain("get stacked diagnostics v_constraint = constraint_name");
     expect(migration).toContain("raise;");
@@ -27,12 +25,18 @@ describe("catálogo de errores del CRUD de personal", () => {
 
   it("serializa altas y cambios del mismo RUT dentro de la sucursal", () => {
     expect(migration).toContain("pg_advisory_xact_lock");
-    expect(migration).toContain("hashtextextended(p_sucursal::text || ':' || encode(v_hash, 'hex'), 0)");
+    expect(migration).toContain(
+      "hashtextextended(p_sucursal::text || ':' || encode(v_hash, 'hex'), 0)",
+    );
   });
 
   it("mantiene permisos restringidos en tabla y funciones internas", () => {
-    expect(migration).toContain("revoke all on public.staff_error_catalog from public, anon, authenticated");
-    expect(migration).toContain("revoke all on function public.staff_error_raise(text, text) from public, anon, authenticated");
+    expect(migration).toContain(
+      "revoke all on public.staff_error_catalog from public, anon, authenticated",
+    );
+    expect(migration).toContain(
+      "revoke all on function public.staff_error_raise(text, text) from public, anon, authenticated",
+    );
     expect(migration).toContain("grant execute on function public.saas_staff_crear");
     expect(migration).toContain("grant execute on function public.saas_staff_rut_guardar");
   });

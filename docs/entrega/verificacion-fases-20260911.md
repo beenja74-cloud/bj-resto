@@ -6,15 +6,15 @@
 
 ## Verificación local
 
-| Control | Resultado |
-|---|---|
-| Estructura Supabase | Aprobada: 46 migraciones canónicas, 3 fixtures demo, 0 archivos opcionales de sucursal |
-| Contrato Fase 1 | Aprobado: outbox, claim concurrente, locks, expiración, reconciliación y cola offline |
-| Contrato worker | Aprobado: reintentos, finalización, autenticación, payload sanitizado y exclusión de precios |
-| Flujo multi-restaurante | Aprobado: 3 sucursales, sin cruces, caja cross-tenant rechazada, cola offline aislada |
-| TypeScript | Aprobado |
-| Vitest | Aprobado: 133 pruebas en 14 archivos |
-| Build Vite | Aprobado; advertencia PWA no bloqueante sobre glob sin coincidencias |
+| Control                 | Resultado                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| Estructura Supabase     | Aprobada: 46 migraciones canónicas, 3 fixtures demo, 0 archivos opcionales de sucursal       |
+| Contrato Fase 1         | Aprobado: outbox, claim concurrente, locks, expiración, reconciliación y cola offline        |
+| Contrato worker         | Aprobado: reintentos, finalización, autenticación, payload sanitizado y exclusión de precios |
+| Flujo multi-restaurante | Aprobado: 3 sucursales, sin cruces, caja cross-tenant rechazada, cola offline aislada        |
+| TypeScript              | Aprobado                                                                                     |
+| Vitest                  | Aprobado: 133 pruebas en 14 archivos                                                         |
+| Build Vite              | Aprobado; advertencia PWA no bloqueante sobre glob sin coincidencias                         |
 
 ## Verificación remota en Supabase
 

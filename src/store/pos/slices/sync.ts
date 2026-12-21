@@ -200,8 +200,7 @@ export const createSyncSlice: PosSlice<SyncSlice> = (set, get) => ({
     // Sólo se comparte una carga del mismo usuario/sucursal. Una respuesta de
     // BDM nunca debe repoblar el store luego de cambiar a otro contexto.
     if (inflight?.contextKey === contextKey) return inflight.promise;
-    let promise: Promise<void>;
-    promise = runLoadFactory(set, get, contextKey)().finally(() => {
+    const promise = runLoadFactory(set, get, contextKey)().finally(() => {
       if (inflight?.promise === promise) inflight = null;
     });
     inflight = { contextKey, promise };

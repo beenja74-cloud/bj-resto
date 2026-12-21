@@ -20,17 +20,17 @@ No se declara la deuda histórica saldada: quedan pruebas de staging, proveedore
 
 ## 2. Cambios implementados
 
-| Prioridad | Área | Archivos | Cambio | Riesgo residual |
-| --- | --- | --- | --- | --- |
-| P0/P1 | Aislamiento tenant/sucursal | `src/lib/tenant/withTenant.ts` | Eliminado el fallback a `pos_authorize`; si `pos_api_contexto` falla, la API responde `503` en lugar de resolver la sucursal desde una cabecera del navegador. Se exige coincidencia entre la sucursal solicitada y la resuelta por la base. | Requiere verificar la RPC canónica y políticas RLS en staging. |
-| P1 | Cobros | `src/routes/api/public/pos-terminal-charge.ts` | Las consultas fallidas de terminales responden `503`; una terminal no asociada responde `403`; se añadió timeout de 10 segundos al proveedor. | Falta prueba con cuenta de proveedor y terminal de staging. |
-| P1 | Webhooks/pagos | `src/routes/api/public/pos-terminal-webhook.ts`, `src/lib/payment-intent-status.ts` | Webhooks duplicados son idempotentes; estados terminales no retroceden ni cambian a otro terminal; la actualización condiciona el estado leído para reducir carreras. | Firma y payload deben probarse contra el proveedor real; la semántica de estados debe confirmarse con negocio. |
-| P1 | Tests | `src/lib/payment-intent-status.test.ts`, `src/lib/tenant/withTenant.test.ts` | Se añadieron pruebas de transición monotónica, repetición de webhook, error de RPC, cierre fail-closed y sucursal discordante. | No sustituyen pruebas negativas RLS/E2E en staging. |
-| P1 | CI/preview | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | `wrangler@4.139.0` quedó fijado como dependencia de desarrollo y `pnpm preview` funciona en checkout limpio. | Debe ejecutarse el workflow real en GitHub antes del merge. |
-| P0 | Supabase/RPC | `supabase/migrations/20260925021500_harden_pos_api_context_branch_scope.sql` | La RPC ahora liga token de turno, staff y sucursal; se revocó ejecución anónima. | Deben completarse pruebas negativas cross-branch y registrar la migración en el flujo operativo del proyecto. |
-| P1 | Grants/roles | `supabase/migrations/20260925023000_revoke_anon_admin_dml_grants.sql` | Revocados `INSERT/UPDATE/DELETE` directos de `anon` en tablas administrativas; lecturas públicas legítimas conservadas. | Las pruebas de negocio de plataforma deben confirmar que las mutaciones siguen pasando por los flujos `authenticated`/RPC esperados. |
-| P1 | Rendimiento/esquema | `supabase/migrations/20260925023500_drop_exact_duplicate_indexes.sql` | Eliminados duplicados exactos detectados por Advisor; se conservaron índices primarios, constraints e índices únicos canónicos. | Conviene observar planes de consulta y tiempos de escritura después del despliegue. |
-| P2/P3 | Documentación | `ROADMAP-PRODUCCION.md` | Se registraron baseline, correcciones, métricas, evidencia y bloqueos externos. | Requiere mantenerlo actualizado con resultados de staging. |
+| Prioridad | Área                        | Archivos                                                                            | Cambio                                                                                                                                                                                                                                       | Riesgo residual                                                                                                                      |
+| --------- | --------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| P0/P1     | Aislamiento tenant/sucursal | `src/lib/tenant/withTenant.ts`                                                      | Eliminado el fallback a `pos_authorize`; si `pos_api_contexto` falla, la API responde `503` en lugar de resolver la sucursal desde una cabecera del navegador. Se exige coincidencia entre la sucursal solicitada y la resuelta por la base. | Requiere verificar la RPC canónica y políticas RLS en staging.                                                                       |
+| P1        | Cobros                      | `src/routes/api/public/pos-terminal-charge.ts`                                      | Las consultas fallidas de terminales responden `503`; una terminal no asociada responde `403`; se añadió timeout de 10 segundos al proveedor.                                                                                                | Falta prueba con cuenta de proveedor y terminal de staging.                                                                          |
+| P1        | Webhooks/pagos              | `src/routes/api/public/pos-terminal-webhook.ts`, `src/lib/payment-intent-status.ts` | Webhooks duplicados son idempotentes; estados terminales no retroceden ni cambian a otro terminal; la actualización condiciona el estado leído para reducir carreras.                                                                        | Firma y payload deben probarse contra el proveedor real; la semántica de estados debe confirmarse con negocio.                       |
+| P1        | Tests                       | `src/lib/payment-intent-status.test.ts`, `src/lib/tenant/withTenant.test.ts`        | Se añadieron pruebas de transición monotónica, repetición de webhook, error de RPC, cierre fail-closed y sucursal discordante.                                                                                                               | No sustituyen pruebas negativas RLS/E2E en staging.                                                                                  |
+| P1        | CI/preview                  | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`                             | `wrangler@4.139.0` quedó fijado como dependencia de desarrollo y `pnpm preview` funciona en checkout limpio.                                                                                                                                 | Debe ejecutarse el workflow real en GitHub antes del merge.                                                                          |
+| P0        | Supabase/RPC                | `supabase/migrations/20260925021500_harden_pos_api_context_branch_scope.sql`        | La RPC ahora liga token de turno, staff y sucursal; se revocó ejecución anónima.                                                                                                                                                             | Deben completarse pruebas negativas cross-branch y registrar la migración en el flujo operativo del proyecto.                        |
+| P1        | Grants/roles                | `supabase/migrations/20260925023000_revoke_anon_admin_dml_grants.sql`               | Revocados `INSERT/UPDATE/DELETE` directos de `anon` en tablas administrativas; lecturas públicas legítimas conservadas.                                                                                                                      | Las pruebas de negocio de plataforma deben confirmar que las mutaciones siguen pasando por los flujos `authenticated`/RPC esperados. |
+| P1        | Rendimiento/esquema         | `supabase/migrations/20260925023500_drop_exact_duplicate_indexes.sql`               | Eliminados duplicados exactos detectados por Advisor; se conservaron índices primarios, constraints e índices únicos canónicos.                                                                                                              | Conviene observar planes de consulta y tiempos de escritura después del despliegue.                                                  |
+| P2/P3     | Documentación               | `ROADMAP-PRODUCCION.md`                                                             | Se registraron baseline, correcciones, métricas, evidencia y bloqueos externos.                                                                                                                                                              | Requiere mantenerlo actualizado con resultados de staging.                                                                           |
 
 ## 3. Seguridad
 
@@ -52,40 +52,40 @@ El build conserva avisos informativos de Vite sobre un import dinámico que tamb
 
 ## 5. Pruebas ejecutadas
 
-| Comando | Resultado |
-| --- | --- |
-| `pnpm install --frozen-lockfile` | OK |
-| `pnpm check` | OK |
-| `pnpm lint` | OK, sin errores ni warnings de ESLint |
-| `pnpm test` | OK, 25 archivos y 160 tests |
-| `pnpm build` | OK, `.output` generado y PWA con 167 entradas |
-| `pnpm security:scan-client` | OK, 172 archivos públicos sin secretos de servidor |
-| `pnpm preview --host 0.0.0.0 --port 8081` | OK con Wrangler fijado |
-| `curl /presentacion`, `curl /carta` contra preview | HTTP 200 |
-| `curl /api/health` contra preview | HTTP 503 por falta de runtime Supabase; bloqueo externo |
+| Comando                                            | Resultado                                               |
+| -------------------------------------------------- | ------------------------------------------------------- |
+| `pnpm install --frozen-lockfile`                   | OK                                                      |
+| `pnpm check`                                       | OK                                                      |
+| `pnpm lint`                                        | OK, sin errores ni warnings de ESLint                   |
+| `pnpm test`                                        | OK, 25 archivos y 160 tests                             |
+| `pnpm build`                                       | OK, `.output` generado y PWA con 167 entradas           |
+| `pnpm security:scan-client`                        | OK, 172 archivos públicos sin secretos de servidor      |
+| `pnpm preview --host 0.0.0.0 --port 8081`          | OK con Wrangler fijado                                  |
+| `curl /presentacion`, `curl /carta` contra preview | HTTP 200                                                |
+| `curl /api/health` contra preview                  | HTTP 503 por falta de runtime Supabase; bloqueo externo |
 
 No se ejecutaron seeds, cobros ni pruebas destructivas remotas. Sí se ejecutaron migraciones DDL/grants no destructivas y verificaciones SQL en Supabase mediante el conector autorizado.
 
 ## 6. Estado de deuda
 
-| Estado | Tarea | Evidencia |
-| --- | --- | --- |
-| Completado | Baseline reproducible local | Logs en `.baseline/`; instalación, check, lint, test y build iniciales OK. |
-| Completado | Cierre fail-closed de autorización de API | Código y `withTenant.test.ts`; validación final OK. |
-| Completado | Validación estricta de terminal y timeout de proveedor | Endpoint corregido; check/lint/build OK. |
-| Completado | Transición monotónica e idempotente de webhooks | `payment-intent-status.test.ts`; tests OK. |
-| Completado | Preview reproducible | Wrangler fijado en package/lockfile; preview local OK. |
-| Completado | Scan de secretos del bundle | 172 archivos revisados, cero hallazgos. |
-| Parcial | Rutas críticas y refresh | Sólo `/presentacion` y `/carta` probadas directamente en preview. |
-| Parcial | CI reproducible | Configuración revisada localmente; falta ejecutar el workflow real en GitHub. |
-| Completado | Supabase health, definición y grants de `pos_api_contexto` | Proyecto `nvbrgayfxauqbzwhynmb`: Auth health 200; RPC con branch checks y `anon_execute=false`; lectura read-only de tablas principales OK. |
-| Completado | Grants DML administrativos de `anon` | Siete tablas auditadas con `anon_insert/update/delete=false`; lecturas públicas de estilo, portada, restaurantes y sucursales preservadas. |
-| Completado | Índices duplicados del Advisor | Cero grupos con definición idéntica después de la migración; claves primarias y el índice único canónico de pagos preservados. |
-| Bloqueado externamente | Pruebas negativas RLS y E2E de aislamiento con fixtures | Requiere cuentas de mínimo privilegio y dos sucursales/tenants controlados. |
-| Bloqueado externamente | E2E de caja, pagos, inventario, offline y roles | Requiere fixtures y cuentas de mínimo privilegio en staging. |
-| Bloqueado externamente | Webhook real, replay, firma y proveedor de terminal | Requiere sandbox del proveedor. |
-| Bloqueado externamente | Backups/restore, MFA, Password Protection y rotación de secretos | Requiere panel y proyecto de staging/producción. |
-| Pendiente | Reducción de chunks grandes y migración de dependencias deprecated | Requiere medición de uso real y plan de compatibilidad. |
+| Estado                 | Tarea                                                              | Evidencia                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Completado             | Baseline reproducible local                                        | Logs en `.baseline/`; instalación, check, lint, test y build iniciales OK.                                                                  |
+| Completado             | Cierre fail-closed de autorización de API                          | Código y `withTenant.test.ts`; validación final OK.                                                                                         |
+| Completado             | Validación estricta de terminal y timeout de proveedor             | Endpoint corregido; check/lint/build OK.                                                                                                    |
+| Completado             | Transición monotónica e idempotente de webhooks                    | `payment-intent-status.test.ts`; tests OK.                                                                                                  |
+| Completado             | Preview reproducible                                               | Wrangler fijado en package/lockfile; preview local OK.                                                                                      |
+| Completado             | Scan de secretos del bundle                                        | 172 archivos revisados, cero hallazgos.                                                                                                     |
+| Parcial                | Rutas críticas y refresh                                           | Sólo `/presentacion` y `/carta` probadas directamente en preview.                                                                           |
+| Parcial                | CI reproducible                                                    | Configuración revisada localmente; falta ejecutar el workflow real en GitHub.                                                               |
+| Completado             | Supabase health, definición y grants de `pos_api_contexto`         | Proyecto `nvbrgayfxauqbzwhynmb`: Auth health 200; RPC con branch checks y `anon_execute=false`; lectura read-only de tablas principales OK. |
+| Completado             | Grants DML administrativos de `anon`                               | Siete tablas auditadas con `anon_insert/update/delete=false`; lecturas públicas de estilo, portada, restaurantes y sucursales preservadas.  |
+| Completado             | Índices duplicados del Advisor                                     | Cero grupos con definición idéntica después de la migración; claves primarias y el índice único canónico de pagos preservados.              |
+| Bloqueado externamente | Pruebas negativas RLS y E2E de aislamiento con fixtures            | Requiere cuentas de mínimo privilegio y dos sucursales/tenants controlados.                                                                 |
+| Bloqueado externamente | E2E de caja, pagos, inventario, offline y roles                    | Requiere fixtures y cuentas de mínimo privilegio en staging.                                                                                |
+| Bloqueado externamente | Webhook real, replay, firma y proveedor de terminal                | Requiere sandbox del proveedor.                                                                                                             |
+| Bloqueado externamente | Backups/restore, MFA, Password Protection y rotación de secretos   | Requiere panel y proyecto de staging/producción.                                                                                            |
+| Pendiente              | Reducción de chunks grandes y migración de dependencias deprecated | Requiere medición de uso real y plan de compatibilidad.                                                                                     |
 
 ## 7. Riesgos restantes
 
@@ -111,14 +111,14 @@ Los cambios de código y documentación quedan en la copia de trabajo indicada e
 
 Se revisaron los fotogramas del panel de Supabase y se aplicaron parches no destructivos mediante el conector autorizado sobre `nvbrgayfxauqbzwhynmb`.
 
-| Área | Estado actual | Evidencia |
-| --- | --- | --- |
-| Guardas de autoservicio | Completado | Los RPC críticos exigen sesión/permisos y filtran por sucursal. |
-| Políticas RLS permisivas múltiples | Completado | `rls_multiple_groups = 0`. |
-| Helpers internos expuestos | Parcialmente corregido | Revocados `EXECUTE` en `pos_actor_sucursal()`, `pos_authorize(text,text)` y `pos_carta_theme_actual()` para `PUBLIC`, `anon` y `authenticated`. |
-| Índices duplicados exactos | Completado | `duplicate_groups = 0`; se conservaron PK/UNIQUE canónicos. |
-| Índices estadísticamente no usados | Pendiente controlado | No se eliminaron sin análisis de planes/carga; no es seguro tratarlos como deuda automática. |
-| GraphQL | Parcial | Se marcaron objetos internos con `@graphql({"omit": true})`; el advisor aún reporta grants REST, que no se revocan sin pruebas de compatibilidad. |
-| Validación local | Pendiente | Este checkout no tiene `node_modules`; ejecutar CI/staging con instalación congelada. |
+| Área                               | Estado actual          | Evidencia                                                                                                                                         |
+| ---------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Guardas de autoservicio            | Completado             | Los RPC críticos exigen sesión/permisos y filtran por sucursal.                                                                                   |
+| Políticas RLS permisivas múltiples | Completado             | `rls_multiple_groups = 0`.                                                                                                                        |
+| Helpers internos expuestos         | Parcialmente corregido | Revocados `EXECUTE` en `pos_actor_sucursal()`, `pos_authorize(text,text)` y `pos_carta_theme_actual()` para `PUBLIC`, `anon` y `authenticated`.   |
+| Índices duplicados exactos         | Completado             | `duplicate_groups = 0`; se conservaron PK/UNIQUE canónicos.                                                                                       |
+| Índices estadísticamente no usados | Pendiente controlado   | No se eliminaron sin análisis de planes/carga; no es seguro tratarlos como deuda automática.                                                      |
+| GraphQL                            | Parcial                | Se marcaron objetos internos con `@graphql({"omit": true})`; el advisor aún reporta grants REST, que no se revocan sin pruebas de compatibilidad. |
+| Validación local                   | Pendiente              | Este checkout no tiene `node_modules`; ejecutar CI/staging con instalación congelada.                                                             |
 
 Migraciones remotas de esta fase: `autoservicio_rpc_tenant_session_guards`, `consolidate_pos_core_permissive_rls`, `consolidate_remaining_permissive_rls`, `omit_internal_objects_from_pg_graphql`, `revoke_unused_pos_helper_execute`, `drop_exact_duplicate_indexes_and_internal_theme_helper` y `finish_duplicate_index_and_theme_helper_revoke`.

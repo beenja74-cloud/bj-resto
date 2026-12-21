@@ -15,10 +15,10 @@ El worker fue redeployado como versión 2, permanece con `verify_jwt=true` y ope
 
 Se insertó un evento sintético de staging con idempotency key exclusiva y se ejecutaron dos invocaciones simultáneas con JWT válido:
 
-| Worker | Reclamados | Completados | Resultado |
-|---|---:|---:|---|
-| A | 1 | 1 | Procesó el evento |
-| B | 0 | 0 | No duplicó el evento |
+| Worker | Reclamados | Completados | Resultado            |
+| ------ | ---------: | ----------: | -------------------- |
+| A      |          1 |           1 | Procesó el evento    |
+| B      |          0 |           0 | No duplicó el evento |
 
 La consulta posterior confirmó: `status = completado`, `attempts = 1` y `audit_rows = 1`. Los registros sintéticos de outbox y auditoría fueron eliminados después de verificar el resultado; no quedaron residuos de prueba.
 

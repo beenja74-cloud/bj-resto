@@ -96,7 +96,10 @@ function AccesoPage() {
           Usa el correo y la clave que te entregamos. Quedarás dentro de tu propio restaurante.
         </p>
 
-        <label htmlFor="acceso-correo" className="mt-6 block text-xs font-semibold uppercase tracking-wide text-ink/60">
+        <label
+          htmlFor="acceso-correo"
+          className="mt-6 block text-xs font-semibold uppercase tracking-wide text-ink/60"
+        >
           Correo
         </label>
         <input
@@ -111,7 +114,10 @@ function AccesoPage() {
           placeholder="restaurante@correo.cl"
         />
 
-        <label htmlFor="acceso-clave" className="mt-4 block text-xs font-semibold uppercase tracking-wide text-ink/60">
+        <label
+          htmlFor="acceso-clave"
+          className="mt-4 block text-xs font-semibold uppercase tracking-wide text-ink/60"
+        >
           Clave entregada
         </label>
         <input

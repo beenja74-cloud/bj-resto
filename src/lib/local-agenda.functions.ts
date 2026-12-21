@@ -5,10 +5,14 @@ import { agendaResponseSchema, localSlugSchema, reservationSchema } from "./loca
 import { publicAgendaRpc } from "./local-agenda.server";
 
 async function invokeReservationOutbox(): Promise<boolean> {
-  const supabaseUrl = (process.env["SUPABASE_URL"] ?? "https://nvbrgayfxauqbzwhynmb.supabase.co").replace(/\/$/, "");
+  const supabaseUrl = (
+    process.env["SUPABASE_URL"] ?? "https://nvbrgayfxauqbzwhynmb.supabase.co"
+  ).replace(/\/$/, "");
   const secretKey = process.env["SUPABASE_SERVICE_ROLE_KEY"]?.trim();
   if (!secretKey) {
-    console.error(JSON.stringify({ event: "reservation_outbox_invoke_failed", reason: "missing_server_key" }));
+    console.error(
+      JSON.stringify({ event: "reservation_outbox_invoke_failed", reason: "missing_server_key" }),
+    );
     return false;
   }
 
@@ -20,12 +24,15 @@ async function invokeReservationOutbox(): Promise<boolean> {
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) {
-      console.error(JSON.stringify({ event: "reservation_outbox_invoke_failed", status: response.status }));
+      console.error(
+        JSON.stringify({ event: "reservation_outbox_invoke_failed", status: response.status }),
+      );
       return false;
     }
-    const result = (await response.json().catch(() => null)) as
-      | { ok?: boolean; emailFailed?: number }
-      | null;
+    const result = (await response.json().catch(() => null)) as {
+      ok?: boolean;
+      emailFailed?: number;
+    } | null;
     return result?.ok === true && (result.emailFailed ?? 0) === 0;
   } catch (error) {
     console.error(
@@ -60,7 +67,9 @@ export const requestLocalReservation = createServerFn({ method: "POST" })
       p_datos: data,
     });
     if (!result.ok) return { ok: false, error: result.error };
-    const receipt = z.object({ id: z.string().uuid(), estado: z.literal("pendiente") }).safeParse(result.data);
+    const receipt = z
+      .object({ id: z.string().uuid(), estado: z.literal("pendiente") })
+      .safeParse(result.data);
     if (!receipt.success) {
       return {
         ok: false,

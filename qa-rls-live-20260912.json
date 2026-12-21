@@ -9,108 +9,84 @@
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     },
     {
       "table": "pos_cliente_beneficios_otorgados",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     },
     {
       "table": "pos_cliente_descuentos",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     },
     {
       "table": "saas_acceso_intentos",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     },
     {
       "table": "saas_auditorias_web",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     },
     {
       "table": "saas_avisos_cobro",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     },
     {
       "table": "saas_clientes_privados",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     },
     {
       "table": "saas_cobros",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     },
     {
       "table": "saas_colaboraciones",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     },
     {
       "table": "saas_demo_rate_limits",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42703"
-      ]
+      "codes": ["42703"]
     },
     {
       "table": "saas_usuarios_privados",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     },
     {
       "table": "staff_login_attempts",
       "observations": 10,
       "denied": 10,
       "unexpected": 0,
-      "codes": [
-        "42501"
-      ]
+      "codes": ["42501"]
     }
   ],
   "failures": [],

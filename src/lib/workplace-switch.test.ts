@@ -8,9 +8,16 @@ function setup() {
     currentSlug: "local-a",
     verifyLocals: vi.fn(async () => [{ slug: "local-b", nombre: "Local B" }]),
     pending: vi.fn(() => ({ count: 0, syncing: false })),
-    pause: vi.fn(() => { events.push("pause"); return resume; }),
-    clearPrivateQueries: vi.fn(async () => { events.push("clear"); }),
-    reload: vi.fn(() => { events.push("reload"); }),
+    pause: vi.fn(() => {
+      events.push("pause");
+      return resume;
+    }),
+    clearPrivateQueries: vi.fn(async () => {
+      events.push("clear");
+    }),
+    reload: vi.fn(() => {
+      events.push("reload");
+    }),
   };
   return { dependencies, events, resume };
 }
@@ -21,7 +28,10 @@ describe("chief workplace switch", () => {
     await switchWorkplace("local-b", dependencies);
     expect(dependencies.verifyLocals).toHaveBeenCalledOnce();
     expect(events).toEqual(["pause", "clear", "reload"]);
-    expect(dependencies.reload).toHaveBeenCalledWith({ slug: "local-b", nombre: "Local B" }, "/auth?sucursal=local-b");
+    expect(dependencies.reload).toHaveBeenCalledWith(
+      { slug: "local-b", nombre: "Local B" },
+      "/auth?sucursal=local-b",
+    );
   });
   it("rejects assignments revoked since the selector opened", async () => {
     const { dependencies } = setup();
@@ -33,19 +43,27 @@ describe("chief workplace switch", () => {
   it("keeps unsent orders in their original workplace", async () => {
     const { dependencies } = setup();
     dependencies.pending.mockReturnValue({ count: 1, syncing: false });
-    await expect(switchWorkplace("local-b", dependencies)).rejects.toThrow("operaciones pendientes");
+    await expect(switchWorkplace("local-b", dependencies)).rejects.toThrow(
+      "operaciones pendientes",
+    );
     expect(dependencies.reload).not.toHaveBeenCalled();
   });
   it("blocks switching while synchronization is running", async () => {
     const { dependencies } = setup();
     dependencies.pending.mockReturnValue({ count: 0, syncing: true });
-    await expect(switchWorkplace("local-b", dependencies)).rejects.toThrow("operaciones pendientes");
+    await expect(switchWorkplace("local-b", dependencies)).rejects.toThrow(
+      "operaciones pendientes",
+    );
     expect(dependencies.verifyLocals).not.toHaveBeenCalled();
   });
   it("rechecks pending work after verification", async () => {
     const { dependencies } = setup();
-    dependencies.pending.mockReturnValueOnce({ count: 0, syncing: false }).mockReturnValue({ count: 1, syncing: false });
-    await expect(switchWorkplace("local-b", dependencies)).rejects.toThrow("operaciones pendientes");
+    dependencies.pending
+      .mockReturnValueOnce({ count: 0, syncing: false })
+      .mockReturnValue({ count: 1, syncing: false });
+    await expect(switchWorkplace("local-b", dependencies)).rejects.toThrow(
+      "operaciones pendientes",
+    );
     expect(dependencies.pause).not.toHaveBeenCalled();
   });
   it("resumes the original workplace if preparation fails", async () => {

@@ -11,7 +11,11 @@ export function accountLocals(email: string): Promise<EntryLocal[]> {
     const { esSuperadminSaas, fetchPanel, fetchSucursalesDeCuenta } = await import("./saas");
     const [superadmin, rows] = await Promise.all([esSuperadminSaas(), fetchPanel()]);
     const ids = superadmin ? null : await fetchSucursalesDeCuenta(key);
-    return rows.filter((row) => (ids === null || ids.includes(row.id)) && !row.archivada && !row.restaurante_archivado)
+    return rows
+      .filter(
+        (row) =>
+          (ids === null || ids.includes(row.id)) && !row.archivada && !row.restaurante_archivado,
+      )
       .map((row) => ({ slug: row.slug, nombre: `${row.restaurante} · ${row.nombre}` }));
   })().finally(() => resolving.delete(key));
   resolving.set(key, work);

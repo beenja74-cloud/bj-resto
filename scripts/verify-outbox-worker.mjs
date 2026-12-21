@@ -12,7 +12,9 @@ const deployment = await readFile(
 const contract = `${worker}\n${deployment}`;
 
 if (!/verify_jwt\s*[:=]\s*false/i.test(deployment)) {
-  throw new Error("El servicio debe desactivar verify_jwt y autenticar la secret key en el handler");
+  throw new Error(
+    "El servicio debe desactivar verify_jwt y autenticar la secret key en el handler",
+  );
 }
 
 const required = [
@@ -21,7 +23,7 @@ const required = [
   ["pos_outbox_fail", "reintento controlado"],
   ["SUPABASE_SERVICE_ROLE_KEY", "credencial sólo servidor"],
   ["RESEND_API_KEY", "clave de Resend sólo servidor"],
-  ["withSupabase({ auth: \"secret\" }", "autenticación service-to-service"],
+  ['withSupabase({ auth: "secret" }', "autenticación service-to-service"],
   ["pos_outbox_worker_audit", "auditoría interna"],
   ["reserva.solicitud_recibida", "evento de nueva reserva"],
   ["bdm-lounge", "filtro exclusivo de BDM"],

@@ -2,12 +2,27 @@ import { describe, expect, it, vi } from "vitest";
 import { normalizeInventoryImageUrl } from "@/lib/inventory-image";
 import { createInventarioService } from "@/lib/services/inventario-service";
 
+type MockQuery = {
+  table: string;
+  payload?: unknown;
+  select: ReturnType<typeof vi.fn>;
+  order: ReturnType<typeof vi.fn>;
+  eq: ReturnType<typeof vi.fn>;
+  gte: ReturnType<typeof vi.fn>;
+  limit: ReturnType<typeof vi.fn>;
+  insert: ReturnType<typeof vi.fn>;
+  update: ReturnType<typeof vi.fn>;
+  delete: ReturnType<typeof vi.fn>;
+};
+
 function makeTenantDb() {
   const from = vi.fn((table: string) => {
-    const query: any = { table };
-    for (const method of ["select", "order", "eq", "gte", "limit"]) {
-      query[method] = vi.fn(() => query);
-    }
+    const query = { table } as MockQuery;
+    query.select = vi.fn(() => query);
+    query.order = vi.fn(() => query);
+    query.eq = vi.fn(() => query);
+    query.gte = vi.fn(() => query);
+    query.limit = vi.fn(() => query);
     query.insert = vi.fn((payload: unknown) => {
       query.payload = payload;
       return query;
@@ -77,7 +92,7 @@ describe("inventario: aislamiento por contexto", () => {
     expect(tables).not.toContain("saas_sucursales");
     expect(scope).toHaveBeenCalledTimes(5);
 
-    const queries = from.mock.results.map((result) => result.value as any);
+    const queries = from.mock.results.map((result) => result.value as MockQuery);
     expect(queries[1]!.payload).toMatchObject({
       name: "Café",
       tenant_id: "tenant-centro",

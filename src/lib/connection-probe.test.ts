@@ -30,10 +30,16 @@ describe("connection maintenance", () => {
   });
   it("resets the failure delay after recovery", async () => {
     let now = 0;
-    const check = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(false).mockResolvedValue(true);
+    const check = vi
+      .fn()
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(false)
+      .mockResolvedValue(true);
     const probe = createConnectionProbe<boolean>({ check, healthy: Boolean, now: () => now });
-    await probe.run(); now += 5_000;
-    await probe.run(); now += 10_000;
+    await probe.run();
+    now += 5_000;
+    await probe.run();
+    now += 10_000;
     expect(await probe.run()).toBe(true);
     expect(probe.delay()).toBe(30_000);
   });

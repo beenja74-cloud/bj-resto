@@ -6,15 +6,15 @@ Revisión de implementación: 19 de diciembre de 2026. Referencia visual: `.impe
 
 La página usa una base nocturna casi negra, marfil y oro cálido, con fotografía local de producto y una serif editorial para los titulares. Se mantiene la identidad existente y se acerca la experiencia al comp aprobado sin reemplazar información, agenda ni acciones.
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--bdm-night` | `#0d0c0a` | Fondo principal |
-| `--bdm-surface` | `#171510` | Superficies oscuras |
-| `--bdm-ivory` | `#f4eee2` | Texto principal |
-| `--bdm-muted` | `#c1b9ab` | Texto secundario |
-| `--bdm-gold` | `#c9a96d` | Acciones y énfasis |
-| `--bdm-gold-light` | `#dfc58c` | Detalles de titulares y foco |
-| `--font-display` | Iowan Old Style / Palatino Linotype / Book Antiqua / Georgia | Titulares editoriales |
+| Token              | Valor                                                        | Uso                          |
+| ------------------ | ------------------------------------------------------------ | ---------------------------- |
+| `--bdm-night`      | `#0d0c0a`                                                    | Fondo principal              |
+| `--bdm-surface`    | `#171510`                                                    | Superficies oscuras          |
+| `--bdm-ivory`      | `#f4eee2`                                                    | Texto principal              |
+| `--bdm-muted`      | `#c1b9ab`                                                    | Texto secundario             |
+| `--bdm-gold`       | `#c9a96d`                                                    | Acciones y énfasis           |
+| `--bdm-gold-light` | `#dfc58c`                                                    | Detalles de titulares y foco |
+| `--font-display`   | Iowan Old Style / Palatino Linotype / Book Antiqua / Georgia | Titulares editoriales        |
 
 ## Composición e interacción
 

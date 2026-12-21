@@ -27,7 +27,11 @@ async function unregisterApp() {
   const regs = await navigator.serviceWorker.getRegistrations();
   await Promise.allSettled(
     regs
-      .filter((r) => [r.active, r.installing, r.waiting].some((w) => w && new URL(w.scriptURL).pathname === SW_URL))
+      .filter((r) =>
+        [r.active, r.installing, r.waiting].some(
+          (w) => w && new URL(w.scriptURL).pathname === SW_URL,
+        ),
+      )
       .map((r) => r.unregister()),
   );
 }
@@ -39,7 +43,10 @@ export function registerOfflineApp(): Promise<void> {
       await unregisterApp();
       return;
     }
-    const registration = await navigator.serviceWorker.register(SW_URL, { scope: "/", updateViaCache: "none" });
+    const registration = await navigator.serviceWorker.register(SW_URL, {
+      scope: "/",
+      updateViaCache: "none",
+    });
     await navigator.serviceWorker.ready;
     // TanStack has no index.html fallback. Seed the initial server-rendered
     // document, which was fetched before the worker took control.
@@ -53,6 +60,8 @@ export function registerOfflineApp(): Promise<void> {
         }
       }
     }
-  })().catch(() => { /* Offline support is optional; never break startup. */ });
+  })().catch(() => {
+    /* Offline support is optional; never break startup. */
+  });
   return registrationWork;
 }

@@ -10,11 +10,11 @@ Los clientes de los restaurantes son datos pertenecientes al tenant correspondie
 
 La función `saas_es_superadmin()` reconoce únicamente estas cuentas de plataforma:
 
-| Cuenta | Nivel |
-|---|---|
-| `icsllstm@gmail.com` | Superadmin |
-| `beenja74@gmail.com` | Superadmin |
-| `epcs0001@gmail.com` | Superadmin |
+| Cuenta                           | Nivel                             |
+| -------------------------------- | --------------------------------- |
+| `icsllstm@gmail.com`             | Superadmin                        |
+| `beenja74@gmail.com`             | Superadmin                        |
+| `epcs0001@gmail.com`             | Superadmin                        |
 | `benjamingonzalez3312@gmail.com` | Equipo de desarrollo / superadmin |
 
 El grupo lógico `devteam` queda representado por esta allowlist explícita. No se concede superadmin por tener el rol `admin` de POS, por figurar en `saas_admins`, por tener una sucursal asignada ni por enviar un PIN.
@@ -31,7 +31,6 @@ El equipo de plataforma, solicitudes de demo, configuración demo, desarrollador
 
 El frontend puede ocultar controles, pero la seguridad efectiva está en RLS y RPC. Toda nueva función administrativa debe validar el tenant por `sucursal_id` o `restaurante_id`, mantener `search_path` explícito, revocar `EXECUTE` público cuando no corresponda y agregar una prueba de intento cross-tenant.
 
-
 ## Roles operativos del tenant
 
 Dentro del restaurante, `admin` se interpreta como **admin_sucursal / dueño operativo del tenant**: administra sólo su restaurante y las sucursales autorizadas. No es `superadmin` y no puede administrar la plataforma.
@@ -40,12 +39,12 @@ La capacidad `finanzas_sucursal` es exclusivamente local. Sólo permite consulta
 
 ## Matriz operativa para agentes
 
-| Rol | Vistas máximas | Capacidades clave |
-|---|---|---|
-| `admin` | Todas las vistas locales | Equipo, menú, finanzas de sucursal, caja completa, anulaciones, descuentos, arqueo, inventario, mesas, cocina, impresoras y logs. |
-| `encargado` | Mesas, caja, cocina, inventario, carta, propinas, premios, cortes y dashboard | Caja completa, anulaciones, descuentos, arqueo, inventario y mesas. No menú, finanzas, impresoras, logs ni equipo. |
-| `garzon` | Mesas, caja propia, carta, propinas y premios | Cobro propio, descuentos y mesas propias. |
-| `cocina` | Cocina, carta e inventario de lectura | Cocina e inventario de lectura. |
+| Rol         | Vistas máximas                                                                | Capacidades clave                                                                                                                 |
+| ----------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `admin`     | Todas las vistas locales                                                      | Equipo, menú, finanzas de sucursal, caja completa, anulaciones, descuentos, arqueo, inventario, mesas, cocina, impresoras y logs. |
+| `encargado` | Mesas, caja, cocina, inventario, carta, propinas, premios, cortes y dashboard | Caja completa, anulaciones, descuentos, arqueo, inventario y mesas. No menú, finanzas, impresoras, logs ni equipo.                |
+| `garzon`    | Mesas, caja propia, carta, propinas y premios                                 | Cobro propio, descuentos y mesas propias.                                                                                         |
+| `cocina`    | Cocina, carta e inventario de lectura                                         | Cocina e inventario de lectura.                                                                                                   |
 
 Las vistas asignadas son una restricción adicional: una asignación nunca supera el techo del rol. El superadmin de plataforma, al entrar a una sucursal para soporte autorizado, conserva su identidad global (`platformRole: "superadmin"`) y puede recibir una sesión operativa administrativa de interfaz; la base continúa siendo la autoridad final.
 

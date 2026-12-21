@@ -6,14 +6,14 @@ Este repositorio usa un modelo **SaaS multi-restaurante y multi-sucursal**. El e
 
 ## Fuentes de verdad
 
-| Ruta | Propósito | ¿Se ejecuta en producción? |
-|---|---|---:|
-| `supabase/migrations/` | Migraciones estructurales versionadas para Supabase CLI. Incluye el modelo SaaS, RLS, funciones de seguridad y el flujo vigente de demo manual. La baseline vigente es `20260913000000_canonical_saas_security_baseline.sql`. | Sí, mediante el flujo controlado de migraciones y revisión previa. |
-| `supabase/DEPRECATED-MIGRATIONS.md` | Inventario de migraciones históricas que no deben copiarse, repetirse ni usarse como bootstrap. | No; sólo auditoría y operación segura. |
-| `supabase/sucursales/<slug>/` | Archivos opcionales de un local real. Cada script recibe un `sucursal_id` existente y sólo toca datos de ese local. | Sólo con revisión y staging. |
-| `supabase/seeds/demo/branches/` | Fixtures no productivos para probar aislamiento entre locales. Incluyen PINs de prueba y datos ficticios. | No. Sólo staging/local. |
-| `ARCHIVO/` | Material histórico y de auditoría. No representa el flujo de actualización SaaS. | No. |
-| `supabase/legacy/sql-ordenado/` | Fragmentos históricos y snapshots manuales conservados para auditoría y recuperación de contexto. | No. |
+| Ruta                                | Propósito                                                                                                                                                                                                                     |                                         ¿Se ejecuta en producción? |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -----------------------------------------------------------------: |
+| `supabase/migrations/`              | Migraciones estructurales versionadas para Supabase CLI. Incluye el modelo SaaS, RLS, funciones de seguridad y el flujo vigente de demo manual. La baseline vigente es `20260913000000_canonical_saas_security_baseline.sql`. | Sí, mediante el flujo controlado de migraciones y revisión previa. |
+| `supabase/DEPRECATED-MIGRATIONS.md` | Inventario de migraciones históricas que no deben copiarse, repetirse ni usarse como bootstrap.                                                                                                                               |                             No; sólo auditoría y operación segura. |
+| `supabase/sucursales/<slug>/`       | Archivos opcionales de un local real. Cada script recibe un `sucursal_id` existente y sólo toca datos de ese local.                                                                                                           |                                       Sólo con revisión y staging. |
+| `supabase/seeds/demo/branches/`     | Fixtures no productivos para probar aislamiento entre locales. Incluyen PINs de prueba y datos ficticios.                                                                                                                     |                                            No. Sólo staging/local. |
+| `ARCHIVO/`                          | Material histórico y de auditoría. No representa el flujo de actualización SaaS.                                                                                                                                              |                                                                No. |
+| `supabase/legacy/sql-ordenado/`     | Fragmentos históricos y snapshots manuales conservados para auditoría y recuperación de contexto.                                                                                                                             |                                                                No. |
 
 ## Orden de despliegue actual
 

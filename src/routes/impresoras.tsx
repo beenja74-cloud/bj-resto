@@ -99,8 +99,12 @@ function ImpresorasPage() {
       return;
     }
     if (draft.transport === "red") {
-      try { bridgeEndpoint(draft.bridgeUrl); }
-      catch (e) { toast.error(e instanceof Error ? e.message : "Revisa el puente local"); return; }
+      try {
+        bridgeEndpoint(draft.bridgeUrl);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Revisa el puente local");
+        return;
+      }
     }
     try {
       await fin.savePrinter(draft);
@@ -172,10 +176,44 @@ function ImpresorasPage() {
         <section className="mb-5 space-y-3 border-y border-ink/15 py-4">
           <h3 className="font-display text-base font-semibold">Puente de impresión local</h3>
           <div className="flex flex-wrap items-end gap-2">
-            <label className="block min-w-0 flex-1"><span className="mb-1 block text-xs font-semibold">Clave de vinculación de este equipo</span><input type="password" autoComplete="off" className={input} value={pairing} onChange={(e) => setPairing(e.target.value)} /></label>
-            <Button variant="outline" onClick={() => { try { savePrintPairing(pairing); toast.success(pairing.trim() ? "Equipo vinculado al puente" : "Vinculación eliminada"); } catch { toast.error("No se pudo guardar la vinculación en este equipo"); } }}>Guardar vinculación</Button>
-            <Button asChild variant="outline"><a href="/downloads/local-print-bridge.py" download><Printer aria-hidden />Descargar puente</a></Button>
-            <Button asChild variant="link"><a href="/downloads/impresion-local.md" download>Requisitos de instalación</a></Button>
+            <label className="block min-w-0 flex-1">
+              <span className="mb-1 block text-xs font-semibold">
+                Clave de vinculación de este equipo
+              </span>
+              <input
+                type="password"
+                autoComplete="off"
+                className={input}
+                value={pairing}
+                onChange={(e) => setPairing(e.target.value)}
+              />
+            </label>
+            <Button
+              variant="outline"
+              onClick={() => {
+                try {
+                  savePrintPairing(pairing);
+                  toast.success(
+                    pairing.trim() ? "Equipo vinculado al puente" : "Vinculación eliminada",
+                  );
+                } catch {
+                  toast.error("No se pudo guardar la vinculación en este equipo");
+                }
+              }}
+            >
+              Guardar vinculación
+            </Button>
+            <Button asChild variant="outline">
+              <a href="/downloads/local-print-bridge.py" download>
+                <Printer aria-hidden />
+                Descargar puente
+              </a>
+            </Button>
+            <Button asChild variant="link">
+              <a href="/downloads/impresion-local.md" download>
+                Requisitos de instalación
+              </a>
+            </Button>
           </div>
         </section>
 
@@ -407,7 +445,8 @@ function ImpresorasPage() {
                       placeholder="https://192.168.1.50:9443/print"
                     />
                     <span className="mt-1 block text-[11px] text-ink/50">
-                      Requiere certificado confiable y vinculación de este equipo. No uses la dirección del puerto 9100 como puente.
+                      Requiere certificado confiable y vinculación de este equipo. No uses la
+                      dirección del puerto 9100 como puente.
                     </span>
                   </label>
                 </>

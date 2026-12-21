@@ -34,9 +34,7 @@ describe("describeDbError", () => {
     expect(describeDbError({ message: "SUCURSAL_NO_ENCONTRADA" }).tag).toBe(
       "sucursal_no_encontrada",
     );
-    expect(describeDbError({ message: "PERSONAL_NO_PUEDE_CRUZAR_TENANT" }).kind).toBe(
-      "permiso",
-    );
+    expect(describeDbError({ message: "PERSONAL_NO_PUEDE_CRUZAR_TENANT" }).kind).toBe("permiso");
     expect(describeDbError({ message: "ERROR_CONCURRENCIA" }).retryable).toBe(true);
   });
 

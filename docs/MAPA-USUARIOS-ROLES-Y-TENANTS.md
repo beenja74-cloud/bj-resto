@@ -46,20 +46,20 @@ Un usuario puede tener varias sucursales del mismo tenant, pero eso no le conced
 
 ### 2.1 Plano de plataforma SaaS
 
-| Rol | Persona | Alcance | Función canónica |
-|---|---|---|---|
-| `superadmin` | Equipo autorizado de BJresto | Plataforma global y soporte autorizado sobre cualquier tenant | `saas_mi_rol()`, `saas_es_superadmin()` |
-| `dueno` | Cliente dueño/administrador del restaurante | Su tenant y sucursales asignadas | `saas_mi_rol()`, `saas_puede_administrar_sucursal()` |
-| `operador` | Operación/soporte del SaaS | Sólo el alcance entregado por funciones específicas; no asumir globalidad | Funciones canónicas y RLS de cada operación |
+| Rol          | Persona                                     | Alcance                                                                   | Función canónica                                     |
+| ------------ | ------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `superadmin` | Equipo autorizado de BJresto                | Plataforma global y soporte autorizado sobre cualquier tenant             | `saas_mi_rol()`, `saas_es_superadmin()`              |
+| `dueno`      | Cliente dueño/administrador del restaurante | Su tenant y sucursales asignadas                                          | `saas_mi_rol()`, `saas_puede_administrar_sucursal()` |
+| `operador`   | Operación/soporte del SaaS                  | Sólo el alcance entregado por funciones específicas; no asumir globalidad | Funciones canónicas y RLS de cada operación          |
 
 ### 2.2 Plano operativo de sucursal
 
-| Rol | Persona | Alcance efectivo | Entrada |
-|---|---|---|---|
-| `admin` | Jefe/admin operativo del tenant | Sucursal seleccionada y, según función, sucursales administrables del mismo tenant | Correo y contraseña o sesión autorizada |
-| `encargado` | Encargado de turno | Una sucursal y turno resuelto | RUT + PIN |
-| `garzon` | Atención de mesas | Una sucursal, con operaciones propias según capacidad | RUT + PIN |
-| `cocina` | Preparación/despacho | Una sucursal; cocina y lecturas autorizadas | RUT + PIN |
+| Rol         | Persona                         | Alcance efectivo                                                                   | Entrada                                 |
+| ----------- | ------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------- |
+| `admin`     | Jefe/admin operativo del tenant | Sucursal seleccionada y, según función, sucursales administrables del mismo tenant | Correo y contraseña o sesión autorizada |
+| `encargado` | Encargado de turno              | Una sucursal y turno resuelto                                                      | RUT + PIN                               |
+| `garzon`    | Atención de mesas               | Una sucursal, con operaciones propias según capacidad                              | RUT + PIN                               |
+| `cocina`    | Preparación/despacho            | Una sucursal; cocina y lecturas autorizadas                                        | RUT + PIN                               |
 
 `admin` de POS **no** significa `superadmin`. El superadmin puede recibir en la interfaz una sesión operativa `kind: "admin"`, `role: "admin"`, conservando `platformRole: "superadmin"`; esto permite trabajar una sucursal sin perder la identidad global. La base de datos sigue decidiendo si cada operación está autorizada.
 
@@ -189,14 +189,14 @@ Una misma persona puede tener un registro independiente en BDM y otro en Restaur
 
 La superficie pública se resuelve por la ruta, QR o enlace que contiene el slug de sucursal. El slug se valida en servidor y se transforma en la sucursal real; un slug inexistente o ambiguo debe producir bloqueo, no fallback a la última sucursal del navegador.
 
-| Superficie | Puede ver/usar | No puede hacer |
-|---|---|---|
-| Landing de sucursal | Branding, contacto y oferta de la sucursal visitada | Ver otra sucursal/tenant por cambiar parámetros sin validación |
-| Carta pública/QR | Carta publicada de la sucursal | Leer carta privada, menú interno o carta de otro tenant |
-| Autoservicio/pedido público | Crear o consultar su pedido dentro de la sucursal | Crear pagos/caja internos o ver pedidos ajenos |
-| Agenda/reserva | Solicitar y continuar su reserva en la sucursal | Listar agenda completa, clientes o reservas de otro tenant |
-| Club/beneficios | Registrar su participación en el tenant actual | Transferir saldo o historial automáticamente a otro tenant |
-| Contacto público | Datos públicos del restaurante/sucursal actual | Acceder a datos internos o de otra marca |
+| Superficie                  | Puede ver/usar                                      | No puede hacer                                                 |
+| --------------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
+| Landing de sucursal         | Branding, contacto y oferta de la sucursal visitada | Ver otra sucursal/tenant por cambiar parámetros sin validación |
+| Carta pública/QR            | Carta publicada de la sucursal                      | Leer carta privada, menú interno o carta de otro tenant        |
+| Autoservicio/pedido público | Crear o consultar su pedido dentro de la sucursal   | Crear pagos/caja internos o ver pedidos ajenos                 |
+| Agenda/reserva              | Solicitar y continuar su reserva en la sucursal     | Listar agenda completa, clientes o reservas de otro tenant     |
+| Club/beneficios             | Registrar su participación en el tenant actual      | Transferir saldo o historial automáticamente a otro tenant     |
+| Contacto público            | Datos públicos del restaurante/sucursal actual      | Acceder a datos internos o de otra marca                       |
 
 Las vistas públicas `menu_public_*`, `carta_theme_public` y las RPC de contexto deben conservar el filtro por sucursal/tenant. El header `x-pos-sucursal` puede seleccionar contexto público, pero nunca debe transformarse en autorización de escritura.
 

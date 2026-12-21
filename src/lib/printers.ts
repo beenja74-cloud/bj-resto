@@ -158,7 +158,9 @@ export async function connectUsb(profile: PrinterProfile): Promise<USBDevice> {
   const device = await navigator.usb.requestDevice({ filters: [{ classCode: 7 }] });
   await device.open();
   if (!device.configuration) await device.selectConfiguration(1);
-  const iface = device.configuration?.interfaces.find((i) => i.alternate.endpoints.some((e) => e.direction === "out"));
+  const iface = device.configuration?.interfaces.find((i) =>
+    i.alternate.endpoints.some((e) => e.direction === "out"),
+  );
   if (!iface) throw new Error("La impresora no expone una salida USB compatible.");
   await device.claimInterface(iface.interfaceNumber);
   usbCache.set(profile.id, device);

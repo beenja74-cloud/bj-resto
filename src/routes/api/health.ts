@@ -8,7 +8,9 @@ export const Route = createFileRoute("/api/health")({
         const startedAt = Date.now();
         const url = process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"] ?? "";
         const key =
-          process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? "";
+          process.env["SUPABASE_PUBLISHABLE_KEY"] ??
+          process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
+          "";
         if (!url || !key) {
           return Response.json(
             { ok: false, service: "bjresto", app: "ok", database: "not_configured" },

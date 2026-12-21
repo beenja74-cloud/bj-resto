@@ -10,15 +10,15 @@ Para llegar a los primeros 20 clientes, la opción recomendada es **Lovable para
 
 La primera configuración práctica es:
 
-| Componente | Recomendación inicial | Motivo |
-|---|---|---|
-| Desarrollo | Lovable conectado a Git | Iteración rápida, previews y continuidad de código |
-| Frontend | Lovable Hosting o Cloudflare Workers/Pages | Despliegue simple, CDN y rollback razonable |
-| Backend y datos | Supabase gestionado | PostgreSQL, Auth, Storage, RLS, RPC y Edge Functions ya forman parte del diseño |
-| Observabilidad | Sentry desde staging | Errores, trazas, releases y source maps sin esperar producción |
-| QA | Proyecto Supabase staging separado | Pruebas de roles, sucursales y concurrencia sin tocar clientes |
-| Dominio | Un dominio principal y subdominios por tenant sólo cuando sea necesario | Reduce complejidad inicial y deja camino para custom domains |
-| Backup | Backups gestionados más exportación periódica verificada | Recuperación independiente del proveedor |
+| Componente      | Recomendación inicial                                                   | Motivo                                                                          |
+| --------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Desarrollo      | Lovable conectado a Git                                                 | Iteración rápida, previews y continuidad de código                              |
+| Frontend        | Lovable Hosting o Cloudflare Workers/Pages                              | Despliegue simple, CDN y rollback razonable                                     |
+| Backend y datos | Supabase gestionado                                                     | PostgreSQL, Auth, Storage, RLS, RPC y Edge Functions ya forman parte del diseño |
+| Observabilidad  | Sentry desde staging                                                    | Errores, trazas, releases y source maps sin esperar producción                  |
+| QA              | Proyecto Supabase staging separado                                      | Pruebas de roles, sucursales y concurrencia sin tocar clientes                  |
+| Dominio         | Un dominio principal y subdominios por tenant sólo cuando sea necesario | Reduce complejidad inicial y deja camino para custom domains                    |
+| Backup          | Backups gestionados más exportación periódica verificada                | Recuperación independiente del proveedor                                        |
 
 Lovable documenta que el código y los datos son portables, que el frontend puede moverse a plataformas gestionadas o infraestructura propia y que el backend puede permanecer en Supabase gestionado o migrarse a Supabase autohospedado.[1] Cloudflare documenta soporte para React + Vite y TanStack Start en Workers, por lo que es una alternativa técnicamente compatible con una evolución serverless.[2] Vercel ofrece capacidades específicas para SaaS multi-tenant, dominios y certificados automáticos, aunque introduce una dependencia adicional de plataforma y conviene reservarla para cuando el producto necesite onboarding de dominios a mayor escala.[3]
 
@@ -44,13 +44,13 @@ En esta fase se puede mover el frontend a Cloudflare o Vercel si se requiere may
 
 ## Criterios para elegir plataforma frontend
 
-| Opción | Encaje con BJresto | Ventajas | Riesgos o límites | Decisión |
-|---|---|---|---|---|
-| Lovable Hosting | Alto para desarrollo y beta inicial | Integración directa con editor, previews, dominios y operación administrada | Menor control fino sobre runtime y observabilidad que una plataforma dedicada | Opción por defecto hasta validar demanda |
-| Cloudflare Workers/Pages | Alto para frontend y algunas rutas serverless | CDN global, despliegue edge y compatibilidad documentada con React/Vite y TanStack Start | Revisar compatibilidad exacta del runtime SSR, bindings y límites de ejecución antes de migrar | Mejor alternativa de crecimiento |
-| Vercel | Alto si se priorizan dominios por tenant | Integración madura, SSL y patrones explícitos para multi-tenant | Coste y dependencia de plataforma; revisar el runtime de TanStack Start | Buena alternativa para custom domains |
-| VPS dedicado | Adecuado cuando exista necesidad operativa real | Control total, Sentry self-hosted y costes previsibles a más escala | Backups, seguridad, TLS, despliegues, alta disponibilidad y respuesta a incidentes quedan a cargo del equipo | No recomendado como primer paso |
-| Netlify | Adecuado para frontend estático | Flujo simple y CDN | Revisar SSR, funciones y compatibilidad con el runtime actual | Alternativa secundaria |
+| Opción                   | Encaje con BJresto                              | Ventajas                                                                                 | Riesgos o límites                                                                                            | Decisión                                 |
+| ------------------------ | ----------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Lovable Hosting          | Alto para desarrollo y beta inicial             | Integración directa con editor, previews, dominios y operación administrada              | Menor control fino sobre runtime y observabilidad que una plataforma dedicada                                | Opción por defecto hasta validar demanda |
+| Cloudflare Workers/Pages | Alto para frontend y algunas rutas serverless   | CDN global, despliegue edge y compatibilidad documentada con React/Vite y TanStack Start | Revisar compatibilidad exacta del runtime SSR, bindings y límites de ejecución antes de migrar               | Mejor alternativa de crecimiento         |
+| Vercel                   | Alto si se priorizan dominios por tenant        | Integración madura, SSL y patrones explícitos para multi-tenant                          | Coste y dependencia de plataforma; revisar el runtime de TanStack Start                                      | Buena alternativa para custom domains    |
+| VPS dedicado             | Adecuado cuando exista necesidad operativa real | Control total, Sentry self-hosted y costes previsibles a más escala                      | Backups, seguridad, TLS, despliegues, alta disponibilidad y respuesta a incidentes quedan a cargo del equipo | No recomendado como primer paso          |
+| Netlify                  | Adecuado para frontend estático                 | Flujo simple y CDN                                                                       | Revisar SSR, funciones y compatibilidad con el runtime actual                                                | Alternativa secundaria                   |
 
 ## Arquitectura de dominios
 
@@ -70,18 +70,18 @@ Las advertencias de Supabase sobre objetos GraphQL visibles y funciones `SECURIT
 
 ## Checklist de salida a producción
 
-| Control | Criterio de aprobación |
-|---|---|
-| Migraciones | Lista revisada, aplicada en staging y respaldada |
-| Aislamiento | Dos tenants y dos sucursales sin lecturas ni mutaciones cruzadas |
-| Roles | Dueño, encargado, garzón, cocina y equipo de plataforma probados con mínimo privilegio |
-| Caja y pagos | Efectivo exige jornada de la misma sucursal; pagos y propinas concilian |
-| Offline/outbox | Reintentos idempotentes, locks por sucursal y cuarentena verificados |
-| Backups | Restauración de prueba con conteos y relaciones comparados |
-| Observabilidad | Sentry recibe un evento controlado y no captura secretos |
-| Rollback | Release anterior y migración correctiva documentados |
-| Privacidad | Logs, errores y analítica excluyen datos sensibles innecesarios |
-| Costos | Límites y alertas configurados por proveedor |
+| Control        | Criterio de aprobación                                                                 |
+| -------------- | -------------------------------------------------------------------------------------- |
+| Migraciones    | Lista revisada, aplicada en staging y respaldada                                       |
+| Aislamiento    | Dos tenants y dos sucursales sin lecturas ni mutaciones cruzadas                       |
+| Roles          | Dueño, encargado, garzón, cocina y equipo de plataforma probados con mínimo privilegio |
+| Caja y pagos   | Efectivo exige jornada de la misma sucursal; pagos y propinas concilian                |
+| Offline/outbox | Reintentos idempotentes, locks por sucursal y cuarentena verificados                   |
+| Backups        | Restauración de prueba con conteos y relaciones comparados                             |
+| Observabilidad | Sentry recibe un evento controlado y no captura secretos                               |
+| Rollback       | Release anterior y migración correctiva documentados                                   |
+| Privacidad     | Logs, errores y analítica excluyen datos sensibles innecesarios                        |
+| Costos         | Límites y alertas configurados por proveedor                                           |
 
 ## Conclusión
 

@@ -20,7 +20,7 @@ import { useSaasAdmin } from "@/hooks/use-saas-admin";
  * El equipo del servicio (súper admin) entra igual para auditar o reactivar,
  * pero ve un aviso claro de que el local está pausado.
  */
-export function SaasGate({ onLeaving }: { onLeaving?: () => (() => void) }) {
+export function SaasGate({ onLeaving }: { onLeaving?: () => () => void }) {
   const [estado, setEstado] = useState<SaasEstado | null>(null);
   const [alertas, setAlertas] = useState<SaasAlerta[]>([]);
   const esEquipo = useSaasAdmin();
@@ -58,7 +58,9 @@ export function SaasGate({ onLeaving }: { onLeaving?: () => (() => void) }) {
           <Button variant="outline" onClick={() => void refrescar()}>
             Volver a revisar
           </Button>
-          <div><SessionControls {...(onLeaving ? { onLeaving } : {})} /></div>
+          <div>
+            <SessionControls {...(onLeaving ? { onLeaving } : {})} />
+          </div>
         </div>
       </div>
     );

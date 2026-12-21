@@ -12,26 +12,26 @@ La unidad de operación es la **sucursal**. Cada operación de carta, mesas, ped
 
 ## Principios no negociables
 
-| Principio | Aplicación |
-|---|---|
-| Multi-tenancy | Cada restaurante es un tenant lógico. Sus sucursales se relacionan mediante `saas_sucursales.restaurante_id`. |
-| Aislamiento | Toda lectura y escritura operativa valida tenant, sucursal, rol y sesión. |
-| Autoridad server-side | El navegador puede enviar contexto auxiliar, pero PostgreSQL deriva y valida la autorización real. |
-| Stateless | Las réplicas web no almacenan estado crítico de negocio en memoria local. |
-| Idempotencia | Pedidos, líneas, caja, pagos, outbox y reintentos usan claves o contratos idempotentes. |
-| Evolución segura | `supabase/migrations/` es la única historia incremental aplicable a una base existente. |
-| Datos seguros | Las claves de servicio, contraseñas, PIN, tokens y datos personales no se versionan. |
+| Principio             | Aplicación                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Multi-tenancy         | Cada restaurante es un tenant lógico. Sus sucursales se relacionan mediante `saas_sucursales.restaurante_id`. |
+| Aislamiento           | Toda lectura y escritura operativa valida tenant, sucursal, rol y sesión.                                     |
+| Autoridad server-side | El navegador puede enviar contexto auxiliar, pero PostgreSQL deriva y valida la autorización real.            |
+| Stateless             | Las réplicas web no almacenan estado crítico de negocio en memoria local.                                     |
+| Idempotencia          | Pedidos, líneas, caja, pagos, outbox y reintentos usan claves o contratos idempotentes.                       |
+| Evolución segura      | `supabase/migrations/` es la única historia incremental aplicable a una base existente.                       |
+| Datos seguros         | Las claves de servicio, contraseñas, PIN, tokens y datos personales no se versionan.                          |
 
 ## Capas del sistema
 
-| Capa | Responsabilidad | Componentes actuales |
-|---|---|---|
-| Presentación | Rutas, shell POS, carta pública, administración y operación | TanStack Start, React, TypeScript, Vite |
-| Estado de cliente | Estado efímero, caché, modo offline y cola local | Zustand, React Query, IndexedDB y fallback local |
-| Integración | Auth, RPC, Storage, Realtime y funciones remotas | Supabase JS y clientes server/client |
-| Autoridad de datos | RLS, triggers, funciones protegidas, precios y conciliación | PostgreSQL/Supabase |
-| Automatización | Reconciliación, expiración, outbox y limpieza | `pg_cron`, Edge Functions y workers |
-| Observabilidad | Alertas sanitizadas, auditoría y errores de aplicación | Auditoría interna y futura integración Sentry |
+| Capa               | Responsabilidad                                             | Componentes actuales                             |
+| ------------------ | ----------------------------------------------------------- | ------------------------------------------------ |
+| Presentación       | Rutas, shell POS, carta pública, administración y operación | TanStack Start, React, TypeScript, Vite          |
+| Estado de cliente  | Estado efímero, caché, modo offline y cola local            | Zustand, React Query, IndexedDB y fallback local |
+| Integración        | Auth, RPC, Storage, Realtime y funciones remotas            | Supabase JS y clientes server/client             |
+| Autoridad de datos | RLS, triggers, funciones protegidas, precios y conciliación | PostgreSQL/Supabase                              |
+| Automatización     | Reconciliación, expiración, outbox y limpieza               | `pg_cron`, Edge Functions y workers              |
+| Observabilidad     | Alertas sanitizadas, auditoría y errores de aplicación      | Auditoría interna y futura integración Sentry    |
 
 ## Modelo de acceso
 
@@ -47,17 +47,17 @@ Las tablas internas no se exponen para DML directo a `anon` o `authenticated`. L
 
 ## Estructura de código
 
-| Ruta | Uso |
-|---|---|
-| `src/routes/` | Coordinación de rutas y composición de pantallas |
-| `src/components/pos/` | Componentes de dominio y primitives visuales |
-| `src/hooks/` | Flujos con estado complejo |
-| `src/lib/` | Reglas de negocio, integración y utilidades |
-| `supabase/migrations/` | Evolución incremental canónica de base de datos |
-| `supabase/functions/` | Automatizaciones y workers remotos |
-| `supabase/seeds/demo/` | Fixtures ficticias para QA/staging |
-| `scripts/` | Verificadores y E2E reproducibles |
-| `ARCHIVO/` | Material histórico no operativo |
+| Ruta                   | Uso                                              |
+| ---------------------- | ------------------------------------------------ |
+| `src/routes/`          | Coordinación de rutas y composición de pantallas |
+| `src/components/pos/`  | Componentes de dominio y primitives visuales     |
+| `src/hooks/`           | Flujos con estado complejo                       |
+| `src/lib/`             | Reglas de negocio, integración y utilidades      |
+| `supabase/migrations/` | Evolución incremental canónica de base de datos  |
+| `supabase/functions/`  | Automatizaciones y workers remotos               |
+| `supabase/seeds/demo/` | Fixtures ficticias para QA/staging               |
+| `scripts/`             | Verificadores y E2E reproducibles                |
+| `ARCHIVO/`             | Material histórico no operativo                  |
 
 ## Contrato de despliegue
 

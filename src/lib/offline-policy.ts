@@ -15,8 +15,8 @@ export function refusesOfflineRegistration(input: {
   }
   const platformDomain = /\.(lovable\.app|gpt-eng\.com|gptengineer\.run)$/.test(host);
   const label = host.split(".")[0] ?? "";
-  return platformDomain && (
-    /^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/.test(label) ||
-    /^project--.+-dev$/.test(label)
+  return (
+    platformDomain &&
+    (/^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/.test(label) || /^project--.+-dev$/.test(label))
   );
 }

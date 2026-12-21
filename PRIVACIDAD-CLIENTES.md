@@ -12,11 +12,11 @@ El registro en caja presenta dos finalidades independientes. La fidelización pe
 
 No se debe registrar a una persona que no acepte ninguna finalidad. La negativa no impide cobrar la compra. El consentimiento se almacena con fecha y versión del aviso. Un consentimiento otorgado para fidelización no se interpreta como consentimiento para concursos.
 
-| Tratamiento | Datos mínimos | Base operativa | Retiro o solicitud |
-|---|---|---|---|
-| Fidelización | Teléfono, nombre opcional, correo opcional y visitas asociadas | Consentimiento informado y ejecución del programa solicitado | Desactivar la finalidad y solicitar supresión, acceso o rectificación |
-| Concurso o sorteo | Nombre y datos de contacto que el reglamento del concurso defina | Consentimiento separado | Oposición o supresión cuando no exista una obligación de conservación |
-| Métricas SaaS | Conteos por sucursal y sumas operativas | Interés de gestión del servicio, sin identificación individual | No se exporta PII al panel SaaS |
+| Tratamiento       | Datos mínimos                                                    | Base operativa                                                 | Retiro o solicitud                                                    |
+| ----------------- | ---------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Fidelización      | Teléfono, nombre opcional, correo opcional y visitas asociadas   | Consentimiento informado y ejecución del programa solicitado   | Desactivar la finalidad y solicitar supresión, acceso o rectificación |
+| Concurso o sorteo | Nombre y datos de contacto que el reglamento del concurso defina | Consentimiento separado                                        | Oposición o supresión cuando no exista una obligación de conservación |
+| Métricas SaaS     | Conteos por sucursal y sumas operativas                          | Interés de gestión del servicio, sin identificación individual | No se exporta PII al panel SaaS                                       |
 
 ## Derechos y atención
 

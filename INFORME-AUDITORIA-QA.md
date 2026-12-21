@@ -16,17 +16,17 @@ Las tablas de ámbito global que no contienen `sucursal_id` —por ejemplo, conf
 
 ## Validación ejecutada
 
-| Validación | Resultado |
-|---|---|
-| TypeScript (`pnpm check`) | Aprobado |
-| Suite Vitest | 19 archivos y 148 tests aprobados |
-| Contrato de seguridad | Aprobado; 12 tablas internas denegadas |
-| Semántica de roles | Aprobada |
-| Layout Supabase | Aprobado: 103 migraciones y fixtures revisados |
-| Redirección SSR `/` | Aprobada: HTTP 307 hacia `/presentacion` |
+| Validación                           | Resultado                                                          |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| TypeScript (`pnpm check`)            | Aprobado                                                           |
+| Suite Vitest                         | 19 archivos y 148 tests aprobados                                  |
+| Contrato de seguridad                | Aprobado; 12 tablas internas denegadas                             |
+| Semántica de roles                   | Aprobada                                                           |
+| Layout Supabase                      | Aprobado: 103 migraciones y fixtures revisados                     |
+| Redirección SSR `/`                  | Aprobada: HTTP 307 hacia `/presentacion`                           |
 | Servidor Vite en 8081/8082/8083/8090 | No estable entre turnos; el sandbox finaliza procesos persistentes |
-| E2E remoto de aislamiento | No concluyente: timeout 504 durante autenticación |
-| E2E remoto de flujo de garzón | No concluyente: PIN QA configurado no válido (`PIN_INVALIDO`) |
+| E2E remoto de aislamiento            | No concluyente: timeout 504 durante autenticación                  |
+| E2E remoto de flujo de garzón        | No concluyente: PIN QA configurado no válido (`PIN_INVALIDO`)      |
 
 ## Pendientes para una jornada E2E completa
 

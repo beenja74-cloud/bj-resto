@@ -15,21 +15,37 @@ export function useEntryHint() {
   useEffect(() => {
     let alive = true;
     setName(null);
-    if (!slug) { setStatus("ready"); return; }
+    if (!slug) {
+      setStatus("ready");
+      return;
+    }
     setStatus("loading");
-    void import("@/integrations/supabase/client").then(async ({ supabase }) => {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
-      try {
-        const { data, error } = await supabase.rpc("saas_estado", { p_slug: slug }).abortSignal(controller.signal);
-        const row = (data as Array<{ nombre: string; activa: boolean }> | null)?.[0];
-        if (!alive) return;
-        if (error || !row || !row.activa) { setStatus("error"); return; }
-        setName(row.nombre);
-        setStatus("ready");
-      } finally { clearTimeout(timeout); }
-    }).catch(() => { if (alive) setStatus("error"); });
-    return () => { alive = false; };
+    void import("@/integrations/supabase/client")
+      .then(async ({ supabase }) => {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+          const { data, error } = await supabase
+            .rpc("saas_estado", { p_slug: slug })
+            .abortSignal(controller.signal);
+          const row = (data as Array<{ nombre: string; activa: boolean }> | null)?.[0];
+          if (!alive) return;
+          if (error || !row || !row.activa) {
+            setStatus("error");
+            return;
+          }
+          setName(row.nombre);
+          setStatus("ready");
+        } finally {
+          clearTimeout(timeout);
+        }
+      })
+      .catch(() => {
+        if (alive) setStatus("error");
+      });
+    return () => {
+      alive = false;
+    };
   }, [slug, retry]);
   return { slug, returnTo, name, status, retry: () => setRetry((value) => value + 1) };
 }

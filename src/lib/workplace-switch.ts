@@ -10,12 +10,17 @@ interface SwitchDependencies {
 }
 
 /** Verify again at selection time; never move queued work or in-memory state. */
-export async function switchWorkplace(slug: string, dependencies: SwitchDependencies): Promise<void> {
+export async function switchWorkplace(
+  slug: string,
+  dependencies: SwitchDependencies,
+): Promise<void> {
   if (slug === dependencies.currentSlug) return;
   const checkPending = () => {
     const pending = dependencies.pending();
     if (!canLeaveWorkplace(pending.count, pending.syncing)) {
-      throw new Error("Hay operaciones pendientes de este local. Sincronízalas antes de cambiar; no se borrarán.");
+      throw new Error(
+        "Hay operaciones pendientes de este local. Sincronízalas antes de cambiar; no se borrarán.",
+      );
     }
   };
   checkPending();
