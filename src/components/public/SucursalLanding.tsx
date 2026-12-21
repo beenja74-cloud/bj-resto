@@ -515,6 +515,12 @@ function BdmLanding({
     "https://www.google.com/maps/search/?api=1&query=BDM+Lounge%2C+Av.+Alemania+258%2C+Los+Angeles%2C+Chile";
   const [pedido, setPedido] = useState<PublicOrderCartLine[]>([]);
   const [pedidoModalAbierto, setPedidoModalAbierto] = useState(false);
+  const [landingVariant, setLandingVariant] = useState("editorial");
+
+  useEffect(() => {
+    const variants = ["editorial", "gallery", "quiet"];
+    setLandingVariant(variants[Math.floor(Math.random() * variants.length)] ?? "editorial");
+  }, []);
 
   useEffect(() => {
     setPedido(readPublicOrderCart(sucursal));
@@ -550,7 +556,7 @@ function BdmLanding({
   });
 
   return (
-    <main className="bdm-landing">
+    <main className={`bdm-landing bdm-landing--${landingVariant}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

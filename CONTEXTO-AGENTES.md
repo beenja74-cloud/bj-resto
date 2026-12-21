@@ -2,7 +2,7 @@
 
 ## Producto
 
-BJresto es una plataforma SaaS multi-tenant y multi-sucursal para restaurantes, cafés, bares y negocios gastronómicos. La relación principal es `saas_restaurantes → saas_sucursales`. Carta, branding, mesas, inventario, pedidos, caja, personal, cachés, auditoría y automatizaciones pertenecen a un tenant y una sucursal verificables.
+BJresto es una plataforma SaaS multi-tenant y multi-sucursal para restaurantes, cafés, bares y negocios gastronómicos. La relación principal es `saas_restaurantes → saas_sucursales`. Carta, branding, mesas, inventario, pedidos, caja, personal, cachés, auditoría y automatizaciones pertenecen a un tenant y una sucursal verificables. Para el mapa completo de usuarios, clientes, roles y límites de visibilidad, leer [`docs/MAPA-USUARIOS-ROLES-Y-TENANTS.md`](docs/MAPA-USUARIOS-ROLES-Y-TENANTS.md) antes de modificar identidad o permisos.
 
 La arquitectura vigente se documenta en [`docs/ARQUITECTURA-SAAS.md`](docs/ARQUITECTURA-SAAS.md). La ruta de hosting y operación inicial se documenta en [`docs/OPERACION-HOSTING-20-CLIENTES.md`](docs/OPERACION-HOSTING-20-CLIENTES.md).
 
@@ -30,10 +30,10 @@ Los permisos del equipo de plataforma se resuelven por identidad autenticada y f
 
 Hay dos planos que no deben mezclarse:
 
-| Plano | Roles | Alcance |
-|---|---|---|
-| Plataforma SaaS | `superadmin`, `dueno`, `operador` | Equipo global, administración de tenants y operación del servicio; se resuelve con `saas_mi_rol()` y RLS. |
-| Operación de sucursal | `admin`, `encargado`, `garzon`, `cocina` | Vistas y capacidades del local/sucursal activa; se resuelve con `pos_whoami()` o `staff_login()`. |
+| Plano                 | Roles                                    | Alcance                                                                                                   |
+| --------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Plataforma SaaS       | `superadmin`, `dueno`, `operador`        | Equipo global, administración de tenants y operación del servicio; se resuelve con `saas_mi_rol()` y RLS. |
+| Operación de sucursal | `admin`, `encargado`, `garzon`, `cocina` | Vistas y capacidades del local/sucursal activa; se resuelve con `pos_whoami()` o `staff_login()`.         |
 
 `superadmin` no es un empleado y nunca debe caer a `garzon` por normalización. Al operar una sucursal seleccionada, la sesión efectiva de interfaz puede ser `kind: "admin"`, `role: "admin"`, `platformRole: "superadmin"` y todas las vistas operativas; la autorización efectiva sigue dependiendo de las RPC/RLS de Supabase.
 
