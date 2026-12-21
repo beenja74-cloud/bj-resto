@@ -347,7 +347,7 @@ export interface SaasEmpleado {
 
 export async function fetchEquipo(sucursalId: string): Promise<SaasEmpleado[]> {
   const { data, error } = await supabase.rpc("saas_staff_listar", { p_sucursal: sucursalId });
-  if (error) throw new Error(error.message);
+  if (error) throw error;
   return (data as SaasEmpleado[] | null) ?? [];
 }
 
@@ -367,7 +367,7 @@ export async function crearEmpleado(opts: {
     p_views: opts.views ?? null,
     p_rut: opts.rut,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw error;
   return String(data);
 }
 
@@ -376,7 +376,7 @@ export async function guardarCorreoEmpleado(staffId: string, correo: string): Pr
     p_staff: staffId,
     p_correo: correo,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw error;
 }
 
 export async function guardarEmpleado(opts: {
@@ -393,12 +393,12 @@ export async function guardarEmpleado(opts: {
     p_views: opts.views ?? null,
     p_activo: opts.activo ?? null,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw error;
 }
 
 export async function cambiarPinEmpleado(staffId: string, pin: string): Promise<void> {
   const { error } = await supabase.rpc("saas_staff_pin", { p_staff: staffId, p_pin: pin });
-  if (error) throw new Error(error.message);
+  if (error) throw error;
 }
 
 export async function guardarRutEmpleado(staffId: string, rut: string): Promise<void> {
@@ -406,12 +406,12 @@ export async function guardarRutEmpleado(staffId: string, rut: string): Promise<
     p_staff: staffId,
     p_rut: rut,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw error;
 }
 
 export async function eliminarEmpleado(staffId: string): Promise<void> {
   const { error } = await supabase.rpc("saas_staff_eliminar", { p_staff: staffId });
-  if (error) throw new Error(error.message);
+  if (error) throw error;
 }
 
 export async function moverEmpleado(staffId: string, sucursalId: string): Promise<void> {
@@ -419,7 +419,7 @@ export async function moverEmpleado(staffId: string, sucursalId: string): Promis
     p_staff: staffId,
     p_sucursal: sucursalId,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw error;
 }
 
 /* ── Sucursales visibles para la carta pública por dirección ─────────────── */
@@ -542,7 +542,7 @@ export async function crearGarzonJefe(opts: {
     p_pin: opts.pin,
     p_rut: opts.rut,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw error;
 }
 
 /* ── Portada de la carta pública (/carta) ─────────────────────────────────── */

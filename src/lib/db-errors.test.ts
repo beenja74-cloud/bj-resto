@@ -26,6 +26,20 @@ describe("describeDbError", () => {
     expect(describeDbError({ message: "BLOQUEADO" }).kind).toBe("bloqueo");
   });
 
+  it("traduce los conflictos y estados del CRUD de personal", () => {
+    expect(describeDbError({ message: "PIN_YA_ASIGNADO_EN_SUCURSAL" }).tag).toBe(
+      "pin_duplicado_sucursal",
+    );
+    expect(describeDbError({ message: "PERSONAL_NO_ENCONTRADO" }).retryable).toBe(true);
+    expect(describeDbError({ message: "SUCURSAL_NO_ENCONTRADA" }).tag).toBe(
+      "sucursal_no_encontrada",
+    );
+    expect(describeDbError({ message: "PERSONAL_NO_PUEDE_CRUZAR_TENANT" }).kind).toBe(
+      "permiso",
+    );
+    expect(describeDbError({ message: "ERROR_CONCURRENCIA" }).retryable).toBe(true);
+  });
+
   it("distingue el PIN mal escrito del formato inválido", () => {
     const info = describeDbError({
       message: "PIN_INVALIDO: el PIN debe tener entre 6 y 8 dígitos",

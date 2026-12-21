@@ -138,6 +138,38 @@ export function describeDbError(error: DbErrorLike | null | undefined): DbErrorI
       message: "Ese RUT ya está asignado a otra persona de este local.",
     };
   }
+  if (has(text, "PIN_YA_ASIGNADO_EN_SUCURSAL")) {
+    return {
+      kind: "duplicado",
+      tag: "pin_duplicado_sucursal",
+      retryable: false,
+      message: "Ese PIN ya está en uso en este local. Elige otro.",
+    };
+  }
+  if (has(text, "PERSONAL_NO_ENCONTRADO")) {
+    return {
+      kind: "validacion",
+      tag: "personal_no_encontrado",
+      retryable: true,
+      message: "Ese integrante ya no está disponible. Actualiza la lista e inténtalo de nuevo.",
+    };
+  }
+  if (has(text, "SUCURSAL_NO_ENCONTRADA")) {
+    return {
+      kind: "validacion",
+      tag: "sucursal_no_encontrada",
+      retryable: true,
+      message: "La sucursal ya no está disponible. Actualiza el panel.",
+    };
+  }
+  if (has(text, "PERSONAL_NO_PUEDE_CRUZAR_TENANT")) {
+    return {
+      kind: "permiso",
+      tag: "cruce_tenant_bloqueado",
+      retryable: false,
+      message: "No puedes mover personal entre clientes o tenants distintos.",
+    };
+  }
   if (has(text, "RUT_NO_DISPONIBLE")) {
     return {
       kind: "instalacion",
@@ -208,6 +240,15 @@ export function describeDbError(error: DbErrorLike | null | undefined): DbErrorI
       tag: "sin_permiso",
       retryable: false,
       message: "Tu perfil no tiene permiso para esta acción. Pídesela a un administrador.",
+    };
+  }
+
+  if (has(text, "ERROR_CONCURRENCIA")) {
+    return {
+      kind: "conflicto",
+      tag: "crud_concurrencia",
+      retryable: true,
+      message: "Otra operación modificó el personal. Actualiza la lista y vuelve a intentar.",
     };
   }
 
