@@ -120,6 +120,7 @@ La dirección de dependencias es `ui -> application -> domain`. La infraestructu
 ### Fase 6 — Administración de restaurante y módulos SaaS — pendiente
 
 - Separar configuración del restaurante, sucursales, equipo, permisos, trial, onboarding, reportes y branding según su propietario de negocio.
+- Tratar la identidad pública (logo oficial, color y textos configurables) como configuración de onboarding por restaurante/sucursal. Las rutas públicas deben resolverla mediante el contrato SSR común, sin defaults ni condiciones por slug; pilotear con un local, comprobar el checklist de `docs/IDENTIDAD-PUBLICA-SUCURSALES.md` y repetirlo con una sucursal QA antes de escalar.
 - Preservar separados los roles de plataforma y los roles operativos por sucursal.
 - Resolver capabilities en backend; botones y rutas sólo reflejan autorización, no la conceden.
 - Mantener carga global de plataforma fuera del scope operativo de una sucursal.

@@ -10,6 +10,8 @@ BJresto es una plataforma SaaS multi-tenant para restaurantes, cafés, bares y n
 
 La unidad de operación es la **sucursal**. Cada operación de carta, mesas, pedidos, cocina, personal, caja, pagos, propinas, clientes, inventario, branding, impresoras, cachés y cola offline debe resolverse dentro del contexto `tenant_id` y `sucursal_id` correspondiente.
 
+Las rutas públicas de restaurante y carta resuelven la identidad visual de la sucursal en SSR desde el RPC allowlisted `saas_sucursales_publicas`. El slug selecciona una sucursal pública, pero no determina su marca ni autoriza operaciones. El mismo contrato alimenta título, descripción, canonical, Open Graph/Twitter, favicon, Apple touch icon y manifest; las sucursales nuevas no requieren lógica especial por slug. Ver [`IDENTIDAD-PUBLICA-SUCURSALES.md`](IDENTIDAD-PUBLICA-SUCURSALES.md) para fuente, fallbacks, seguridad y pruebas de incorporación.
+
 ## Principios no negociables
 
 | Principio             | Aplicación                                                                                                    |
@@ -76,4 +78,5 @@ La validación local del 13 de septiembre de 2026 registró TypeScript aprobado,
 - [`PLATFORM-ROLES.md`](../PLATFORM-ROLES.md): permisos y roles de plataforma.
 - [`roadmap.md`](../roadmap.md): prioridades de producto y deuda técnica.
 - [`OPERACION-HOSTING-20-CLIENTES.md`](OPERACION-HOSTING-20-CLIENTES.md): ruta de despliegue hasta los primeros 20 clientes.
+- [`IDENTIDAD-PUBLICA-SUCURSALES.md`](IDENTIDAD-PUBLICA-SUCURSALES.md): contrato de metadata, logos, favicon, preview social y manifest por sucursal.
 - [`ARCHIVO/README.md`](../ARCHIVO/README.md): política de material histórico no operativo.
