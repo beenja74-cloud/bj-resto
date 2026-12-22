@@ -50,14 +50,14 @@ import {
   type IntentStatus,
   type PaymentTerminal,
 } from "@/lib/pos-terminals";
-import { usePos } from "@/store/pos-store";
+import { useCaja, type CajaState } from "@/modules/caja/store";
 import { useTerminals } from "@/store/terminals-store";
 import type { CashSessionState } from "@/hooks/use-cash-session";
 
 /** Estado y acciones del cobro de una mesa (panel de caja). */
 export interface CheckoutState {
-  table: ReturnType<typeof usePos.getState>["tables"][number] | undefined;
-  order: ReturnType<typeof usePos.getState>["orders"][number] | undefined;
+  table: CajaState["tables"][number] | undefined;
+  order: CajaState["orders"][number] | undefined;
   waiterName: string | null;
   /** ¿La mesa la abrió otro garzón y la está cobrando quien tiene la caja? */
   crossCharge: boolean;
@@ -178,7 +178,7 @@ export interface TerminalIntentState {
  * sub-cuentas y registro del pago. La vista sólo pinta lo que devuelve.
  */
 export function useCheckout(selectedId: string, cashSession: CashSessionState): CheckoutState {
-  const { tables, orders, pay, staff } = usePos();
+  const { tables, orders, pay, staff } = useCaja();
   const { session } = useAuth();
   const { online } = useOfflineQueue();
   const { openSession } = cashSession;

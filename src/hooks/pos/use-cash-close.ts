@@ -15,7 +15,7 @@ import {
   differenceTotal,
 } from "@/lib/cash-close";
 import { useCash } from "@/store/cash-store";
-import { usePos } from "@/store/pos-store";
+import { useGarzonaje, type GarzonajeState } from "@/modules/garzonaje/store";
 import type { PosActor } from "@/store/pos/types";
 
 interface Args {
@@ -23,7 +23,7 @@ interface Args {
   active: CashSession | null;
   summary: ReturnType<typeof summarize>;
   porRevisar: CashPayment[];
-  openTables: ReturnType<typeof usePos.getState>["tables"];
+  openTables: GarzonajeState["tables"];
 }
 
 /**
@@ -31,6 +31,7 @@ interface Args {
  * montos contados y diferencias contra lo esperado.
  */
 export function useCashClose({ actor, active, summary, porRevisar, openTables }: Args) {
+  const freeTable = useGarzonaje((s) => s.freeTable);
   const [opening, setOpening] = useState("50000");
   const [countCash, setCountCash] = useState("");
   const [countCard, setCountCard] = useState("");
@@ -80,11 +81,11 @@ export function useCashClose({ actor, active, summary, porRevisar, openTables }:
     closingNotes,
     openTables,
     async liberarMesa(tableId: string) {
-      await usePos.getState().freeTable(tableId, "Mesa abierta al intentar cerrar la caja");
+      await freeTable(tableId, "Mesa abierta al intentar cerrar la caja");
     },
     async liberarMesasAbiertas() {
       for (const table of openTables) {
-        await usePos.getState().freeTable(table.id, "Mesa abierta al intentar cerrar la caja");
+        await freeTable(table.id, "Mesa abierta al intentar cerrar la caja");
       }
     },
     async abrir() {

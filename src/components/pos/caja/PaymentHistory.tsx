@@ -6,7 +6,7 @@ import { METHOD_LABEL, chargesLabel, type PayMethod } from "@/lib/billing";
 import { dateTimeLabel, paymentsOfSession, timeLabel } from "@/lib/cash";
 import { dayKey, formatCLP } from "@/lib/pos-data";
 import { openSessionOf, useCash } from "@/store/cash-store";
-import { usePos } from "@/store/pos-store";
+import { useCaja } from "@/modules/caja/store";
 
 interface Props {
   /** Garzón con «cobrar mis mesas»: sólo sus cobros y siempre por día. */
@@ -17,7 +17,7 @@ interface Props {
 /** Historial de cobros filtrable por turno (sesión de caja) o por día. */
 export function PaymentHistory({ mine, sessionName }: Props) {
   const cash = useCash();
-  const payments = usePos((s) => s.payments);
+  const payments = useCaja((s) => s.payments);
   const { printPaid, sharePaid, anular } = usePaidReceiptActions();
 
   const [histScopeRaw, setHistScope] = useState<"turno" | "dia">("turno");

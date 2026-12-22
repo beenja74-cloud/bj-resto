@@ -9,6 +9,8 @@ import { CookingLoader } from "@/components/pos/Loaders";
 import { useAuth } from "@/lib/auth-context";
 import { formatCLP, metricsByWaiter, tipsByDay, type WaiterMetrics } from "@/lib/pos-data";
 import { usePos } from "@/store/pos-store";
+import { useCaja } from "@/modules/caja/store";
+import { useGarzonaje } from "@/modules/garzonaje/store";
 
 export const Route = createFileRoute("/garzon")({
   // Pantalla de trabajo: depende de la sesión guardada en el equipo, así que
@@ -67,16 +69,16 @@ function MetricsRow({ m }: { m: WaiterMetrics }) {
 
 function GarzonPage() {
   const { session } = useAuth();
-  const history = usePos((s) => s.history);
-  const historyLoading = usePos((s) => s.historyLoading);
-  const loadHistory = usePos((s) => s.loadHistory);
+  const history = useCaja((s) => s.history);
+  const historyLoading = useCaja((s) => s.historyLoading);
+  const loadHistory = useCaja((s) => s.loadHistory);
   const staff = usePos((s) => s.staff);
-  const tables = usePos((s) => s.tables);
+  const tables = useGarzonaje((s) => s.tables);
   const orders = usePos((s) => s.orders);
   const tickets = usePos((s) => s.tickets);
-  const payments = usePos((s) => s.payments);
-  const staffStats = usePos((s) => s.staffStats);
-  const loadStaffStats = usePos((s) => s.loadStaffStats);
+  const payments = useCaja((s) => s.payments);
+  const staffStats = useCaja((s) => s.staffStats);
+  const loadStaffStats = useCaja((s) => s.loadStaffStats);
   const [scope, setScope] = useState<"mias" | "equipo">("mias");
 
   useEffect(() => {

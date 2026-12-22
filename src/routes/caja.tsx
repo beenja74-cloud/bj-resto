@@ -14,7 +14,7 @@ import { useCheckout } from "@/hooks/use-checkout";
 import { cajaMode } from "@/lib/access";
 import { useAuth } from "@/lib/auth-context";
 import { clockLabel, formatCLP, orderTotal } from "@/lib/pos-data";
-import { usePos } from "@/store/pos-store";
+import { useCaja } from "@/modules/caja/store";
 
 export const Route = createFileRoute("/caja")({
   // Pantalla de trabajo: depende de la sesión guardada en el equipo, así que
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/caja")({
 
 function CajaPage() {
   const { mesa } = Route.useSearch();
-  const { tables, orders, payments, staff } = usePos();
+  const { tables, orders, payments, staff } = useCaja();
   const { session } = useAuth();
   const mode = cajaMode(session);
   // Los garzones sólo cobran sus propias mesas, aunque tengan caja completa.

@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { METHOD_LABEL, type PayMethod } from "@/lib/billing";
 import { formatCLP, type Payment } from "@/lib/pos-data";
 import { printReceipt, receiptDateLabel, shareReceipt, type ReceiptData } from "@/lib/receipt";
-import { usePos } from "@/store/pos-store";
+import { useCaja } from "@/modules/caja/store";
 
 /** Boleta/detalle de un cobro ya registrado. */
 export function paidReceipt(p: Payment, kind: "boleta" | "detalle"): ReceiptData {
@@ -49,7 +49,7 @@ export interface PaidReceiptActions {
 
 /** Acciones sobre un cobro registrado: imprimir, enviar y anular. */
 export function usePaidReceiptActions(): PaidReceiptActions {
-  const voidPayment = usePos((s) => s.voidPayment);
+  const voidPayment = useCaja((s) => s.voidPayment);
 
   return {
     printPaid: (p, kind) => printReceipt(paidReceipt(p, kind)),
