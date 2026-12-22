@@ -967,6 +967,16 @@ const slideLabels = [
   "Siguiente paso",
 ];
 
+const slideRoutes = [
+  "/presentacion",
+  "/elproducto",
+  "/tumarca",
+  "/como-funciona",
+  "/preguntasfrecuentes",
+  "/diferencia",
+  "/demo",
+] as const;
+
 function CreatorSignature({ compact = false }: { compact?: boolean }) {
   return (
     <a
@@ -1339,20 +1349,16 @@ export function PresentacionPage() {
             />
             BJresto
           </Link>
-          <div
-            role="tablist"
+          <nav
             aria-label="Secciones de la presentación"
             className="hidden items-center gap-2 text-[11px] font-bold xl:flex"
           >
             {slideLabels.map((label, i) => (
-              <button
+              <Link
                 key={label}
-                type="button"
-                role="tab"
-                aria-selected={i === index}
-                aria-controls={`slide-${i}`}
+                to={slideRoutes[i] as never}
                 id={`tab-${i}`}
-                onClick={() => go(i)}
+                aria-current={i === index ? "page" : undefined}
                 className={`rounded-full px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${
                   i === index
                     ? darkSlide
@@ -1364,9 +1370,9 @@ export function PresentacionPage() {
                 }`}
               >
                 {label}
-              </button>
+              </Link>
             ))}
-          </div>
+          </nav>
           <div className="flex flex-wrap justify-end gap-2">
             <EntryAccessLink />
             <Link

@@ -151,7 +151,11 @@ function DemoPage() {
       />
 
       <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-        <Link to="/demo" className="flex items-center gap-2 font-display text-lg font-bold">
+        <Link
+          to="/presentacion"
+          className="flex items-center gap-2 font-display text-lg font-bold"
+          aria-label="BJresto, volver a presentación"
+        >
           <img
             src={BJRESTO_SAAS_ISOTIPO_URL}
             {...BJRESTO_SAAS_ISOTIPO_SIZE}

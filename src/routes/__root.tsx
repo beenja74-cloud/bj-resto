@@ -90,7 +90,11 @@ function NotFoundComponent() {
   return (
     <div className="grid min-h-screen place-items-center bg-canvas px-4 text-ink">
       <div className="w-full max-w-lg rounded-3xl border-2 border-ink bg-card p-7 text-center shadow-[6px_6px_0_0_var(--color-ink)] sm:p-10">
-        <div className="mx-auto grid size-16 place-items-center overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[2px_2px_0_0_var(--color-ink)]">
+        <Link
+          to="/presentacion"
+          aria-label="BJresto, volver a presentación"
+          className="mx-auto grid size-16 place-items-center overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[2px_2px_0_0_var(--color-ink)]"
+        >
           <img
             src={BJRESTO_SAAS_ISOTIPO_URL}
             {...BJRESTO_SAAS_ISOTIPO_SIZE}
@@ -98,7 +102,7 @@ function NotFoundComponent() {
             alt="BJresto"
             className="size-full object-contain"
           />
-        </div>
+        </Link>
         <p className="mt-6 font-display text-7xl font-bold leading-none">404</p>
         <h1 className="mt-4 font-display text-2xl font-bold">No encontramos esta página.</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink/60">
