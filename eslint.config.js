@@ -62,5 +62,64 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  {
+    // Fronteras de motores (PLAN-ESCALAMIENTO-MODULAR Fase 1): domain/application
+    // no importa infraestructura; UI de un motor no importa internals de otro.
+    files: ["src/modules/**/domain/**/*.{ts,tsx}", "src/modules/**/application/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "react",
+              message: "domain/application no importa React (ui -> application -> domain).",
+            },
+            {
+              name: "zustand",
+              message:
+                "domain/application no importa Zustand; el estado vive en ui/infrastructure.",
+            },
+            {
+              name: "@/integrations/supabase/client",
+              message: "domain/application no importa Supabase; usa puertos de infrastructure.",
+            },
+            {
+              name: "@/store/pos-store",
+              message: "domain/application no importa el store monolítico usePos.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@/integrations/supabase/*"],
+              message: "domain/application no importa clientes Supabase.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/modules/garzonaje/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/modules/pedidos/**",
+                "@/modules/cocina/**",
+                "@/modules/carta/**",
+                "@/modules/caja/**",
+              ],
+              message:
+                "Un motor no importa internals de otro; coordina por fachadas/eventos tipados.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   eslintPluginPrettier,
 );

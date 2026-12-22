@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/pos/AppShell";
 import { ConfigTab } from "@/components/pos/finanzas/ConfigTab";
@@ -5,8 +6,14 @@ import { CostosTab } from "@/components/pos/finanzas/CostosTab";
 import { MargenesTab } from "@/components/pos/finanzas/MargenesTab";
 import { ProductosTab } from "@/components/pos/finanzas/ProductosTab";
 import { RangeBar } from "@/components/pos/finanzas/RangeBar";
-import { ResumenTab } from "@/components/pos/finanzas/ResumenTab";
-import { VentasTab } from "@/components/pos/finanzas/VentasTab";
+// Recharts (~943 kB) sólo se descarga al abrir Resumen/Ventas; el resto de
+// finanzas no paga ese costo en el primer paint (Fase 5 / deuda P2 bundle).
+const ResumenTab = lazy(() =>
+  import("@/components/pos/finanzas/ResumenTab").then((m) => ({ default: m.ResumenTab })),
+);
+const VentasTab = lazy(() =>
+  import("@/components/pos/finanzas/VentasTab").then((m) => ({ default: m.VentasTab })),
+);
 import { chip } from "@/components/pos/finanzas/styles";
 import { FINANCE_TABS, useFinanceReport } from "@/hooks/pos/use-finance-report";
 
@@ -63,8 +70,16 @@ function FinanzasPage() {
           {r.loading && <span className="text-[11px] text-ink/50">Actualizando…</span>}
         </div>
 
-        {r.tab === "resumen" && <ResumenTab r={r} />}
-        {r.tab === "ventas" && <VentasTab r={r} />}
+        <Suspense
+          fallback={
+            <div className="rounded-2xl border-2 border-dashed border-ink/30 p-6 text-sm text-ink/60">
+              Cargando gráficos…
+            </div>
+          }
+        >
+          {r.tab === "resumen" && <ResumenTab r={r} />}
+          {r.tab === "ventas" && <VentasTab r={r} />}
+        </Suspense>
         {r.tab === "productos" && <ProductosTab r={r} />}
         {r.tab === "margenes" && <MargenesTab r={r} />}
         {r.tab === "costos" && <CostosTab r={r} />}

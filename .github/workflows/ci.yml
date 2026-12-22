@@ -26,16 +26,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.5
+      # Gestor único: pnpm (fijado en packageManager + pnpm-lock.yaml).
+      # Corepack instala exactamente la versión declarada.
+      - name: Enable pnpm via Corepack
+        run: corepack enable && corepack prepare pnpm@11.25.0 --activate
 
-      - name: Install dependencies from bun.lock
-        run: bun install --frozen-lockfile
+      - name: Install dependencies from pnpm-lock.yaml
+        run: pnpm install --frozen-lockfile
 
       - name: Typecheck
-        run: npm run check
+        run: pnpm check
 
       # The repository has inherited formatting debt; lint every changed JS/TS file.
       - name: Lint changed JavaScript and TypeScript
@@ -57,10 +57,10 @@ jobs:
           fi | xargs -0 --no-run-if-empty ./node_modules/.bin/eslint
 
       - name: Unit tests
-        run: npm run test
+        run: pnpm test
 
       - name: Production build
-        run: npm run build
+        run: pnpm build
 
       - name: Verify offline service worker output
         run: test -s .output/public/sw.js
@@ -69,7 +69,7 @@ jobs:
         run: node scripts/sync-cloudflare-pwa-assets.mjs --verify-only
 
       - name: Scan client bundle for server secrets
-        run: npm run security:scan-client
+        run: pnpm security:scan-client
 
       - name: Check Supabase smoke configuration
         id: supabase-smoke
@@ -86,4 +86,4 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
-        run: npm run verify:supabase
+        run: pnpm verify:supabase

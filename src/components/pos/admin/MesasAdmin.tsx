@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { BusyButton } from "@/components/pos/Loaders";
 import { useMesasSelfservice } from "@/hooks/pos/use-mesas-selfservice";
-import { usePos } from "@/store/pos-store";
+import { useGarzonaje } from "@/modules/garzonaje/store";
 import { TABLE_COLORS } from "@/lib/pos-data";
 
 /* ================================================================
@@ -20,7 +20,7 @@ export function MesasAdmin() {
     deleteTable,
     load,
     loaded,
-  } = usePos();
+  } = useGarzonaje();
 
   const [name, setName] = useState("");
   const [count, setCount] = useState(6);

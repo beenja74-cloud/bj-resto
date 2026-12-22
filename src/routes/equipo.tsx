@@ -1,5 +1,5 @@
 import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertTriangle,
@@ -38,22 +38,81 @@ import {
 } from "@/components/brand-assets";
 import { supabase } from "@/integrations/supabase/client";
 import { calcularResumen, ResumenSaas } from "@/components/pos/saas/ResumenSaas";
-import { EquipoSucursal } from "@/components/pos/saas/EquipoSucursal";
-import { JefesSucursal } from "@/components/pos/saas/JefesSucursal";
-import { RegistrosSaas } from "@/components/pos/saas/RegistrosSaas";
-import { DemosPanel } from "@/components/pos/saas/DemosPanel";
-import { ColaboracionesPanel } from "@/components/pos/saas/ColaboracionesPanel";
-import { CuentasPanel } from "@/components/pos/saas/CuentasPanel";
-import { PortadaPanel } from "@/components/pos/saas/PortadaPanel";
-import { MarcaPanel } from "@/components/pos/saas/MarcaPanel";
-import { ClientesSaasPanel } from "@/components/pos/saas/ClientesSaasPanel";
-import { IngresosSaasPanel } from "@/components/pos/saas/IngresosSaasPanel";
-import { AccesosSucursal } from "@/components/pos/saas/AccesosSucursal";
-import { EnlacesSucursal } from "@/components/pos/saas/EnlacesSucursal";
-import { CartaPersonalizacionPanel } from "@/components/pos/saas/CartaPersonalizacionPanel";
-import { SecurityAlertsPanel } from "@/components/pos/saas/SecurityAlertsPanel";
-import { QaAccessViewer } from "@/components/pos/saas/QaAccessViewer";
-import { NuevoCliente } from "@/components/pos/saas/NuevoCliente";
+
+// Paneles SaaS secundarios: chunk propio por pestaña. La pestaña inicial
+// ("locales") ya no descarga los 17 paneles (equipo 287 kB -> chunks por tab).
+const EquipoSucursal = lazy(() =>
+  import("@/components/pos/saas/EquipoSucursal").then((m) => ({ default: m.EquipoSucursal })),
+);
+const JefesSucursal = lazy(() =>
+  import("@/components/pos/saas/JefesSucursal").then((m) => ({ default: m.JefesSucursal })),
+);
+const RegistrosSaas = lazy(() =>
+  import("@/components/pos/saas/RegistrosSaas").then((m) => ({ default: m.RegistrosSaas })),
+);
+const DemosPanel = lazy(() =>
+  import("@/components/pos/saas/DemosPanel").then((m) => ({ default: m.DemosPanel })),
+);
+const ColaboracionesPanel = lazy(() =>
+  import("@/components/pos/saas/ColaboracionesPanel").then((m) => ({
+    default: m.ColaboracionesPanel,
+  })),
+);
+const CuentasPanel = lazy(() =>
+  import("@/components/pos/saas/CuentasPanel").then((m) => ({ default: m.CuentasPanel })),
+);
+const PortadaPanel = lazy(() =>
+  import("@/components/pos/saas/PortadaPanel").then((m) => ({ default: m.PortadaPanel })),
+);
+const MarcaPanel = lazy(() =>
+  import("@/components/pos/saas/MarcaPanel").then((m) => ({ default: m.MarcaPanel })),
+);
+const ClientesSaasPanel = lazy(() =>
+  import("@/components/pos/saas/ClientesSaasPanel").then((m) => ({
+    default: m.ClientesSaasPanel,
+  })),
+);
+const IngresosSaasPanel = lazy(() =>
+  import("@/components/pos/saas/IngresosSaasPanel").then((m) => ({
+    default: m.IngresosSaasPanel,
+  })),
+);
+const AccesosSucursal = lazy(() =>
+  import("@/components/pos/saas/AccesosSucursal").then((m) => ({
+    default: m.AccesosSucursal,
+  })),
+);
+const EnlacesSucursal = lazy(() =>
+  import("@/components/pos/saas/EnlacesSucursal").then((m) => ({
+    default: m.EnlacesSucursal,
+  })),
+);
+const CartaPersonalizacionPanel = lazy(() =>
+  import("@/components/pos/saas/CartaPersonalizacionPanel").then((m) => ({
+    default: m.CartaPersonalizacionPanel,
+  })),
+);
+const SecurityAlertsPanel = lazy(() =>
+  import("@/components/pos/saas/SecurityAlertsPanel").then((m) => ({
+    default: m.SecurityAlertsPanel,
+  })),
+);
+const QaAccessViewer = lazy(() =>
+  import("@/components/pos/saas/QaAccessViewer").then((m) => ({
+    default: m.QaAccessViewer,
+  })),
+);
+const NuevoCliente = lazy(() =>
+  import("@/components/pos/saas/NuevoCliente").then((m) => ({ default: m.NuevoCliente })),
+);
+
+function PanelFallback() {
+  return (
+    <div className="rounded-2xl border-2 border-dashed border-ink/30 p-6 text-sm text-ink/60">
+      Cargando panel…
+    </div>
+  );
+}
 import { CookingLoader, LoadingBar, SyncOverlay, TabSkeleton } from "@/components/pos/Loaders";
 import { SkinPicker } from "@/components/pos/SkinPicker";
 import { ThemeToggle } from "@/components/pos/ThemeToggle";
@@ -704,11 +763,13 @@ function Tarjeta({
             </button>
           </div>
 
-          <CartaPersonalizacionPanel
-            sucursalId={s.id}
-            sucursal={`${s.restaurante} · ${s.nombre}`}
-            diaPagado={s.dia_pagado}
-          />
+          <Suspense fallback={<PanelFallback />}>
+            <CartaPersonalizacionPanel
+              sucursalId={s.id}
+              sucursal={`${s.restaurante} · ${s.nombre}`}
+              diaPagado={s.dia_pagado}
+            />
+          </Suspense>
 
           <p className="text-[11px] text-ink/60">
             Cobrado ${s.total_cobrado.toLocaleString("es-CL")} · {s.dias_regalados} días regalados
@@ -762,7 +823,11 @@ function Tarjeta({
       )}
 
       {/* Enlaces listos (carta, personal, cocina, caja y panel del jefe). */}
-      {enlaces && <EnlacesSucursal slug={s.slug} nombre={`${s.restaurante} · ${s.nombre}`} />}
+      {enlaces && (
+        <Suspense fallback={<PanelFallback />}>
+          <EnlacesSucursal slug={s.slug} nombre={`${s.restaurante} · ${s.nombre}`} />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -1026,25 +1091,31 @@ function EquipoYAccesos({
         <p className="flex items-center gap-2 font-display font-semibold">
           <Users className="size-4" aria-hidden /> Equipo y plan
         </p>
-        <EquipoSucursal s={s} onChange={onChange} />
+        <Suspense fallback={<PanelFallback />}>
+          <EquipoSucursal s={s} onChange={onChange} />
+        </Suspense>
       </div>
 
       <div className={`${card} space-y-1`}>
         <p className="flex items-center gap-2 font-display font-semibold">
           <Crown className="size-4" aria-hidden /> Jefes del local
         </p>
-        <JefesSucursal s={s} sucursales={sucursales} onChange={onChange} />
+        <Suspense fallback={<PanelFallback />}>
+          <JefesSucursal s={s} sucursales={sucursales} onChange={onChange} />
+        </Suspense>
       </div>
 
       <div className={`${card} space-y-1`}>
         <p className="flex items-center gap-2 font-display font-semibold">
           <KeyRound className="size-4" aria-hidden /> Claves de entrada
         </p>
-        <AccesosSucursal
-          sucursalId={s.id}
-          nombre={`${s.restaurante} · ${s.nombre}`}
-          puedeEditar={rangoRol(rol) >= 2}
-        />
+        <Suspense fallback={<PanelFallback />}>
+          <AccesosSucursal
+            sucursalId={s.id}
+            nombre={`${s.restaurante} · ${s.nombre}`}
+            puedeEditar={rangoRol(rol) >= 2}
+          />
+        </Suspense>
       </div>
     </div>
   );
@@ -1278,32 +1349,44 @@ function SaasPanel() {
       )}
 
       {pestana === "equipo" && (
-        <EquipoYAccesos
-          sucursales={filas}
-          rol={rol}
-          elegida={sucursalEquipo}
-          onElegir={setSucursalEquipo}
-          onChange={() => void cargar()}
-        />
+        <Suspense fallback={<PanelFallback />}>
+          <EquipoYAccesos
+            sucursales={filas}
+            rol={rol}
+            elegida={sucursalEquipo}
+            onElegir={setSucursalEquipo}
+            onChange={() => void cargar()}
+          />
+        </Suspense>
       )}
 
-      {pestana === "demos" && <DemosPanel onChanged={() => void cargar(true)} />}
-      {pestana === "colaboraciones" && <ColaboracionesPanel />}
-      {pestana === "portada" && <PortadaPanel />}
-      {pestana === "marca" && <MarcaPanel />}
-      {pestana === "clientes" && <ClientesSaasPanel />}
-      {pestana === "ingresos" && <IngresosSaasPanel />}
-      {pestana === "cuentas" && <CuentasPanel rol={rol} sucursales={filas} />}
+      <Suspense fallback={<PanelFallback />}>
+        {pestana === "demos" && <DemosPanel onChanged={() => void cargar(true)} />}
+        {pestana === "colaboraciones" && <ColaboracionesPanel />}
+        {pestana === "portada" && <PortadaPanel />}
+        {pestana === "marca" && <MarcaPanel />}
+        {pestana === "clientes" && <ClientesSaasPanel />}
+        {pestana === "ingresos" && <IngresosSaasPanel />}
+        {pestana === "cuentas" && <CuentasPanel rol={rol} sucursales={filas} />}
+      </Suspense>
       {pestana === "qa" &&
         (rol === "superadmin" ? (
-          <QaAccessViewer sucursales={filas} />
+          <Suspense fallback={<PanelFallback />}>
+            <QaAccessViewer sucursales={filas} />
+          </Suspense>
         ) : (
           <div className={card}>Sólo el DevTeam superadmin puede consultar el visualizador QA.</div>
         ))}
-      {pestana === "registros" && <RegistrosSaas sucursales={filas} />}
+      {pestana === "registros" && (
+        <Suspense fallback={<PanelFallback />}>
+          <RegistrosSaas sucursales={filas} />
+        </Suspense>
+      )}
       {pestana === "seguridad" &&
         (rol === "superadmin" ? (
-          <SecurityAlertsPanel />
+          <Suspense fallback={<PanelFallback />}>
+            <SecurityAlertsPanel />
+          </Suspense>
         ) : (
           <div className={card}>
             Sólo el DevTeam superadmin puede consultar alertas de seguridad.
@@ -1362,7 +1445,9 @@ function SaasPanel() {
               )}
             </button>
             <span className="shrink-0">
-              <NuevoCliente filas={filas} onDone={() => void cargar()} />
+              <Suspense fallback={<PanelFallback />}>
+                <NuevoCliente filas={filas} onDone={() => void cargar()} />
+              </Suspense>
             </span>
           </div>
 

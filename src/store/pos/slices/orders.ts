@@ -201,8 +201,8 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
   removeLine: async (tableId, lineId, reason) => {
     const motivo = (reason ?? "").trim();
     if (!motivo) throw new Error("Eliminar una línea requiere un motivo");
-    const queued = () =>
-      enqueueOp({
+    const queued = async () =>
+      await enqueueOp({
         kind: "rpc",
         payload: {
           fn: "pos_remove_order_line",
@@ -214,7 +214,7 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
 
     if (isOffline()) {
       // Sin internet la línea se quita en pantalla y el motivo viaja después.
-      queued();
+      await queued();
     } else {
       const res = await supabase.rpc("pos_remove_order_line", {
         p_token: getPosToken(),
@@ -223,7 +223,7 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
       });
       if (res.error && isNetworkFailure(res.error)) {
         reportNetwork(false);
-        queued();
+        await queued();
       } else {
         failPos(res.error);
       }

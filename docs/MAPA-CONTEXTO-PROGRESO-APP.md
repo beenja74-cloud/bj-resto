@@ -56,3 +56,8 @@ Una diferencia histórica entre evidencia de cocina y cuenta de un pedido ya pag
 2. No guardar aquí IDs de pedidos, sucursales, clientes, cuentas, importes, credenciales, PIN ni datos personales.
 3. Antes de actuar, volver a inspeccionar la versión desplegada y Supabase; una nota fechada no demuestra el estado actual.
 4. Al cerrar un cambio, anotar migración/commit, pruebas y pendientes sin afirmar que una operación está corregida si sólo se auditó.
+
+
+## Actualización 22-12-2026 — motores de escalamiento (~45 %)
+
+Rama `feat/motores-escalamiento-20261222`. Avance de código del plan modular ~45 %: Fases 0–1 con evidencia (línea base, contratos Zod, fronteras ESLint), Fase 2 iniciada (piloto garzonaje con selector Zustand y `MesasAdmin` migrado), Fase 3 avanzada (coordinador offline genérico + cola real v4 con persist-before-reflect), Fase 4 avanzada (adaptador de garzonaje), Fase 5 iniciada (servicios pedidos/cocina/carta con aislamiento probado). Fases 6–8 pendientes. Deuda local saldada: lockfile único pnpm y CI en Corepack, `Suspense` completos en `equipo.tsx`, lazy de gráficos en `finanzas.tsx` (ruta `equipo` ~287 kB → ~68 kB). Bloqueos externos sin cambios: staging/RLS/E2E/pagos/backups/CI real en GitHub. Detalle y evidencia en `docs/PLAN-ESCALAMIENTO-MODULAR.md` y sección 11 de `DEUDA-HISTORICA-INFORME.md`.

@@ -44,14 +44,15 @@ Para cualquier agente, `entryDestination()` es la única fuente para continuar d
 ## Verificación local
 
 ```sh
-bun install --frozen-lockfile
-npm run test
-npm run check
-npm run lint
-npm run build
+corepack enable && corepack prepare pnpm@11.25.0 --activate
+pnpm install --frozen-lockfile
+pnpm test
+pnpm check
+pnpm lint
+pnpm build
 ```
 
-El repositorio versiona `bun.lock`; CI instala con Bun 1.4.5 y ejecuta los scripts con Node 22. El lint global conserva deuda histórica de formato, por lo que CI verifica con ESLint los archivos JS/TS modificados sin reformatear archivos ajenos al cambio.
+El repositorio versiona un solo lockfile, `pnpm-lock.yaml`, y la versión de pnpm queda fijada en `packageManager` (`pnpm@11.25.0`). CI instala con Corepack + `pnpm install --frozen-lockfile` y ejecuta los scripts con Node 22. El lint global conserva deuda histórica de formato, por lo que CI verifica con ESLint los archivos JS/TS modificados sin reformatear archivos ajenos al cambio.
 
 ```sh
 node scripts/verify-supabase-layout.mjs

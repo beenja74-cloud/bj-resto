@@ -22,12 +22,13 @@ import { kvGet, kvSet } from "@/lib/kv";
 import { getPosToken } from "@/lib/pos-session";
 import { createConnectionProbe } from "@/lib/connection-probe";
 import { resolvePosScope, type PosScope } from "@/lib/tenant/pos-scope";
+import { backoffWithJitter, motorForKind, type OfflineMotor } from "@/contracts/offline";
 
 import { sucursalSlug } from "@/lib/sucursal";
 import { tenantKey } from "@/lib/tenant-storage";
 
 const QUEUE_KEY = () => tenantKey("orderly-offline-queue");
-const QUEUE_VERSION = 3;
+const QUEUE_VERSION = 4;
 
 export interface KitchenOpPayload {
   /** Filas listas para insertar en kitchen_tickets. */
@@ -107,7 +108,13 @@ export type OpBody =
   | { kind: "rpc"; payload: RpcOpPayload };
 
 export type QueuedOp = {
+  /** Alias de `commandId` del envelope (compatibilidad con consumidores actuales). */
   id: string;
+  /** UUID estable del comando en el coordinador común (Fase 3). */
+  commandId: string;
+  schemaVersion: number;
+  motor: OfflineMotor;
+  idempotencyKey?: string | undefined;
   at: number;
   /** Contexto capturado al crear la operación; nunca se reenvía a otro local. */
   sucursalSlug: string | null;
@@ -143,13 +150,6 @@ function emit() {
   for (const l of listeners) l();
 }
 
-function persist() {
-  if (typeof window === "undefined") return;
-  // IndexedDB: no bloquea el pintado y aguanta un corte largo con muchas
-  // comandas y cobros en cola (localStorage se llenaba a los pocos MB).
-  void kvSet(QUEUE_KEY(), { v: QUEUE_VERSION, ops: state.ops });
-}
-
 async function restore() {
   if (typeof window === "undefined") return;
   try {
@@ -160,6 +160,13 @@ async function restore() {
       ...state,
       ops: parsed.ops.map((o) => ({
         ...o,
+        // Envelope Fase 3: los comandos v3 se hidratan sin perder payload ni
+        // contexto capturado; el drenaje sigue bloqueando si cambió el scope.
+        commandId: o.commandId ?? o.id,
+        schemaVersion: o.schemaVersion ?? 1,
+        motor: o.motor ?? motorForKind(o.kind),
+        idempotencyKey:
+          o.idempotencyKey ?? (o.kind === "checkout" ? o.payload.idempotencyKey : undefined),
         // Las colas v2 ya estaban aisladas por tenantKey; al migrarlas se fija
         // explícitamente ese mismo contexto para conservar operaciones válidas.
         sucursalSlug: o.sucursalSlug ?? actual,
@@ -303,42 +310,115 @@ export function newLocalId(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+/**
+ * Lease de drenaje entre pestañas (Fase 3): dos pestañas del mismo equipo no
+ * deben reenviar la misma cola a la vez. Vive en localStorage con expiración
+ * corta; si una pestaña muere drenando, la siguiente toma el relevo sola.
+ * Limitación honesta: getItem/setItem de localStorage NO es una operación
+ * atómica entre pestañas, así que dos pestañas que lean "sin dueño" en el
+ * mismo instante podrían drenar en paralelo. El efecto "una vez" NO depende
+ * de esto: lo garantiza la idempotencia del servidor (pos_checkout /
+ * pos_order_line_create con clave estable). El lease sólo evita trabajo
+ * duplicado y carreras de UI en el caso común.
+ */
+const LEASE_KEY = "orderly-offline-lease";
+const LEASE_TTL_MS = 15_000;
+const leaseOwner =
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `lease-${Date.now()}`;
+
+function tryAcquireDrainLease(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const now = Date.now();
+    const raw = window.localStorage.getItem(LEASE_KEY);
+    const current = raw ? (JSON.parse(raw) as { owner?: string; until?: number }) : null;
+    if (current?.owner === leaseOwner) {
+      window.localStorage.setItem(
+        LEASE_KEY,
+        JSON.stringify({ owner: leaseOwner, until: now + LEASE_TTL_MS }),
+      );
+      return true;
+    }
+    if (current && typeof current.until === "number" && current.until > now) return false;
+    window.localStorage.setItem(
+      LEASE_KEY,
+      JSON.stringify({ owner: leaseOwner, until: now + LEASE_TTL_MS }),
+    );
+    return true;
+  } catch {
+    return true; // Sin storage disponible se drena igual (la idempotencia manda).
+  }
+}
+
+function releaseDrainLease(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = window.localStorage.getItem(LEASE_KEY);
+    const current = raw ? (JSON.parse(raw) as { owner?: string }) : null;
+    if (current?.owner === leaseOwner) window.localStorage.removeItem(LEASE_KEY);
+  } catch {
+    /* nada que hacer */
+  }
+}
+
 /** Encola una operación y devuelve su identificador local. */
-export function enqueueOp(op: OpBody, validatedSucursalSlug?: string | null): string {
+export async function enqueueOp(
+  op: OpBody,
+  validatedSucursalSlug?: string | null,
+): Promise<string> {
   const id = newId();
-  setState({
-    ops: [
-      ...state.ops,
-      {
-        id,
-        at: Date.now(),
-        sucursalSlug: validatedSucursalSlug === undefined ? sucursalSlug() : validatedSucursalSlug,
-        tries: 0,
-        lastError: null,
-        nextTry: 0,
-        blocked: false,
-        ...op,
-      },
-    ],
-  });
-  persist();
+  const slug = validatedSucursalSlug === undefined ? sucursalSlug() : validatedSucursalSlug;
+  const queued: QueuedOp = {
+    id,
+    commandId: id,
+    schemaVersion: 1,
+    motor: motorForKind(op.kind),
+    idempotencyKey: op.kind === "checkout" ? op.payload.idempotencyKey : undefined,
+    at: Date.now(),
+    sucursalSlug: slug,
+    tries: 0,
+    lastError: null,
+    nextTry: 0,
+    blocked: false,
+    ...op,
+  };
+  // Fase 3: persistir ANTES de reflejar. Se persiste el snapshot completo y
+  // sólo entonces se emite el nuevo estado a la UI. Si kvSet rechaza, el
+  // comando NO aparece como pendiente: nunca se muestra trabajo que no
+  // sobrevivió a un reinicio.
+  const nextOps = [...state.ops, queued];
+  await persistOps(nextOps);
+  setState({ ops: nextOps });
   return id;
 }
 
+/**
+ * Persistencia inmediata de un snapshot (IndexedDB vía kvSet: no bloquea el
+ * pintado y aguanta un corte largo con muchas comandas y cobros en cola).
+ * Único camino de persistencia: quien muta la cola hace `await persistOps`
+ * ANTES de emitir el nuevo estado (persist-before-reflect, Fase 3).
+ */
+function persistOps(ops: QueuedOp[]): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  return kvSet(QUEUE_KEY(), { v: QUEUE_VERSION, ops });
+}
+
 /** Descarta una operación bloqueada (la caja decidió resolverla a mano). */
-export function discardOp(id: string) {
-  setState({ ops: state.ops.filter((o) => o.id !== id) });
-  persist();
+export async function discardOp(id: string): Promise<void> {
+  const next = state.ops.filter((o) => o.id !== id);
+  await persistOps(next);
+  setState({ ops: next });
 }
 
 /** Vuelve a habilitar el reintento de una operación bloqueada. */
-export function retryOp(id: string) {
-  setState({
-    ops: state.ops.map((o) =>
-      o.id === id ? { ...o, blocked: false, lastError: null, nextTry: 0 } : o,
-    ),
-  });
-  persist();
+export async function retryOp(id: string): Promise<void> {
+  const next = state.ops.map((o) =>
+    o.id === id ? { ...o, blocked: false, lastError: null, nextTry: 0 } : o,
+  );
+  await persistOps(next);
+  setState({ ops: next });
   void flushQueue();
 }
 
@@ -559,7 +639,7 @@ export async function runOrQueueWithResult(
   op: OpBody,
 ): Promise<{ status: "sent"; data: unknown } | { status: "queued" }> {
   if (isOffline()) {
-    enqueueOp(op);
+    await enqueueOp(op);
     return { status: "queued" };
   }
   let validatedSucursalSlug: string | null = null;
@@ -576,7 +656,7 @@ export async function runOrQueueWithResult(
   } catch (e) {
     if (!isNetworkFailure(e)) throw e;
     reportNetwork(false);
-    enqueueOp(op, validatedSucursalSlug);
+    await enqueueOp(op, validatedSucursalSlug);
     return { status: "queued" };
   }
 }
@@ -589,11 +669,6 @@ export function setOfflineSyncHandler(fn: (() => void) | null) {
   onSynced = fn;
 }
 
-/** Espera creciente entre reintentos: 5 s, 10 s, 20 s… hasta 2 minutos. */
-function backoff(tries: number): number {
-  return Math.min(120000, 5000 * 2 ** Math.max(0, tries - 1));
-}
-
 /**
  * Intenta enviar todo lo pendiente. Se detiene ante cualquier fallo para no
  * saltarse una operación de la que dependan las siguientes (por ejemplo, una
@@ -602,6 +677,9 @@ function backoff(tries: number): number {
 export async function flushQueue(): Promise<void> {
   if (flushing) return;
   if (typeof window === "undefined") return;
+  // Fase 3: una sola pestaña drena a la vez (lease). Si otra pestaña drena,
+  // esta salida no hace nada: la idempotencia del servidor cubre el resto.
+  if (!tryAcquireDrainLease()) return;
   const now = Date.now();
   const pending = state.ops.filter((o) => !o.blocked && o.nextTry <= now);
   if (pending.length === 0) return;
@@ -615,43 +693,42 @@ export async function flushQueue(): Promise<void> {
       try {
         const scope = await resolvePosScope();
         if (!queueContextMatches(op.sucursalSlug, scope.sucursalSlug)) {
-          setState({
-            ops: state.ops.map((o) =>
-              o.id === op.id
-                ? {
-                    ...o,
-                    blocked: true,
-                    lastError:
-                      "El scope operativo del servidor cambió; revisar esta operación en su sucursal original",
-                  }
-                : o,
-            ),
-          });
-          persist();
+          const scopeBlocked = state.ops.map((o) =>
+            o.id === op.id
+              ? {
+                  ...o,
+                  blocked: true,
+                  lastError:
+                    "El scope operativo del servidor cambió; revisar esta operación en su sucursal original",
+                }
+              : o,
+          );
+          await persistOps(scopeBlocked);
+          setState({ ops: scopeBlocked });
           continue;
         }
         await runOp(op, scope);
-        setState({ ops: state.ops.filter((o) => o.id !== op.id) });
-        persist();
+        const afterSent = state.ops.filter((o) => o.id !== op.id);
+        await persistOps(afterSent);
+        setState({ ops: afterSent });
         sent += 1;
         reportNetwork(true);
       } catch (e) {
         const message = e instanceof Error ? e.message : "Error desconocido";
         const network = isNetworkFailure(e);
-        setState({
-          ops: state.ops.map((o) =>
-            o.id === op.id
-              ? {
-                  ...o,
-                  tries: o.tries + 1,
-                  lastError: message,
-                  blocked: !network,
-                  nextTry: network ? Date.now() + backoff(o.tries + 1) : 0,
-                }
-              : o,
-          ),
-        });
-        persist();
+        const afterFail = state.ops.map((o) =>
+          o.id === op.id
+            ? {
+                ...o,
+                tries: o.tries + 1,
+                lastError: message,
+                blocked: !network,
+                nextTry: network ? Date.now() + backoffWithJitter(o.tries + 1) : 0,
+              }
+            : o,
+        );
+        await persistOps(afterFail);
+        setState({ ops: afterFail });
         // No se adelantan operaciones dependientes tras ningún error. Los
         // rechazos quedan bloqueados para revisión humana y no habilitan una
         // comanda o un cobro posterior que dependa de ellos.
@@ -663,6 +740,7 @@ export async function flushQueue(): Promise<void> {
     }
   } finally {
     flushing = false;
+    releaseDrainLease();
     setState({ syncing: false, lastSyncAt: sent > 0 ? Date.now() : state.lastSyncAt });
     if (sent > 0) onSynced?.();
   }

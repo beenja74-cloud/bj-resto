@@ -80,7 +80,7 @@ export const createPaymentsSlice: PosSlice<PaymentsSlice> = (set, get) => ({
      * confirmar el comprobante en el cierre, no dejarlo a la cola en silencio.
      */
     const electronico = hasElectronicCharge(charges);
-    const payOffline = (): Payment => {
+    const payOffline = async (): Promise<Payment> => {
       const baseNote = extra?.note ?? null;
       const note = electronico
         ? [baseNote, `${REVIEW_TAG}: cobro electrónico sin conexión, confirmar comprobante`]
@@ -88,7 +88,7 @@ export const createPaymentsSlice: PosSlice<PaymentsSlice> = (set, get) => ({
             .join(" | ")
         : baseNote;
       const sesionAbierta = useCash.getState().sessions.find((s) => s.status === "abierta");
-      enqueueOp({
+      await enqueueOp({
         kind: "checkout",
         payload: {
           tableId,

@@ -9,7 +9,7 @@
     "security:scan-client": "node scripts/verify-client-secrets.mjs",
     "build:dev": "vite build --mode development && node scripts/sync-cloudflare-pwa-assets.mjs",
     "preview": "cf dev",
-    "deploy": "npm run build && cf deploy --prebuilt",
+    "deploy": "pnpm build && cf deploy --prebuilt",
     "cf-typegen": "cf workers types",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -32,7 +32,9 @@
     "qa:cleanup-inventory-suppliers": "node scripts/cleanup-inventory-suppliers-qa.mjs",
     "verify:supabase": "node scripts/verify-supabase-connection.mjs",
     "check": "tsc --noEmit",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:engines": "vitest run src/contracts src/platform/offline src/lib/services src/modules",
+    "verify:boundaries": "eslint src/modules src/contracts src/platform"
   },
   "overrides": {
     "rolldown": "1.2.1"
@@ -119,5 +121,6 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0",
     "vite": "8.1.5"
-  }
+  },
+  "packageManager": "pnpm@11.25.0"
 }

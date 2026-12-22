@@ -122,3 +122,22 @@ Se revisaron los fotogramas del panel de Supabase y se aplicaron parches no dest
 | Validación local                   | Pendiente              | Este checkout no tiene `node_modules`; ejecutar CI/staging con instalación congelada.                                                             |
 
 Migraciones remotas de esta fase: `autoservicio_rpc_tenant_session_guards`, `consolidate_pos_core_permissive_rls`, `consolidate_remaining_permissive_rls`, `omit_internal_objects_from_pg_graphql`, `revoke_unused_pos_helper_execute`, `drop_exact_duplicate_indexes_and_internal_theme_helper` y `finish_duplicate_index_and_theme_helper_revoke`.
+
+
+## 11. Actualización — motores de escalamiento (22-12-2026)
+
+Rama `feat/motores-escalamiento-20261222` (sin commit al momento de este informe). **Avance global de código del plan de escalamiento: ~45 %** (detalle por fase en `docs/PLAN-ESCALAMIENTO-MODULAR.md`). Esta sección salda la deuda **local** de la refactorización; no declara saldada la deuda externa de staging, que sigue bloqueada.
+
+| Deuda local | Estado | Evidencia |
+| --- | --- | --- |
+| Tres lockfiles en conflicto (`bun.lock`, `package-lock.json`, `pnpm-lock.yaml` desincronizado) | **Saldada** | `pnpm-lock.yaml` regenerado y sincronizado con `package.json`; eliminados `bun.lock`, `package-lock.json` y `bunfig.toml`; gestor único fijado en `packageManager: pnpm@11.25.0`; CI migrado a Corepack + `pnpm install --frozen-lockfile` (`.github/workflows/ci.yml`); guías `CONTEXTO-AGENTES.md`, `README.md`, `ONBOARDING-DESARROLLADOR.md` y `docs/PRODUCCION-OPERACION.md` alineadas a pnpm. `pnpm install --frozen-lockfile` verificado en local. |
+| Contratos POS sin validación runtime | **Saldada** | `src/contracts/pos.ts` y `src/contracts/offline.ts` (Zod, firmas RPC reales de migraciones) con tests en `src/contracts/offline.test.ts`. |
+| Fronteras entre motores sin enforcement | **Parcial** | Reglas ESLint `no-restricted-imports` en `eslint.config.js` para `domain`/`application` y para garzonaje; scripts `pnpm verify:boundaries` y `pnpm test:engines`. Falta endurecer fronteras de UI entre motores. |
+| Persistencia offline que emitía antes de guardar | **Saldada** | Cola real (`src/lib/offline-queue.ts`) con `await persistOps` antes de emitir en enqueue/discard/retry/drenaje; callers async en slices de cocina/pedidos/pagos y `OfflineBar`; coordinador genérico en `src/platform/offline/coordinator.ts` con tests de persist-before-reflect, lease, scope A→B y migración v3→v4. El lease entre pestañas queda documentado como no atómico: la garantía fuerte es la idempotencia del servidor. |
+| Paneles SaaS y gráficos en el bundle inicial | **Parcial** | Lazy por pestaña en `equipo.tsx` con todos los `Suspense` presentes (incluidos `Tarjeta` y `EquipoYAccesos`) y lazy de Resumen/Ventas en `finanzas.tsx`. Build 22-12-2026: ruta `equipo` ~68 kB (antes ~287 kB); PieChart/BarChart, jsPDF (~635 kB) y html2canvas (~318 kB) siguen grandes y quedan como deuda P2 explícita. |
+| Servicios de pedidos/cocina/carta inexistentes | **Parcial** | `pedido-service.ts`, `cocina-service.ts` y `carta-service.ts` registrados en `createServices` con tests de aislamiento tenant/sucursal y fail-closed (`motores-services.test.ts`). Falta migrar los flujos de UI completos. |
+| Piloto de estado por motor | **Parcial** | `src/modules/garzonaje/store.ts` (selector Zustand real + factory por scope) y `MesasAdmin` migrado. Quedan ~26 consumidores de `usePos` por migrar. |
+
+Validación local de esta entrega: `pnpm check` OK; `pnpm test` 328 tests Vitest (58 archivos) + 6 tests Node OK; lint de archivos modificados OK; verificadores `test:scale`, `test:outbox-worker`, `test:phase3` y `security:verify` OK; `pnpm build` OK (PWA 236 entradas precacheadas).
+
+**Sigue bloqueado externamente (no saldado):** ejecución real del workflow de CI en GitHub, staging con pruebas negativas RLS/E2E de dos tenants/sucursales, pagos/webhooks reales con proveedor, backups/restore probado, MFA/Password Protection y observabilidad. Sin esa evidencia no se declara apto para go-live.
