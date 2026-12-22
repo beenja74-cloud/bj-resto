@@ -4194,6 +4194,12 @@ main > :not(.landing-backdrop):not(.absolute) {
   background: var(--card);
 }
 
+@media (min-width: 1280px) {
+  .presentation-mobile-toggle {
+    display: none;
+  }
+}
+
 .presentation-demo-short {
   display: none;
 }
