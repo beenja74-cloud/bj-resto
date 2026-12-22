@@ -357,6 +357,7 @@ const runLoadFactory =
             .eq("tenant_id", scope.tenantId)
             .eq("sucursal_id", scope.sucursalId)
             .in("order_id", openIds)
+            .is("annulled_at", null)
             .order("created_at")
         : { data: [] as DbRow[], error: null };
       if (!isCurrentContext()) return;

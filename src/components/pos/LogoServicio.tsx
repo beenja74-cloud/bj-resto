@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { LEGACY_CORPORATE_LOGO_URL } from "@/components/brand-assets";
+import { BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
 import { useMarca } from "@/lib/use-marca";
 
 /**
  * Logo configurable para accesos y operación con contexto de sucursal.
- * Si no hay marca configurada, conserva el fallback corporativo legado.
- * Las páginas públicas de producto BJresto deben usar sus assets propios.
+ * Si no hay marca configurada, usa el isotipo versionado de BJresto.
+ * Las marcas personalizadas de sucursal mantienen prioridad.
  */
 export function LogoServicio({
   className = "size-10 text-lg",
@@ -19,7 +19,7 @@ export function LogoServicio({
   const marca = useMarca();
   const [falla, setFalla] = useState(false);
 
-  const logoUrl = marca.logoUrl || LEGACY_CORPORATE_LOGO_URL;
+  const logoUrl = marca.logoUrl || BJRESTO_SAAS_ISOTIPO_URL;
 
   if (logoUrl && !falla) {
     return (
@@ -34,7 +34,7 @@ export function LogoServicio({
 
   return (
     <img
-      src={LEGACY_CORPORATE_LOGO_URL}
+      src={BJRESTO_SAAS_ISOTIPO_URL}
       alt={alt}
       className={`shrink-0 rounded-xl border-2 border-ink bg-card object-contain ${className}`}
     />

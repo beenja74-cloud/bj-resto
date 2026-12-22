@@ -63,8 +63,8 @@ export interface CheckoutState {
   crossCharge: boolean;
   cashierName: string | null;
   /** A quién se le acredita la propina cuando el cobro es cruzado. */
-  tipTo: "garzon" | "cajero" | "mitad" | null;
-  setTipTo: (v: "garzon" | "cajero" | "mitad") => void;
+  tipTo: "garzon" | "cajero" | "mitad" | "sin_asignar" | null;
+  setTipTo: (v: "garzon" | "cajero" | "mitad" | "sin_asignar") => void;
   subtotal: number;
   totals: BillTotals;
   pendiente: number;
@@ -192,7 +192,7 @@ export function useCheckout(selectedId: string, cashSession: CashSessionState): 
   const [received, setReceived] = useState(0);
   const [note, setNote] = useState("");
   const [lastPayment, setLastPayment] = useState<Payment | null>(null);
-  const [tipTo, setTipTo] = useState<"garzon" | "cajero" | "mitad" | null>(null);
+  const [tipTo, setTipTo] = useState<"garzon" | "cajero" | "mitad" | "sin_asignar" | null>(null);
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<Cupon | null>(null);
   const [couponBusy, setCouponBusy] = useState(false);
@@ -552,19 +552,6 @@ export function useCheckout(selectedId: string, cashSession: CashSessionState): 
 
   const tableOwnerId = order?.waiterId ?? table?.waiterId ?? null;
   const crossCharge = Boolean(tableOwnerId) && tableOwnerId !== (session?.id ?? null);
-  const hasTableAndOrder = Boolean(table && order);
-
-  // Una propina sólo puede acreditarse a un garzón responsable. Si la mesa
-  // todavía no tiene uno, evitar que el valor predeterminado del 10% bloquee
-  // el cobro al final del flujo: se ajusta a 0% y se informa en pantalla.
-  useEffect(() => {
-    if (hasTableAndOrder && !tableOwnerId && totals.propina > 0) {
-      setTipMode("porcentaje");
-      setTipValue(0);
-      toast.warning("No hay garzón asignado; la propina se ajustó automáticamente a 0%.");
-    }
-  }, [hasTableAndOrder, tableOwnerId, totals.propina]);
-
   function baseReceipt(kind: "precuenta" | "detalle"): ReceiptData {
     return {
       kind,
@@ -663,12 +650,6 @@ export function useCheckout(selectedId: string, cashSession: CashSessionState): 
       );
       return;
     }
-    if (totals.propina > 0 && !tableOwnerId) {
-      toast.error(
-        "Esta mesa no tiene garzón asignado. Pídele al administrador que asigne uno antes de cobrar la propina.",
-      );
-      return;
-    }
     if (crossCharge && totals.propina > 0 && !tipTo) {
       toast.error(`Confirma que la propina corresponde a ${waiterName ?? "el garzón de la mesa"}`);
       return;
@@ -678,13 +659,16 @@ export function useCheckout(selectedId: string, cashSession: CashSessionState): 
         ? (session?.name ?? "quien cobra")
         : tipTo === "mitad"
           ? `mitad ${waiterName ?? "garzón"} / mitad ${session?.name ?? "cajero"}`
-          : (waiterName ?? "garzón de la mesa");
+          : tipTo === "garzon"
+            ? (waiterName ?? "garzón asignado")
+            : "sin asignar";
     // Cobro cruzado: queda escrito en la boleta y en el registro de dinero
     // quién atendió, quién cobró y a quién va la propina.
-    const crossNote = crossCharge
-      ? `Cobro cruzado · atendió ${waiterName ?? "—"} · cobró ${session?.name ?? "—"}` +
-        (totals.propina > 0 ? ` · propina para ${tipOwnerName}` : "")
-      : "";
+    const crossNote =
+      (crossCharge
+        ? `Cobro cruzado · atendió ${waiterName ?? "—"} · cobró ${session?.name ?? "—"}`
+        : `Cobró ${session?.name ?? "—"}`) +
+      (totals.propina > 0 ? ` · propina para ${tipOwnerName}` : "");
     const couponNote = coupon
       ? `Regalo ${coupon.codigo}${coupon.premio ? ` · ${coupon.premio}` : ""}` +
         (coupon.descuento > 0 ? ` · −${formatCLP(coupon.descuento)}` : "")

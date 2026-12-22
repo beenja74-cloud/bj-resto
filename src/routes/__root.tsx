@@ -58,7 +58,6 @@ import {
   BJRESTO_SAAS_ISOTIPO_SIZE,
   BJRESTO_SAAS_ISOTIPO_URL,
   BJRESTO_SAAS_WORDMARK_URL,
-  LEGACY_CORPORATE_LOGO_URL,
 } from "@/components/brand-assets";
 
 // Solo superficies públicas/globales del producto; las rutas de sucursal usan metadata propia.
@@ -211,10 +210,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       : null;
     const pathname = (loaderData?.pathname ?? "/").replace(/\/+$/, "") || "/";
     const isSaasBrandRoute = SAAS_BRANDED_PATHS.has(pathname);
-    const saasLogo = isSaasBrandRoute ? BJRESTO_SAAS_ISOTIPO_URL : LEGACY_CORPORATE_LOGO_URL;
-    const socialLogo = isSaasBrandRoute
-      ? `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`
-      : `https://bjresto.com${LEGACY_CORPORATE_LOGO_URL}`;
+    const saasLogo = BJRESTO_SAAS_ISOTIPO_URL;
+    const socialLogo = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
     const logo = branchHead?.iconUrl ?? saasLogo;
     const socialImage = branchHead?.image ?? socialLogo;
     const manifest =
@@ -266,18 +263,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               { property: "og:image", content: socialImage },
               {
                 property: "og:image:alt",
-                content: isSaasBrandRoute
-                  ? "Logo de BJresto"
-                  : "Logo corporativo BJ Servicios Informáticos",
+                content: "Logo de BJresto",
               },
               { property: "og:type", content: "website" },
               { name: "twitter:card", content: "summary_large_image" },
               { name: "twitter:image", content: socialImage },
               {
                 name: "twitter:image:alt",
-                content: isSaasBrandRoute
-                  ? "Logo de BJresto"
-                  : "Logo corporativo BJ Servicios Informáticos",
+                content: "Logo de BJresto",
               },
             ]),
         { name: "theme-color", content: branchHead?.themeColor ?? "#fcfbf8" },
@@ -311,9 +304,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
                 href: logo,
                 type: logo.endsWith(".svg") ? "image/svg+xml" : undefined,
               },
-              ...(!isSaasBrandRoute
-                ? [{ rel: "icon", href: "/favicon.ico", sizes: "256x256", type: "image/x-icon" }]
-                : []),
               { rel: "apple-touch-icon", href: logo },
               { rel: "manifest", href: manifest },
             ]),

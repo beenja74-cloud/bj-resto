@@ -48,36 +48,46 @@ export function CheckoutPanel({ checkout: c, openSession, open, onClose }: Props
         </button>
       </div>
 
-      {c.crossCharge && (
+      {(c.crossCharge || (!c.waiterName && c.order)) && (
         <div className="space-y-2 border-b-2 border-ink bg-butter px-4 py-2.5">
           <p className="text-sm font-semibold">
-            Mesa atendida por {c.waiterName ?? "otro garzón"} · cobra{" "}
-            {c.cashierName ?? "este equipo"}
+            {c.waiterName
+              ? `Mesa atendida por ${c.waiterName} · cobra ${c.cashierName ?? "este equipo"}`
+              : "Esta mesa no tiene garzón asignado"}
           </p>
           <p className="text-[11px] text-ink/60">
-            Puedes cerrarla igual: queda registrado quién atendió y quién cobró.
+            Puedes registrar la propina igual. Queda registrado quién cobró y su destino.
           </p>
           <p className="pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">
-            Propina para el garzón que atendió
+            Destino de la propina
           </p>
           <div className="flex flex-wrap gap-2">
-            {([{ key: "garzon", label: `Para ${c.waiterName ?? "el garzón"}` }] as const).map(
-              (o) => (
-                <button
-                  key={o.key}
-                  onClick={() => c.setTipTo(o.key)}
-                  className={`rounded-lg border-2 border-ink px-2.5 py-1 text-[11px] font-semibold ${
-                    c.tipTo === o.key ? "bg-ink text-canvas" : "bg-canvas"
-                  }`}
-                >
-                  {o.label}
-                </button>
-              ),
-            )}
+            {(c.waiterName
+              ? ([
+                  { key: "garzon", label: `Para ${c.waiterName}` },
+                  { key: "cajero", label: `Para ${c.cashierName ?? "cajero"}` },
+                  { key: "mitad", label: "Mitad y mitad" },
+                ] as const)
+              : ([
+                  { key: "cajero", label: `Para ${c.cashierName ?? "cajero"}` },
+                  { key: "sin_asignar", label: "Sin asignar" },
+                ] as const)
+            ).map((o) => (
+              <button
+                key={o.key}
+                type="button"
+                aria-pressed={c.tipTo === o.key}
+                onClick={() => c.setTipTo(o.key)}
+                className={`rounded-lg border-2 border-ink px-2.5 py-1 text-[11px] font-semibold ${
+                  c.tipTo === o.key ? "bg-ink text-canvas" : "bg-canvas"
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
           </div>
           <p className="text-[11px] text-ink/60">
-            El cajero queda registrado como quien cobra, pero la propina se asigna al garzón que
-            atendió la mesa.
+            El cajero queda registrado como quien cobra, independiente del destinatario elegido.
           </p>
           {c.totals.propina > 0 && !c.tipTo && (
             <p className="text-[11px] font-semibold text-coral">
@@ -331,11 +341,6 @@ export function CheckoutPanel({ checkout: c, openSession, open, onClose }: Props
 
         {/* Propina */}
         <div className="space-y-1">
-          {!c.waiterName && c.order && (
-            <p className="rounded-lg border-2 border-butter bg-butter/30 px-2.5 py-1.5 text-[11px] font-semibold text-ink">
-              No hay garzón asignado: la propina se ajusta automáticamente a 0% hasta asignar uno.
-            </p>
-          )}
           <div className="flex items-center gap-2">
             <span className="text-sm">Propina</span>
             {[0, 10, 15, 20].map((t) => (
