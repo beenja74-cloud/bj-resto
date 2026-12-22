@@ -4175,6 +4175,19 @@ main > :not(.landing-backdrop):not(.absolute) {
   display: flex;
 }
 
+@media (max-width: 1279px) {
+  .presentation-section-nav {
+    position: fixed;
+    z-index: 40;
+    top: 4.5rem;
+    right: 0;
+    left: 0;
+    max-height: calc(100vh - 4.5rem);
+    overflow-y: auto;
+    background: var(--card);
+  }
+}
+
 .bdm-header-toggle {
   display: none;
   min-width: 2.75rem;
@@ -4210,7 +4223,10 @@ main > :not(.landing-backdrop):not(.absolute) {
   }
 
   .presentation-section-nav {
+    position: static;
     display: flex;
+    max-height: none;
+    overflow: visible;
   }
 }
 
