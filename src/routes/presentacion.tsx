@@ -981,14 +981,14 @@ const slideLabels = [
   "Siguiente paso",
 ];
 
-const slideRoutes = [
-  "/presentacion",
-  "/elproducto",
-  "/tumarca",
-  "/como-funciona",
-  "/preguntasfrecuentes",
-  "/diferencia",
-  "/demo",
+const navigationLinks = [
+  ["Portada", "/"],
+  ["El producto", "/elproducto"],
+  ["Tu marca", "/tumarca"],
+  ["Cómo funciona", "/como-funciona"],
+  ["Preguntas frecuentes", "/preguntasfrecuentes"],
+  ["La diferencia", "/diferencia"],
+  ["Siguiente paso", "/demo"],
 ] as const;
 
 function CreatorSignature({ compact = false }: { compact?: boolean }) {
@@ -1579,20 +1579,16 @@ export function PresentacionPage() {
             aria-label="Secciones de la presentación"
             className={`${mobileNavOpen ? "flex" : "hidden"} presentation-section-nav absolute left-0 right-0 top-full flex-col gap-1 border-b border-ink/10 bg-card/95 p-3 text-[11px] font-bold shadow-lg backdrop-blur xl:static xl:flex xl:flex-row xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
           >
-            {slideLabels.map((label, i) => (
+            {navigationLinks.map(([label, href]) => (
               <Link
-                key={label}
-                to={slideRoutes[i] as never}
-                id={`tab-${i}`}
-                aria-current={i === index ? "page" : undefined}
+                key={href}
+                to={href as never}
+                activeOptions={{ exact: true }}
+                onClick={() => setMobileNavOpen(false)}
                 className={`rounded-full px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${
-                  i === index
-                    ? darkSlide
-                      ? "bg-canvas text-ink"
-                      : "bg-ink text-canvas"
-                    : darkSlide
-                      ? "text-canvas/60 hover:text-canvas"
-                      : "text-ink/60 hover:text-ink"
+                  darkSlide
+                    ? "text-canvas/60 hover:text-canvas aria-[current=page]:bg-canvas aria-[current=page]:text-ink"
+                    : "text-ink/60 hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-canvas"
                 }`}
               >
                 {label}
@@ -1621,7 +1617,7 @@ export function PresentacionPage() {
                 sectionRefs.current[i] = section;
               }}
               data-slide-index={i}
-              aria-labelledby={`tab-${i}`}
+              aria-label={`Presentación: ${slideLabels[i]}`}
               className={`relative min-h-[calc(100dvh-5.25rem)] scroll-mt-20 overflow-hidden px-4 py-12 sm:px-8 sm:py-16 ${
                 i === 5 ? "bg-ink text-canvas" : "bg-canvas text-ink"
               }`}
