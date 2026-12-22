@@ -10,11 +10,9 @@ import {
   runOrQueueWithResult,
 } from "@/lib/offline-queue";
 import { failPos, getPosToken } from "@/lib/pos-session";
-import { resolvePosScope } from "@/lib/tenant/pos-scope";
 import type { Order, Priority } from "@/lib/pos-data";
 import { buildServerOrderLineRpc } from "@/lib/server-order-line";
 
-import { softUpdate } from "../helpers";
 import type { OrdersSlice, PosGet, PosSet, PosSlice } from "../types";
 
 /**
@@ -287,12 +285,17 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
           : o,
       ),
     }));
-    await softUpdate(
-      "order_lines",
-      { priority },
-      ["priority"],
-      { column: "id", value: lineId },
-      await resolvePosScope(),
-    );
+    // Pasa por la cola: sin internet la alerta se guarda en el equipo y viaja
+    // después, en orden, detrás del alta de la línea.
+    await runOrQueue({
+      kind: "update",
+      payload: {
+        table: "order_lines",
+        patch: { priority },
+        ids: [lineId],
+        optional: ["priority"],
+        label: "Prioridad",
+      },
+    });
   },
 });

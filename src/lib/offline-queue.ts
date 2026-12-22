@@ -280,9 +280,27 @@ function newId(): string {
   return `op-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-/** Identificador válido para insertar filas creadas sin internet. */
+/**
+ * Identificador válido para insertar filas creadas sin internet.
+ *
+ * Siempre es un UUID: la base guarda la línea del pedido con este mismo id
+ * (`pos_order_line_create`), y las anulaciones o cambios encolados después lo
+ * usan para encontrarla.
+ */
 export function newLocalId(): string {
-  return newId();
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 /** Encola una operación y devuelve su identificador local. */
