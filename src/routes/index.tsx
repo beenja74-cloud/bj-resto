@@ -4,7 +4,7 @@ import { PresentacionPage } from "./presentacion";
 
 const title = "Software para restaurantes: gestión integral | BJresto";
 const description =
-  "Gestiona mesas, pedidos, cocina, caja e inventario desde una sola plataforma. Conoce BJresto y solicita una demo para tu restaurante.";
+  "Gestiona turnos, mesas, pedidos, cocina, caja e inventario desde una sola plataforma. Conoce BJresto y solicita una demo para tu restaurante.";
 const image = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/")({
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
       {
         name: "keywords",
         content:
-          "software para restaurantes, sistema de gestión gastronómica, POS para restaurantes, carta QR, software para cafés y bares",
+          "software para restaurantes, sistema de gestión gastronómica, POS para restaurantes, ingreso de turno, RUT y PIN, carta QR, software para cafés y bares",
       },
       { name: "robots", content: "index, follow" },
       { property: "og:type", content: "website" },

@@ -960,6 +960,7 @@ export function SlideHeading({
 const slideLabels = [
   "Portada",
   "El producto",
+  "Ingreso de turno",
   "Tu marca",
   "Cómo funciona",
   "Preguntas frecuentes",
@@ -1151,7 +1152,72 @@ export function PresentacionPage() {
       </div>
     </div>,
 
-    // 3 · Tu marca
+    // 3 · Ingreso de turno
+    <div
+      key="ingreso-turno"
+      className="mx-auto grid w-full max-w-6xl items-center gap-7 lg:grid-cols-[0.9fr_1.1fr]"
+    >
+      <div>
+        <h2 className="max-w-xl font-display text-3xl font-bold leading-[1.02] sm:text-4xl lg:text-[2.6rem]">
+          El turno empieza con una entrada clara para cada persona.
+        </h2>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink/65 sm:text-base">
+          La pantalla real de BJresto permite que el equipo encuentre su local con su RUT y continúe
+          con un PIN obligatorio. Menos confusiones al abrir, más trazabilidad durante toda la
+          jornada.
+        </p>
+        <div className="mt-6 grid gap-2.5 sm:grid-cols-3 lg:grid-cols-1">
+          {[
+            {
+              icon: Users,
+              title: "Cada rol en su lugar",
+              text: "Garzones, cocina, caja y encargados entran al flujo que les corresponde.",
+            },
+            {
+              icon: LockKeyhole,
+              title: "Acceso protegido",
+              text: "El PIN obligatorio agrega una capa simple de control para el equipo.",
+            },
+            {
+              icon: Check,
+              title: "Contexto desde el inicio",
+              text: "La sucursal y el turno quedan definidos antes de tomar el primer pedido.",
+            },
+          ].map(({ icon: Icon, title, text }) => (
+            <div key={title} className="flex gap-3 rounded-xl border-2 border-ink/15 bg-card p-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg border-2 border-ink bg-lime">
+                <Icon className="size-4" aria-hidden />
+              </span>
+              <div>
+                <h3 className="font-display text-sm font-bold">{title}</h3>
+                <p className="mt-1 text-[11px] leading-relaxed text-ink/60">{text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <figure className="mx-auto w-full max-w-[440px] rounded-2xl border-2 border-ink bg-card p-2 shadow-[5px_5px_0_0_var(--color-ink)] sm:p-3">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-ink/10 px-2 pb-2 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/50">
+          <span>Producto real · acceso del equipo</span>
+          <span className="rounded-full bg-lime px-2 py-1 text-ink">RUT + PIN</span>
+        </div>
+        <img
+          src="/assets/product/ingreso-turno.png"
+          alt="Pantalla real de BJresto para ingresar al turno con RUT y PIN"
+          loading="lazy"
+          decoding="async"
+          width={1032}
+          height={1220}
+          className="mx-auto mt-3 max-h-[56svh] w-auto max-w-full rounded-xl border-2 border-ink/10 object-contain object-top"
+        />
+        <figcaption className="px-2 pt-2 text-[10px] font-semibold leading-relaxed text-ink/55">
+          Un acceso pensado para comenzar el turno en segundos y mantener la operación asociada a la
+          sucursal correcta.
+        </figcaption>
+      </figure>
+    </div>,
+
+    // 4 · Tu marca
     <div
       key="marca"
       className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[0.85fr_1.15fr]"
@@ -1196,7 +1262,7 @@ export function PresentacionPage() {
       <BrandScreen />
     </div>,
 
-    // 4 · Cómo funciona
+    // 5 · Cómo funciona
     <div key="flujo" className="mx-auto w-full max-w-6xl">
       <SlideHeading
         eyebrow="Flujo E2E · una misma sucursal"
@@ -1228,12 +1294,12 @@ export function PresentacionPage() {
       </div>
     </div>,
 
-    // 5 · FAQ comercial y SEO
+    // 6 · FAQ comercial y SEO
     <div key="faq" className="mx-auto w-full max-w-6xl">
       <ProductFaq />
     </div>,
 
-    // 6 · La diferencia
+    // 7 · La diferencia
     <div key="diferencia" className="mx-auto w-full max-w-6xl">
       <SlideHeading
         dark
@@ -1271,7 +1337,7 @@ export function PresentacionPage() {
       </div>
     </div>,
 
-    // 7 · Siguiente paso
+    // 8 · Siguiente paso
     <div key="cta" className="mx-auto w-full max-w-4xl">
       <div>
         <div className="mb-6 grid grid-cols-[1.25fr_0.75fr] gap-2">
@@ -1320,7 +1386,7 @@ export function PresentacionPage() {
     </div>,
   ];
 
-  const darkSlide = index === 5;
+  const darkSlide = index === 6;
 
   return (
     <>
