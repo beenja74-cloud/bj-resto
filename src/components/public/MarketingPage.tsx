@@ -1,16 +1,18 @@
-import { ArrowRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowRight, Menu, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { EntryAccessLink } from "@/components/pos/EntryAccessLink";
 import { BJRESTO_SAAS_ISOTIPO_SIZE, BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
 import { PublicFooter } from "@/components/public/PublicFooter";
 
 export function MarketingPage({ children }: { children: ReactNode }) {
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   return (
     <main className="min-h-screen bg-canvas text-ink">
       <header className="border-b border-ink/10">
         <nav
-          className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8"
+          className="relative mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8"
           aria-label="Navegación principal"
         >
           <Link
@@ -28,11 +30,25 @@ export function MarketingPage({ children }: { children: ReactNode }) {
             />{" "}
             BJresto
           </Link>
-          <div className="hidden items-center gap-5 text-xs font-bold md:flex">
+          <button
+            type="button"
+            className="grid size-10 place-items-center rounded-xl border-2 border-ink bg-card md:hidden"
+            aria-expanded={mobileNavOpen}
+            aria-controls="marketing-mobile-nav"
+            aria-label={mobileNavOpen ? "Cerrar menú" : "Abrir menú"}
+            onClick={() => setMobileNavOpen((open) => !open)}
+          >
+            {mobileNavOpen ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+          </button>
+          <div
+            id="marketing-mobile-nav"
+            className={`${mobileNavOpen ? "flex" : "hidden"} order-3 w-full flex-col gap-1 border-t border-ink/10 pt-3 text-xs font-bold md:order-none md:flex md:w-auto md:flex-row md:items-center md:gap-5 md:border-0 md:pt-0`}
+          >
             <Link
               to="/elproducto"
               activeProps={{ className: "text-coral" }}
               className="hover:text-coral"
+              onClick={() => setMobileNavOpen(false)}
             >
               El producto
             </Link>
@@ -40,6 +56,7 @@ export function MarketingPage({ children }: { children: ReactNode }) {
               to="/tumarca"
               activeProps={{ className: "text-coral" }}
               className="hover:text-coral"
+              onClick={() => setMobileNavOpen(false)}
             >
               Tu marca
             </Link>
@@ -47,6 +64,7 @@ export function MarketingPage({ children }: { children: ReactNode }) {
               to="/acerca-de"
               activeProps={{ className: "text-coral" }}
               className="hover:text-coral"
+              onClick={() => setMobileNavOpen(false)}
             >
               Quiénes somos
             </Link>
@@ -54,6 +72,7 @@ export function MarketingPage({ children }: { children: ReactNode }) {
               to="/preguntasfrecuentes"
               activeProps={{ className: "text-coral" }}
               className="hover:text-coral"
+              onClick={() => setMobileNavOpen(false)}
             >
               Preguntas frecuentes
             </Link>
