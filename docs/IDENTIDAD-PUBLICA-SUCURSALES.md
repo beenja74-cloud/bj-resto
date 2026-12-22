@@ -11,11 +11,11 @@ El piloto de BDM Lounge usa la misma ruta de datos que las demás sucursales. Su
 
 ## Rutas cubiertas
 
-| URL pública | Canonical | Uso |
-| --- | --- | --- |
-| `/restaurante/$sucursal` | La misma landing | Presentación del restaurante/sucursal |
-| `/carta/$sucursal` | La misma carta | Carta pública |
-| `/c/$sucursal` | `/carta/$sucursal` | Alias QR histórico; conserva el destino canónico de carta |
+| URL pública              | Canonical          | Uso                                                       |
+| ------------------------ | ------------------ | --------------------------------------------------------- |
+| `/restaurante/$sucursal` | La misma landing   | Presentación del restaurante/sucursal                     |
+| `/carta/$sucursal`       | La misma carta     | Carta pública                                             |
+| `/c/$sucursal`           | `/carta/$sucursal` | Alias QR histórico; conserva el destino canónico de carta |
 
 El loader raíz de `src/routes/__root.tsx` detecta estas rutas y obtiene la identidad en SSR. Los componentes y la hidratación reutilizan la respuesta de la carga inicial; no se depende de `useEffect` ni de que el bot social ejecute JavaScript.
 

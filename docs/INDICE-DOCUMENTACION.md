@@ -2,18 +2,18 @@
 
 ## Documentación vigente
 
-| Documento                                                              | Propósito                                               |
-| ---------------------------------------------------------------------- | ------------------------------------------------------- |
-| [`../README.md`](../README.md)                                         | Entrada general del proyecto                            |
-| [`ARQUITECTURA-SAAS.md`](ARQUITECTURA-SAAS.md)                         | Arquitectura multi-tenant vigente y contratos de diseño |
+| Documento                                                              | Propósito                                                  |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [`../README.md`](../README.md)                                         | Entrada general del proyecto                               |
+| [`ARQUITECTURA-SAAS.md`](ARQUITECTURA-SAAS.md)                         | Arquitectura multi-tenant vigente y contratos de diseño    |
 | [`IDENTIDAD-PUBLICA-SUCURSALES.md`](IDENTIDAD-PUBLICA-SUCURSALES.md)   | Metadata SSR, logo social, favicon y manifest por sucursal |
-| [`OPERACION-HOSTING-20-CLIENTES.md`](OPERACION-HOSTING-20-CLIENTES.md) | Hosting, operación y crecimiento inicial                |
-| [`../ONBOARDING-DESARROLLADOR.md`](../ONBOARDING-DESARROLLADOR.md)     | Incorporación técnica y validaciones                    |
-| [`../PLATFORM-ROLES.md`](../PLATFORM-ROLES.md)                         | Roles y permisos de plataforma                          |
-| [`../PRIVACIDAD-CLIENTES.md`](../PRIVACIDAD-CLIENTES.md)               | Reglas de privacidad de clientes                        |
-| [`../roadmap.md`](../roadmap.md)                                       | Roadmap técnico y comercial                             |
-| [`../supabase/README.md`](../supabase/README.md)                       | Migraciones, seeds y operación Supabase                 |
-| [`../supabase/SECURITY-AUDIT.md`](../supabase/SECURITY-AUDIT.md)       | Controles de seguridad de base de datos                 |
+| [`OPERACION-HOSTING-20-CLIENTES.md`](OPERACION-HOSTING-20-CLIENTES.md) | Hosting, operación y crecimiento inicial                   |
+| [`../ONBOARDING-DESARROLLADOR.md`](../ONBOARDING-DESARROLLADOR.md)     | Incorporación técnica y validaciones                       |
+| [`../PLATFORM-ROLES.md`](../PLATFORM-ROLES.md)                         | Roles y permisos de plataforma                             |
+| [`../PRIVACIDAD-CLIENTES.md`](../PRIVACIDAD-CLIENTES.md)               | Reglas de privacidad de clientes                           |
+| [`../roadmap.md`](../roadmap.md)                                       | Roadmap técnico y comercial                                |
+| [`../supabase/README.md`](../supabase/README.md)                       | Migraciones, seeds y operación Supabase                    |
+| [`../supabase/SECURITY-AUDIT.md`](../supabase/SECURITY-AUDIT.md)       | Controles de seguridad de base de datos                    |
 
 ## Material archivado
 
