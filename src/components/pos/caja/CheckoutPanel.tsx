@@ -468,11 +468,30 @@ export function CheckoutPanel({ checkout: c, openSession, open, onClose }: Props
           ) : (
             <>
               {c.charges.map((ch, i) => (
-                <div key={ch.id} className="flex items-center gap-2">
+                <div
+                  key={ch.id}
+                  className="space-y-2 rounded-lg border border-ink/15 bg-card/60 p-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">
+                      Método de pago
+                    </span>
+                    {c.charges.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => c.setCharges((prev) => prev.filter((x) => x.id !== ch.id))}
+                        className="size-7 rounded-lg border-2 border-ink bg-coral text-xs font-bold text-coral-foreground"
+                        title="Quitar medio de pago"
+                        aria-label={`Quitar ${METHOD_LABEL[ch.method]}`}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
                   <div
                     role="group"
-                    aria-label="Con qué se paga"
-                    className="flex flex-1 overflow-hidden rounded-lg border-2 border-ink"
+                    aria-label="Cambiar método de pago"
+                    className="grid grid-cols-3 gap-1 rounded-lg border-2 border-ink p-1"
                   >
                     {PAY_METHODS.map((m) => (
                       <button
@@ -484,7 +503,7 @@ export function CheckoutPanel({ checkout: c, openSession, open, onClose }: Props
                             prev.map((x) => (x.id === ch.id ? { ...x, method: m } : x)),
                           )
                         }
-                        className={`flex-1 border-r-2 border-ink px-1 py-1.5 text-[11px] font-bold last:border-r-0 ${
+                        className={`rounded-md px-1 py-2 text-[10px] font-bold leading-tight sm:text-[11px] ${
                           ch.method === m ? "bg-ink text-canvas" : "bg-canvas"
                         }`}
                       >
@@ -492,46 +511,40 @@ export function CheckoutPanel({ checkout: c, openSession, open, onClose }: Props
                       </button>
                     ))}
                   </div>
-
-                  <input
-                    type="number"
-                    min={0}
-                    value={ch.amount || ""}
-                    onChange={(e) =>
-                      c.setCharges((prev) =>
-                        prev.map((x) =>
-                          x.id === ch.id ? { ...x, amount: Number(e.target.value) } : x,
-                        ),
-                      )
-                    }
-                    className={`${inputCls} w-28`}
-                  />
-                  {c.charges.length > 1 && (
-                    <button
-                      onClick={() => c.setCharges((prev) => prev.filter((x) => x.id !== ch.id))}
-                      className="size-8 rounded-lg border-2 border-ink bg-coral text-xs font-bold text-coral-foreground"
-                      title="Quitar medio de pago"
-                    >
-                      ×
-                    </button>
-                  )}
-                  {i === c.charges.length - 1 && c.pendiente !== 0 && (
-                    <button
-                      onClick={() =>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={0}
+                      value={ch.amount || ""}
+                      onChange={(e) =>
                         c.setCharges((prev) =>
                           prev.map((x) =>
-                            x.id === ch.id
-                              ? { ...x, amount: Math.max(0, x.amount + c.pendiente) }
-                              : x,
+                            x.id === ch.id ? { ...x, amount: Number(e.target.value) } : x,
                           ),
                         )
                       }
-                      className="rounded-lg border-2 border-ink bg-butter px-2 py-1 text-[11px] font-semibold"
-                      title="Asignar el resto a este medio"
-                    >
-                      Resto
-                    </button>
-                  )}
+                      aria-label={`Monto en ${METHOD_LABEL[ch.method]}`}
+                      className={`${inputCls} min-w-0 flex-1`}
+                    />
+                    {i === c.charges.length - 1 && c.pendiente !== 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          c.setCharges((prev) =>
+                            prev.map((x) =>
+                              x.id === ch.id
+                                ? { ...x, amount: Math.max(0, x.amount + c.pendiente) }
+                                : x,
+                            ),
+                          )
+                        }
+                        className="rounded-lg border-2 border-ink bg-butter px-2 py-2 text-[11px] font-semibold"
+                        title="Asignar el resto a este medio"
+                      >
+                        Resto
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
               <button
