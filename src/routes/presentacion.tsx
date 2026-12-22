@@ -1577,7 +1577,8 @@ export function PresentacionPage() {
           <nav
             id="presentation-section-nav"
             aria-label="Secciones de la presentación"
-            className={`${mobileNavOpen ? "flex" : "hidden"} presentation-section-nav absolute left-0 right-0 top-full flex-col gap-1 border-b border-ink/10 bg-card/95 p-3 text-[11px] font-bold shadow-lg backdrop-blur xl:static xl:flex xl:flex-row xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
+            aria-hidden={!mobileNavOpen}
+            className={`presentation-section-nav${mobileNavOpen ? " is-open" : ""} absolute left-0 right-0 top-full flex-col gap-1 border-b border-ink/10 bg-card/95 p-3 text-[11px] font-bold shadow-lg backdrop-blur xl:static xl:flex xl:flex-row xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
           >
             {navigationLinks.map(([label, href]) => (
               <Link

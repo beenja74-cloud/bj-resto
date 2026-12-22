@@ -38,11 +38,16 @@ export function MarketingPage({ children }: { children: ReactNode }) {
             aria-label={mobileNavOpen ? "Cerrar menú" : "Abrir menú"}
             onClick={() => setMobileNavOpen((open) => !open)}
           >
-            {mobileNavOpen ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+            {mobileNavOpen ? (
+              <X className="size-5" aria-hidden />
+            ) : (
+              <Menu className="size-5" aria-hidden />
+            )}
           </button>
           <div
             id="marketing-mobile-nav"
-            className={`${mobileNavOpen ? "flex" : "hidden"} order-3 w-full flex-col gap-1 border-t border-ink/10 pt-3 text-xs font-bold md:order-none md:flex md:w-auto md:flex-row md:items-center md:gap-5 md:border-0 md:pt-0`}
+            aria-hidden={!mobileNavOpen}
+            className={`marketing-mobile-nav${mobileNavOpen ? " is-open" : ""} order-3 w-full flex-col gap-1 border-t border-ink/10 pt-3 text-xs font-bold md:order-none md:flex md:w-auto md:flex-row md:items-center md:gap-5 md:border-0 md:pt-0`}
           >
             <Link
               to="/elproducto"

@@ -4165,6 +4165,16 @@ main > :not(.landing-backdrop):not(.absolute) {
 }
 
 /* Ajustes de navegación móvil para landings públicas y presentación SaaS. */
+.marketing-mobile-nav,
+.presentation-section-nav {
+  display: none;
+}
+
+.marketing-mobile-nav.is-open,
+.presentation-section-nav.is-open {
+  display: flex;
+}
+
 .bdm-header-toggle {
   display: none;
   min-width: 2.75rem;
@@ -4198,6 +4208,10 @@ main > :not(.landing-backdrop):not(.absolute) {
   .presentation-mobile-toggle {
     display: none;
   }
+
+  .presentation-section-nav {
+    display: flex;
+  }
 }
 
 .presentation-demo-short {
@@ -4218,6 +4232,12 @@ main > :not(.landing-backdrop):not(.absolute) {
   }
 
   .bdm-header-nav.is-open {
+    display: flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .marketing-mobile-nav {
     display: flex;
   }
 }

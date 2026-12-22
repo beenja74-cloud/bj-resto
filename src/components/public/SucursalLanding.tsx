@@ -588,6 +588,7 @@ function BdmLanding({
         </button>
         <nav
           id="bdm-public-nav"
+          aria-hidden={!headerMenuOpen}
           className={`bdm-header-nav${headerMenuOpen ? " is-open" : ""}`}
           aria-label="Navegación principal"
         >
