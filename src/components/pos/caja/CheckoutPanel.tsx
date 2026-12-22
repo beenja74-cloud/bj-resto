@@ -188,156 +188,167 @@ export function CheckoutPanel({ checkout: c, openSession, open, onClose }: Props
           </span>
         </div>
 
-        {/* Regalo de la carta (rasca-y-gana) */}
-        <div className="space-y-1 rounded-lg border border-dashed border-ink/40 px-2.5 py-1.5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">
-            Regalo de la carta
-          </p>
-          <div className="flex items-center gap-2">
-            <input
-              value={c.couponInput}
-              onChange={(e) => c.setCouponInput(e.target.value.toUpperCase().slice(0, 24))}
-              placeholder="BJ-7K3Q2"
-              aria-label="Código del regalo"
-              className={`${inputCls} flex-1 font-mono tracking-[0.14em]`}
-            />
-            <BusyButton
-              busyLabel="Validando…"
-              disabled={!c.couponInput.trim() || c.couponBusy}
-              onClick={() => void c.validarCupon()}
-              className="rounded-lg border-2 border-ink bg-canvas px-3 py-2 text-xs font-semibold disabled:opacity-40"
-            >
-              Validar
-            </BusyButton>
-          </div>
-          {c.coupon ? (
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-semibold">
-                ✔ {c.coupon.premio || "Regalo válido"}
-                {c.coupon.descuento > 0 ? ` · −${formatCLP(c.coupon.descuento)}` : ""}
-                {c.coupon.mesa ? ` · mesa ${c.coupon.mesa}` : ""}
-              </span>
-              <button
-                onClick={c.quitarCupon}
-                className="rounded-lg border-2 border-ink bg-canvas px-2 py-0.5 font-semibold"
-              >
-                Quitar
-              </button>
-            </div>
-          ) : (
-            <p className="text-[11px] text-ink/45">
-              Escribe el código que muestra el cliente: se marca como usado al cobrar.
-            </p>
-          )}
-        </div>
-
-        {/* Tarjeta de fidelización del cliente */}
-        {c.fidelidad?.activo !== false && (
-          <div className="space-y-1 rounded-lg border border-dashed border-ink/40 px-2.5 py-1.5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">
-              Tarjeta de fidelización
-            </p>
-            <div className="flex items-center gap-2">
-              <input
-                value={c.clienteTel}
-                onChange={(e) => c.setClienteTel(e.target.value.slice(0, 20))}
-                placeholder="Teléfono"
-                inputMode="tel"
-                aria-label="Teléfono del cliente"
-                className={`${inputCls} flex-1`}
-              />
-              <BusyButton
-                busyLabel="Buscando…"
-                disabled={!c.clienteTel.trim() || c.clienteBusy}
-                onClick={() => void c.buscarCliente()}
-                className="rounded-lg border-2 border-ink bg-canvas px-3 py-2 text-xs font-semibold disabled:opacity-40"
-              >
-                Buscar
-              </BusyButton>
-            </div>
-            {c.cliente ? (
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-semibold">
-                  ✔ {c.cliente.nombre || "Cliente"} · {c.cliente.sellos} de{" "}
-                  {c.fidelidad?.meta ?? 10} sellos
-                  {c.fidelidad && c.cliente.sellos >= c.fidelidad.meta
-                    ? ` · premio listo (${c.fidelidad.premio || "premio"})`
-                    : ""}
-                </span>
-                <button
-                  onClick={c.quitarCliente}
-                  className="rounded-lg border-2 border-ink bg-canvas px-2 py-0.5 font-semibold"
+        <details className="rounded-lg border border-ink/30">
+          <summary className="cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold">
+            <span>Regalos y fidelización</span>
+            <span className="float-right text-[10px] font-medium uppercase tracking-wide text-ink/45">
+              Opcional
+            </span>
+          </summary>
+          <div className="space-y-2 border-t border-ink/15 px-2.5 py-2">
+            {/* Regalo de la carta (rasca-y-gana) */}
+            <div className="space-y-1 rounded-lg border border-dashed border-ink/40 px-2.5 py-1.5">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">
+                Regalo de la carta
+              </p>
+              <div className="flex items-center gap-2">
+                <input
+                  value={c.couponInput}
+                  onChange={(e) => c.setCouponInput(e.target.value.toUpperCase().slice(0, 24))}
+                  placeholder="BJ-7K3Q2"
+                  aria-label="Código del regalo"
+                  className={`${inputCls} flex-1 font-mono tracking-[0.14em]`}
+                />
+                <BusyButton
+                  busyLabel="Validando…"
+                  disabled={!c.couponInput.trim() || c.couponBusy}
+                  onClick={() => void c.validarCupon()}
+                  className="rounded-lg border-2 border-ink bg-canvas px-3 py-2 text-xs font-semibold disabled:opacity-40"
                 >
-                  Quitar
-                </button>
+                  Validar
+                </BusyButton>
               </div>
-            ) : (
-              <>
+              {c.coupon ? (
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-semibold">
+                    ✔ {c.coupon.premio || "Regalo válido"}
+                    {c.coupon.descuento > 0 ? ` · −${formatCLP(c.coupon.descuento)}` : ""}
+                    {c.coupon.mesa ? ` · mesa ${c.coupon.mesa}` : ""}
+                  </span>
+                  <button
+                    onClick={c.quitarCupon}
+                    className="rounded-lg border-2 border-ink bg-canvas px-2 py-0.5 font-semibold"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              ) : (
+                <p className="text-[11px] text-ink/45">
+                  Escribe el código que muestra el cliente: se marca como usado al cobrar.
+                </p>
+              )}
+            </div>
+
+            {/* Tarjeta de fidelización del cliente */}
+            {c.fidelidad?.activo !== false && (
+              <div className="space-y-1 rounded-lg border border-dashed border-ink/40 px-2.5 py-1.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">
+                  Tarjeta de fidelización
+                </p>
                 <div className="flex items-center gap-2">
                   <input
-                    value={c.clienteNombre}
-                    onChange={(e) => c.setClienteNombre(e.target.value.slice(0, 60))}
-                    placeholder="Nombre"
-                    aria-label="Nombre del cliente"
-                    className={`${inputCls} flex-1`}
-                  />
-                  <input
-                    value={c.clienteEmail}
-                    onChange={(e) => c.setClienteEmail(e.target.value.slice(0, 90))}
-                    placeholder="Correo"
-                    inputMode="email"
-                    aria-label="Correo del cliente"
+                    value={c.clienteTel}
+                    onChange={(e) => c.setClienteTel(e.target.value.slice(0, 20))}
+                    placeholder="Teléfono"
+                    inputMode="tel"
+                    aria-label="Teléfono del cliente"
                     className={`${inputCls} flex-1`}
                   />
                   <BusyButton
-                    busyLabel="Guardando…"
-                    disabled={
-                      !c.clienteTel.trim() ||
-                      c.clienteBusy ||
-                      (!c.consentimientoFidelidad && !c.consentimientoConcurso)
-                    }
-                    onClick={() => void c.registrarCliente()}
+                    busyLabel="Buscando…"
+                    disabled={!c.clienteTel.trim() || c.clienteBusy}
+                    onClick={() => void c.buscarCliente()}
                     className="rounded-lg border-2 border-ink bg-canvas px-3 py-2 text-xs font-semibold disabled:opacity-40"
                   >
-                    Registrar
+                    Buscar
                   </BusyButton>
                 </div>
-                <div className="space-y-1 rounded-lg border border-ink/20 bg-butter/20 p-2 text-[11px]">
-                  <p className="font-semibold">Aviso al cliente</p>
-                  <p className="text-ink/65">
-                    Guardaremos sólo los datos necesarios para la finalidad que el cliente acepte.
-                    Puede pedir acceso, corrección, oposición o eliminación al restaurante.
-                  </p>
-                  <label className="flex items-start gap-2">
-                    <input
-                      type="checkbox"
-                      checked={c.consentimientoFidelidad}
-                      onChange={(e) => c.setConsentimientoFidelidad(e.target.checked)}
-                      className="mt-0.5 size-3.5 accent-current"
-                    />
-                    <span>
-                      Acepta guardar sus datos para fidelización: cada boleta pagada suma un sello;
-                      al llegar a {c.fidelidad?.meta ?? 10}, obtiene{" "}
-                      {c.fidelidad?.premio || "el premio del local"}.
+                {c.cliente ? (
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-semibold">
+                      ✔ {c.cliente.nombre || "Cliente"} · {c.cliente.sellos} de{" "}
+                      {c.fidelidad?.meta ?? 10} sellos
+                      {c.fidelidad && c.cliente.sellos >= c.fidelidad.meta
+                        ? ` · premio listo (${c.fidelidad.premio || "premio"})`
+                        : ""}
                     </span>
-                  </label>
-                  <label className="flex items-start gap-2">
-                    <input
-                      type="checkbox"
-                      checked={c.consentimientoConcurso}
-                      onChange={(e) => c.setConsentimientoConcurso(e.target.checked)}
-                      className="mt-0.5 size-3.5 accent-current"
-                    />
-                    <span>
-                      Acepta participar en concursos o sorteos. Para el sorteo se utilizará y
-                      conservará su nombre mientras dure esa finalidad; participar es opcional.
-                    </span>
-                  </label>
-                </div>
-              </>
+                    <button
+                      onClick={c.quitarCliente}
+                      className="rounded-lg border-2 border-ink bg-canvas px-2 py-0.5 font-semibold"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2">
+                      <input
+                        value={c.clienteNombre}
+                        onChange={(e) => c.setClienteNombre(e.target.value.slice(0, 60))}
+                        placeholder="Nombre"
+                        aria-label="Nombre del cliente"
+                        className={`${inputCls} flex-1`}
+                      />
+                      <input
+                        value={c.clienteEmail}
+                        onChange={(e) => c.setClienteEmail(e.target.value.slice(0, 90))}
+                        placeholder="Correo"
+                        inputMode="email"
+                        aria-label="Correo del cliente"
+                        className={`${inputCls} flex-1`}
+                      />
+                      <BusyButton
+                        busyLabel="Guardando…"
+                        disabled={
+                          !c.clienteTel.trim() ||
+                          c.clienteBusy ||
+                          (!c.consentimientoFidelidad && !c.consentimientoConcurso)
+                        }
+                        onClick={() => void c.registrarCliente()}
+                        className="rounded-lg border-2 border-ink bg-canvas px-3 py-2 text-xs font-semibold disabled:opacity-40"
+                      >
+                        Registrar
+                      </BusyButton>
+                    </div>
+                    <div className="space-y-1 rounded-lg border border-ink/20 bg-butter/20 p-2 text-[11px]">
+                      <p className="font-semibold">Aviso al cliente</p>
+                      <p className="text-ink/65">
+                        Guardaremos sólo los datos necesarios para la finalidad que el cliente
+                        acepte. Puede pedir acceso, corrección, oposición o eliminación al
+                        restaurante.
+                      </p>
+                      <label className="flex items-start gap-2">
+                        <input
+                          type="checkbox"
+                          checked={c.consentimientoFidelidad}
+                          onChange={(e) => c.setConsentimientoFidelidad(e.target.checked)}
+                          className="mt-0.5 size-3.5 accent-current"
+                        />
+                        <span>
+                          Acepta guardar sus datos para fidelización: cada boleta pagada suma un
+                          sello; al llegar a {c.fidelidad?.meta ?? 10}, obtiene{" "}
+                          {c.fidelidad?.premio || "el premio del local"}.
+                        </span>
+                      </label>
+                      <label className="flex items-start gap-2">
+                        <input
+                          type="checkbox"
+                          checked={c.consentimientoConcurso}
+                          onChange={(e) => c.setConsentimientoConcurso(e.target.checked)}
+                          className="mt-0.5 size-3.5 accent-current"
+                        />
+                        <span>
+                          Acepta participar en concursos o sorteos. Para el sorteo se utilizará y
+                          conservará su nombre mientras dure esa finalidad; participar es opcional.
+                        </span>
+                      </label>
+                    </div>
+                  </>
+                )}
+              </div>
             )}
           </div>
-        )}
+        </details>
 
         {/* Propina */}
         <div className="space-y-1">
