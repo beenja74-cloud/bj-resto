@@ -110,8 +110,27 @@ export const faqItems = [
 ];
 
 export const differentiatorCards = [
-  { icon: Store, label: "Contexto por sucursal" },
-  { icon: Users, label: "Roles por responsabilidad" },
-  { icon: ShieldCheck, label: "Datos aislados" },
-  { icon: BarChart3, label: "Decisiones con señales" },
+  {
+    icon: Store,
+    label: "Contexto por sucursal",
+    description: "La carta, los pedidos y los cierres mantienen el contexto del local.",
+  },
+  {
+    icon: Users,
+    label: "Roles por responsabilidad",
+    description:
+      "Cada integrante trabaja con las vistas que corresponden a su rol durante el turno.",
+  },
+  {
+    icon: ShieldCheck,
+    label: "Datos aislados",
+    description:
+      "La información de cada sucursal permanece separada para evitar cruces entre locales.",
+  },
+  {
+    icon: BarChart3,
+    label: "Decisiones con señales",
+    description:
+      "El encargado consulta el estado de mesas, pedidos y caja desde la misma operación.",
+  },
 ];

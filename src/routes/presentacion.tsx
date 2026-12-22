@@ -831,12 +831,12 @@ export function BrandScreen() {
             </div>
             <div className="rounded-lg border-2 border-ink bg-card p-1.5">
               <img
-                src={menuPhoto.url}
-                alt="Platos frescos de la carta del restaurante"
+                src="/marketing/tumarca-ramen-bambu.webp"
+                alt="Ramen miso con huevo, nori y cebollín"
                 loading="lazy"
-                width={1536}
-                height={1024}
-                className="h-16 w-full rounded-md object-cover object-right"
+                width={1200}
+                height={900}
+                className="h-16 w-full rounded-md object-cover"
               />
               <span className="mt-1.5 block text-[9px] font-bold">Ramen miso</span>
             </div>

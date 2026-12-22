@@ -57,6 +57,17 @@ function HowItWorksPage() {
             cocina produzca, caja concilie y el encargado decida.
           </p>
         </header>
+        <figure className="mt-8 overflow-hidden rounded-2xl border-2 border-ink">
+          <img
+            src="/marketing/como-funciona-turno.webp"
+            alt="Garzona y chef coordinan un pedido durante el servicio"
+            loading="lazy"
+            decoding="async"
+            width={1800}
+            height={1012}
+            className="aspect-[16/9] w-full object-cover"
+          />
+        </figure>
         <section className="mt-12" aria-labelledby="flujo-title">
           <SlideHeading
             eyebrow="Una operación coordinada"

@@ -50,21 +50,29 @@ function DifferencePage() {
             el cierre de caja, con seguridad y claridad para cada rol.
           </p>
         </header>
+        <figure className="mt-8 overflow-hidden rounded-2xl border-2 border-ink">
+          <img
+            src="/marketing/diferencia-operacion-conectada.webp"
+            alt="Encargada revisa la operación mientras cocina y salón atienden el servicio"
+            loading="lazy"
+            decoding="async"
+            width={1800}
+            height={1012}
+            className="aspect-[16/9] w-full object-cover"
+          />
+        </figure>
         <section
           className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
           aria-label="Diferenciadores de BJresto"
         >
-          {differentiatorCards.map(({ icon: Icon, label }) => (
+          {differentiatorCards.map(({ icon: Icon, label, description }) => (
             <article
               key={label}
               className="rounded-xl border-2 border-ink bg-card p-5 shadow-[3px_3px_0_0_var(--color-ink)]"
             >
               <Icon className="size-6 text-coral" aria-hidden />
               <h2 className="mt-6 font-display text-lg font-bold">{label}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink/65">
-                Una base clara para que el equipo opere con la información correcta y el negocio
-                pueda crecer sin mezclar contextos.
-              </p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/65">{description}</p>
             </article>
           ))}
         </section>
