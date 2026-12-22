@@ -9,6 +9,7 @@ import {
   Gauge,
   LayoutDashboard,
   LockKeyhole,
+  Menu,
   MonitorSmartphone,
   QrCode,
   ReceiptText,
@@ -16,6 +17,7 @@ import {
   Store,
   Users,
   Utensils,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -41,6 +43,15 @@ import {
 
 const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 const cartaRealPhoto = "/marketing/carta-real-demo.webp";
+const presentationHeroPhoto = "/marketing/presentacion-hero.webp";
+const presentationFlowPhoto = "/marketing/presentacion-flujo-cocina.webp";
+const presentationBrandPhoto = "/marketing/presentacion-marca.webp";
+const presentationDifferencePhoto = "/marketing/presentacion-diferencia.webp";
+const presentationCtaPhoto = "/marketing/presentacion-cta.webp";
+const presentationFaqPhoto = "/marketing/presentacion-faq.webp";
+const presentationBrandDetailPhoto = "/marketing/presentacion-marca-detalle.webp";
+const presentationClosingPhoto = "/marketing/presentacion-cierre.webp";
+const presentationDemoPhoto = "/marketing/presentacion-demo.webp";
 
 export const Route = createFileRoute("/presentacion")({
   head: () => ({
@@ -210,7 +221,7 @@ export function ProductFaq() {
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2">
           <img
-            src={restaurantPhoto.url}
+            src={presentationFaqPhoto}
             alt="Atención cercana en el salón de un restaurante"
             loading="lazy"
             decoding="async"
@@ -219,7 +230,7 @@ export function ProductFaq() {
             className="aspect-[4/3] w-full rounded-lg object-cover object-right"
           />
           <img
-            src={cartaRealPhoto}
+            src={presentationCtaPhoto}
             alt="Carta digital para consultar productos del restaurante"
             loading="lazy"
             decoding="async"
@@ -1013,6 +1024,7 @@ function CreatorSignature({ compact = false }: { compact?: boolean }) {
 export function PresentacionPage() {
   const [index, setIndex] = useState(0);
   const [visualVariant, setVisualVariant] = useState(0);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const total = slideLabels.length;
   const sectionRefs = useRef<Array<HTMLElement | null>>([]);
 
@@ -1361,7 +1373,7 @@ export function PresentacionPage() {
         />
         <div className="mt-5 grid grid-cols-[1.3fr_0.7fr] gap-2">
           <img
-            src={menuPhoto.url}
+            src={presentationBrandPhoto}
             alt="Presentación de platos y bebidas con identidad propia"
             loading="lazy"
             decoding="async"
@@ -1370,7 +1382,7 @@ export function PresentacionPage() {
             className="aspect-[16/7] w-full rounded-lg object-cover"
           />
           <img
-            src={cartaRealPhoto}
+            src={presentationBrandDetailPhoto}
             alt="Carta visual de un restaurante"
             loading="lazy"
             decoding="async"
@@ -1402,7 +1414,7 @@ export function PresentacionPage() {
       />
       <div className="mt-5 grid gap-2 sm:grid-cols-[1.35fr_0.65fr]">
         <img
-          src={kitchenPhoto.url}
+          src={presentationFlowPhoto}
           alt="Chef y encargada coordinando pedidos en la cocina"
           loading="lazy"
           decoding="async"
@@ -1411,7 +1423,7 @@ export function PresentacionPage() {
           className="aspect-[16/6] max-h-56 w-full rounded-lg object-cover object-center"
         />
         <img
-          src={restaurantPhoto.url}
+          src={presentationDifferencePhoto}
           alt="Equipo atendiendo el salón durante el turno"
           loading="lazy"
           decoding="async"
@@ -1440,7 +1452,7 @@ export function PresentacionPage() {
       />
       <div className="mt-5 grid gap-2 sm:grid-cols-2">
         <img
-          src={kitchenPhoto.url}
+          src={presentationClosingPhoto}
           alt="Equipo del restaurante trabajando con una misma información"
           loading="lazy"
           decoding="async"
@@ -1449,7 +1461,7 @@ export function PresentacionPage() {
           className="aspect-[16/7] max-h-64 w-full rounded-lg object-cover"
         />
         <img
-          src={menuPhoto.url}
+          src={presentationCtaPhoto}
           alt="Experiencia de carta y productos visible para el cliente"
           loading="lazy"
           decoding="async"
@@ -1473,7 +1485,7 @@ export function PresentacionPage() {
       <div>
         <div className="mb-6 grid grid-cols-[1.25fr_0.75fr] gap-2">
           <img
-            src={restaurantPhoto.url}
+            src={presentationDemoPhoto}
             alt="Atención en mesa con una tablet durante el turno"
             loading="lazy"
             decoding="async"
@@ -1546,9 +1558,26 @@ export function PresentacionPage() {
             />
             BJresto
           </Link>
+          <button
+            type="button"
+            className="presentation-mobile-toggle xl:hidden"
+            aria-expanded={mobileNavOpen}
+            aria-controls="presentation-section-nav"
+            aria-label={
+              mobileNavOpen ? "Cerrar navegación de secciones" : "Abrir navegación de secciones"
+            }
+            onClick={() => setMobileNavOpen((open) => !open)}
+          >
+            {mobileNavOpen ? (
+              <X className="size-5" aria-hidden />
+            ) : (
+              <Menu className="size-5" aria-hidden />
+            )}
+          </button>
           <nav
+            id="presentation-section-nav"
             aria-label="Secciones de la presentación"
-            className="hidden items-center gap-2 text-[11px] font-bold xl:flex"
+            className={`${mobileNavOpen ? "flex" : "hidden"} presentation-section-nav absolute left-0 right-0 top-full flex-col gap-1 border-b border-ink/10 bg-card/95 p-3 text-[11px] font-bold shadow-lg backdrop-blur xl:static xl:flex xl:flex-row xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
           >
             {slideLabels.map((label, i) => (
               <Link
@@ -1570,13 +1599,15 @@ export function PresentacionPage() {
               </Link>
             ))}
           </nav>
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="presentation-header-actions flex shrink-0 flex-wrap justify-end gap-2">
             <EntryAccessLink />
             <Link
               to="/demo"
               className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-lime px-3 py-2 text-xs font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:-translate-y-0.5"
             >
-              Solicitar demo <ArrowRight className="size-3.5" />
+              <span className="presentation-demo-label">Solicitar demo</span>
+              <span className="presentation-demo-short">Demo</span>
+              <ArrowRight className="size-3.5" />
             </Link>
           </div>
         </nav>
@@ -1601,7 +1632,7 @@ export function PresentacionPage() {
                   className="pointer-events-none absolute inset-0 overflow-hidden"
                 >
                   <img
-                    src={restaurantPhoto.url}
+                    src={presentationHeroPhoto}
                     alt=""
                     fetchPriority="high"
                     decoding="async"

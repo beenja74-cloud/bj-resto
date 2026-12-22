@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Clock3,
   Instagram,
+  Menu,
   MapPin,
   MapPinned,
   Navigation,
@@ -12,6 +13,7 @@ import {
   RefreshCw,
   ShoppingCart,
   UtensilsCrossed,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -516,6 +518,7 @@ function BdmLanding({
   const [pedido, setPedido] = useState<PublicOrderCartLine[]>([]);
   const [pedidoModalAbierto, setPedidoModalAbierto] = useState(false);
   const [landingVariant, setLandingVariant] = useState("editorial");
+  const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
 
   useEffect(() => {
     const variants = ["editorial", "gallery", "quiet"];
@@ -573,17 +576,36 @@ function BdmLanding({
             <small>Bar · Dining · Moments</small>
           </span>
         </Link>
-        <nav className="bdm-header-nav" aria-label="Navegación principal">
-          <Link to="/carta/$sucursal" params={{ sucursal }} className="bdm-nav-link">
+        <button
+          type="button"
+          className="bdm-header-toggle"
+          aria-expanded={headerMenuOpen}
+          aria-controls="bdm-public-nav"
+          aria-label={headerMenuOpen ? "Cerrar menú" : "Abrir menú"}
+          onClick={() => setHeaderMenuOpen((open) => !open)}
+        >
+          {headerMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </button>
+        <nav
+          id="bdm-public-nav"
+          className={`bdm-header-nav${headerMenuOpen ? " is-open" : ""}`}
+          aria-label="Navegación principal"
+        >
+          <Link
+            to="/carta/$sucursal"
+            params={{ sucursal }}
+            className="bdm-nav-link"
+            onClick={() => setHeaderMenuOpen(false)}
+          >
             Nuestra Carta
           </Link>
-          <a href="#reserva" className="bdm-nav-link">
+          <a href="#reserva" className="bdm-nav-link" onClick={() => setHeaderMenuOpen(false)}>
             Reservas
           </a>
-          <a href="#club" className="bdm-nav-link">
+          <a href="#club" className="bdm-nav-link" onClick={() => setHeaderMenuOpen(false)}>
             Club BDM
           </a>
-          <a href="#contacto" className="bdm-nav-link">
+          <a href="#contacto" className="bdm-nav-link" onClick={() => setHeaderMenuOpen(false)}>
             Contacto
           </a>
         </nav>

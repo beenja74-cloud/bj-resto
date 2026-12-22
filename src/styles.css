@@ -4163,3 +4163,76 @@ main > :not(.landing-backdrop):not(.absolute) {
     font-size: 0.52rem;
   }
 }
+
+/* Ajustes de navegación móvil para landings públicas y presentación SaaS. */
+.bdm-header-toggle {
+  display: none;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--bdm-rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bdm-gold-light);
+}
+
+.bdm-header-toggle svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.presentation-mobile-toggle {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid currentColor;
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.presentation-demo-short {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .bdm-header-toggle {
+    display: inline-flex;
+  }
+
+  .bdm-header-nav {
+    display: none;
+    flex-basis: 100%;
+    width: 100%;
+    padding: 0.75rem 0 0.2rem;
+    border-top: 1px solid var(--bdm-rule);
+  }
+
+  .bdm-header-nav.is-open {
+    display: flex;
+  }
+}
+
+@media (max-width: 639px) {
+  .presentation-header-actions {
+    gap: 0.35rem;
+  }
+
+  .presentation-header-actions a,
+  .presentation-header-actions button {
+    min-height: 2.75rem;
+    padding-inline: 0.65rem;
+  }
+
+  .presentation-header-actions .entry-access-label,
+  .presentation-demo-label {
+    display: none;
+  }
+
+  .presentation-demo-short {
+    display: inline;
+  }
+}

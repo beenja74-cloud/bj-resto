@@ -13,7 +13,9 @@ export function EntryAccessLink() {
     >
       <Link to="/entrar">
         <Store aria-hidden />
-        {loading ? "Entrar a mi local" : session ? "Mi sesión" : "Entrar a mi local"}
+        <span className="entry-access-label">
+          {loading ? "Entrar a mi local" : session ? "Mi sesión" : "Entrar a mi local"}
+        </span>
       </Link>
     </Button>
   );
