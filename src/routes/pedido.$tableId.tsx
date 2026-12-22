@@ -198,8 +198,6 @@ function PedidoPage() {
 
           <MenuGrid
             categories={picker.categories}
-            activeCategory={picker.activeCategory}
-            onCategory={picker.setCategoryId}
             items={picker.items}
             lines={lines}
             onPick={picker.openItem}

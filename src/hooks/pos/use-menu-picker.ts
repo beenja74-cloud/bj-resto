@@ -13,8 +13,8 @@ interface Args {
 }
 
 /**
- * Selección de productos: categoría activa, modificadores elegidos, detección
- * de duplicados y corrección de líneas aún no enviadas.
+ * Selección de productos, modificadores elegidos, detección de duplicados y
+ * corrección de líneas aún no enviadas.
  */
 export function useMenuPicker({ tableId, lines, seat, cashOpen }: Args) {
   const menu = usePos((s) => s.menu);
@@ -23,7 +23,6 @@ export function useMenuPicker({ tableId, lines, seat, cashOpen }: Args) {
   const changeQty = usePos((s) => s.changeQty);
   const updateLine = usePos((s) => s.updateLine);
 
-  const [categoryId, setCategoryId] = useState<string | null>(null);
   const [modalItem, setModalItem] = useState<MenuItem | null>(null);
   const [picked, setPicked] = useState<ModifierOption[]>([]);
   const [dupe, setDupe] = useState<{
@@ -34,10 +33,8 @@ export function useMenuPicker({ tableId, lines, seat, cashOpen }: Args) {
   const [editing, setEditing] = useState<OrderLine | null>(null);
   const [editMods, setEditMods] = useState<ModifierOption[]>([]);
 
-  // La pantalla del garzón busca sobre toda la carta; se conserva el estado de
-  // categoría por compatibilidad con enlaces antiguos, pero ya no limita los
-  // productos visibles.
-  const activeCategory = categoryId ?? categories[0]?.id ?? "";
+  // La búsqueda de menú opera sobre la carta completa; MenuGrid agrupa por
+  // categoría y sólo monta los productos de la sección desplegada.
   const items = menu;
   const editItem = editing ? menu.find((m) => m.id === editing.itemId) : undefined;
 
@@ -88,8 +85,6 @@ export function useMenuPicker({ tableId, lines, seat, cashOpen }: Args) {
 
   return {
     categories,
-    activeCategory,
-    setCategoryId,
     items,
     modalItem,
     setModalItem,

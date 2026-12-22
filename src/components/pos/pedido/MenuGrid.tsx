@@ -1,11 +1,9 @@
 import { memo, useEffect, useMemo, useState } from "react";
-import { LayoutGrid, List, Search, X } from "lucide-react";
+import { ChevronDown, LayoutGrid, List, Search, X } from "lucide-react";
 import { formatCLP, type MenuCategory, type MenuItem, type OrderLine } from "@/lib/pos-data";
 
 interface Props {
   categories: MenuCategory[];
-  activeCategory: string;
-  onCategory: (id: string) => void;
   items: MenuItem[];
   lines: OrderLine[];
   onPick: (item: MenuItem) => void;
@@ -15,9 +13,10 @@ type MenuView = "grid" | "list";
 const VIEW_KEY = "pos-menu-view";
 
 /** Menú del garzón: búsqueda global por nombre, descripción, detalle o estación. */
-export function MenuGrid({ items, lines, onPick }: Props) {
+export function MenuGrid({ categories, items, lines, onPick }: Props) {
   const [view, setView] = useState<MenuView>("list");
   const [query, setQuery] = useState("");
+  const [openCategoryId, setOpenCategoryId] = useState<string | null>(null);
   const selectedItemIds = useMemo(() => new Set(lines.map((line) => line.itemId)), [lines]);
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const visibleItems = useMemo(
@@ -31,6 +30,32 @@ export function MenuGrid({ items, lines, onPick }: Props) {
         : items,
     [items, normalizedQuery],
   );
+  const visibleGroups = useMemo(() => {
+    const categoryIds = new Set(categories.map((category) => category.id));
+    const categoryItems = new Map<string, MenuItem[]>();
+    const otherItems: MenuItem[] = [];
+
+    for (const item of visibleItems) {
+      if (categoryIds.has(item.categoryId)) {
+        const group = categoryItems.get(item.categoryId) ?? [];
+        group.push(item);
+        categoryItems.set(item.categoryId, group);
+      } else {
+        otherItems.push(item);
+      }
+    }
+
+    const groups = categories.flatMap((category) => {
+      const products = categoryItems.get(category.id) ?? [];
+      return products.length > 0 ? [{ id: category.id, name: category.name, products }] : [];
+    });
+
+    if (otherItems.length > 0) {
+      groups.push({ id: "__otros__", name: "Otros productos", products: otherItems });
+    }
+
+    return groups;
+  }, [categories, visibleItems]);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(VIEW_KEY);
@@ -94,29 +119,57 @@ export function MenuGrid({ items, lines, onPick }: Props) {
         </div>
       </div>
 
-      {view === "list" ? (
-        <div className="flex flex-col gap-1.5">
-          {visibleItems.map((item) => (
-            <MenuListItem
-              key={item.id}
-              item={item}
-              alreadyIn={selectedItemIds.has(item.id)}
-              onPick={onPick}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 sm:gap-4">
-          {visibleItems.map((item) => (
-            <MenuCardItem
-              key={item.id}
-              item={item}
-              alreadyIn={selectedItemIds.has(item.id)}
-              onPick={onPick}
-            />
-          ))}
-        </div>
-      )}
+      <div className="space-y-2">
+        {visibleGroups.map((group) => {
+          const isOpen = openCategoryId === group.id;
+
+          return (
+            <section key={group.id} className="overflow-hidden rounded-xl border-2 border-ink">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpenCategoryId(isOpen ? null : group.id)}
+                className="flex w-full items-center justify-between gap-3 bg-card px-3 py-2.5 text-left font-display text-sm font-semibold"
+              >
+                <span className="min-w-0 truncate">{group.name}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className="rounded-full bg-ink/10 px-2 py-0.5 text-[10px] font-sans font-bold">
+                    {group.products.length}
+                  </span>
+                  <ChevronDown
+                    className={`size-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                    aria-hidden
+                  />
+                </span>
+              </button>
+              {isOpen &&
+                (view === "list" ? (
+                  <div className="flex flex-col gap-1.5 border-t border-ink/15 bg-canvas/40 p-2">
+                    {group.products.map((item) => (
+                      <MenuListItem
+                        key={item.id}
+                        item={item}
+                        alreadyIn={selectedItemIds.has(item.id)}
+                        onPick={onPick}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 border-t border-ink/15 bg-canvas/40 p-2 md:grid-cols-3 sm:gap-4">
+                    {group.products.map((item) => (
+                      <MenuCardItem
+                        key={item.id}
+                        item={item}
+                        alreadyIn={selectedItemIds.has(item.id)}
+                        onPick={onPick}
+                      />
+                    ))}
+                  </div>
+                ))}
+            </section>
+          );
+        })}
+      </div>
       {visibleItems.length === 0 && (
         <p className="rounded-xl border-2 border-dashed border-ink/40 p-6 text-center text-sm text-ink/55">
           No encontramos productos para «{query}».
