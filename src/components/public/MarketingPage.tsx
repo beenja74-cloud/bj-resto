@@ -2,7 +2,7 @@ import { ArrowRight, Building2, Mail, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { EntryAccessLink } from "@/components/pos/EntryAccessLink";
-import { BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
+import { BJRESTO_SAAS_ISOTIPO_SIZE, BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
 
 export function MarketingPage({ children }: { children: ReactNode }) {
   return (
@@ -18,6 +18,9 @@ export function MarketingPage({ children }: { children: ReactNode }) {
           >
             <img
               src={BJRESTO_SAAS_ISOTIPO_URL}
+              {...BJRESTO_SAAS_ISOTIPO_SIZE}
+              decoding="async"
+              fetchPriority="high"
               alt=""
               aria-hidden="true"
               className="size-8 shrink-0 object-contain"

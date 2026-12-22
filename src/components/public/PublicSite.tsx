@@ -1,7 +1,7 @@
 import { ArrowRight, Cookie, ExternalLink, Store, X } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
+import { BJRESTO_SAAS_ISOTIPO_SIZE, BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
 
 const CONSENT_KEY = "bjresto-cookie-consent";
 
@@ -184,6 +184,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           >
             <img
               src={BJRESTO_SAAS_ISOTIPO_URL}
+              {...BJRESTO_SAAS_ISOTIPO_SIZE}
+              decoding="async"
+              fetchPriority="high"
               alt=""
               aria-hidden="true"
               className="size-9 shrink-0 rounded-xl border-2 border-ink bg-card object-contain shadow-[2px_2px_0_0_var(--color-ink)]"

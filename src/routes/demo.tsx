@@ -21,7 +21,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { solicitarDemo, type DemoSolicitudRecibida } from "@/lib/demo";
-import { BJRESTO_SAAS_ISOTIPO_URL, BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
+import {
+  BJRESTO_SAAS_ISOTIPO_SIZE,
+  BJRESTO_SAAS_ISOTIPO_URL,
+  BJRESTO_SAAS_WORDMARK_URL,
+} from "@/components/brand-assets";
 import { WhatsAppFlotante, WhatsAppTarjeta } from "@/components/soporte/WhatsAppSoporte";
 
 const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
@@ -151,6 +155,9 @@ function DemoPage() {
         <Link to="/demo" className="flex items-center gap-2 font-display text-lg font-bold">
           <img
             src={BJRESTO_SAAS_ISOTIPO_URL}
+            {...BJRESTO_SAAS_ISOTIPO_SIZE}
+            decoding="async"
+            fetchPriority="high"
             alt=""
             aria-hidden="true"
             className="size-10 shrink-0 object-contain"

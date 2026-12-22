@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  BJRESTO_SAAS_ISOTIPO_ON_DARK_URL,
+  BJRESTO_SAAS_ISOTIPO_SIZE,
   BJRESTO_SAAS_ISOTIPO_URL,
   BJRESTO_SAAS_WORDMARK_URL,
   LEGACY_CORPORATE_LOGO_URL,
@@ -523,6 +525,8 @@ export function OperationsScreen() {
           <div className="mb-4 flex items-center gap-2 font-display text-sm font-bold">
             <img
               src={BJRESTO_SAAS_ISOTIPO_URL}
+              {...BJRESTO_SAAS_ISOTIPO_SIZE}
+              decoding="async"
               alt=""
               aria-hidden="true"
               className="size-7 shrink-0 object-contain"
@@ -1265,7 +1269,10 @@ export function PresentacionPage() {
           className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-lg font-bold"
         >
           <img
-            src={BJRESTO_SAAS_ISOTIPO_URL}
+            src={darkSlide ? BJRESTO_SAAS_ISOTIPO_ON_DARK_URL : BJRESTO_SAAS_ISOTIPO_URL}
+            {...BJRESTO_SAAS_ISOTIPO_SIZE}
+            decoding="async"
+            fetchPriority="high"
             alt=""
             aria-hidden="true"
             className="size-8 shrink-0 object-contain"
