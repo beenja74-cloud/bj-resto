@@ -8,7 +8,8 @@ import { inventoryMode } from "@/lib/access";
 import { useAuth } from "@/lib/auth-context";
 import { normalizeInventoryImageUrl } from "@/lib/inventory-image";
 import type { InventoryItem } from "@/lib/pos-data";
-import { usePos } from "@/store/pos-store";
+import { useCarta } from "@/modules/carta/store";
+import { useInventario } from "@/modules/inventario/store";
 
 export const Route = createFileRoute("/inventario")({
   // Pantalla de trabajo: depende de la sesión guardada en el equipo, así que
@@ -49,9 +50,11 @@ function hora(iso: string): string {
 function InventarioPage() {
   const { session } = useAuth();
   const readOnly = inventoryMode(session) === "view";
+  // Frontera de motores: insumos/recetas/movimientos vienen de inventario;
+  // el menú para el selector de recetas viene de carta (useCarta). Ninguno
+  // de los dos hooks expone la superficie del otro.
   const {
     inventory,
-    menu,
     recipes,
     movements,
     adjustStock,
@@ -59,7 +62,8 @@ function InventarioPage() {
     updateInventoryItem,
     deleteInventoryItem,
     setRecipe,
-  } = usePos();
+  } = useInventario();
+  const menu = useCarta((s) => s.menu);
   const alerts = inventory.filter((i) => i.stock < i.min).length;
 
   const [form, setForm] = useState({
