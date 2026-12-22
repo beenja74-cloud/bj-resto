@@ -256,14 +256,23 @@ async function persistOps(ops: QueuedOp[]): Promise<void> {
   await kvSet(QUEUE_KEY(), { v: QUEUE_VERSION, ops });
 }
 
-const drainLease = createWebLockLease();
+// No crear el lease al importar este módulo: `createWebLockLease()` inspecciona
+// APIs del navegador y puede generar un identificador aleatorio. En SSR, el
+// Worker evalúa el módulo en ámbito global, donde esas operaciones están
+// prohibidas. La instancia sólo es necesaria cuando el cliente empieza a
+// drenar la cola.
+let drainLease: ReturnType<typeof createWebLockLease> | null = null;
+function getDrainLease() {
+  drainLease ??= createWebLockLease();
+  return drainLease;
+}
 
 const coordinator = createOfflineCoordinator<OpBody>({
   persist: async (cmds) => {
     await persistOps(cmds.map(fromCommand));
   },
-  acquireLease: () => drainLease.acquire(),
-  releaseLease: () => drainLease.release(),
+  acquireLease: () => getDrainLease().acquire(),
+  releaseLease: () => getDrainLease().release(),
   execute: async (cmd) => {
     const op = fromCommand(cmd);
     const scope = await resolvePosScope();
