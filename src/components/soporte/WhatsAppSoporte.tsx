@@ -32,8 +32,8 @@ export function WhatsAppFlotante({
       rel="noreferrer"
       aria-label={`Escribir por WhatsApp a ${SOPORTE_WHATSAPP_VISIBLE}`}
       data-bjresto-whatsapp="true"
-      style={{ bottom: "var(--bjresto-whatsapp-bottom, calc(5rem + env(safe-area-inset-bottom)))" }}
-      className="fixed right-4 z-40 inline-flex items-center gap-2 rounded-full border-2 border-ink bg-lime px-4 py-3 font-display text-sm font-bold text-lime-foreground shadow-[4px_4px_0_0_var(--color-ink)] transition-transform hover:-translate-y-px active:translate-y-0.5 sm:right-6"
+      style={{ bottom: "var(--bjresto-whatsapp-bottom, calc(1rem + env(safe-area-inset-bottom)))" }}
+      className="fixed left-4 z-40 inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border-2 border-ink bg-lime px-4 py-3 font-display text-sm font-bold text-lime-foreground shadow-[4px_4px_0_0_var(--color-ink)] transition-transform hover:-translate-y-px active:translate-y-0.5 sm:left-6"
     >
       <MessageCircle className="size-5" aria-hidden />
       <span className="hidden sm:inline">{etiqueta}</span>

@@ -8,7 +8,6 @@ import {
   Check,
   ChefHat,
   ClipboardCheck,
-  ExternalLink,
   Loader2,
   MessageCircle,
   QrCode,
@@ -26,7 +25,7 @@ import {
   BJRESTO_SAAS_ISOTIPO_URL,
   BJRESTO_SAAS_WORDMARK_URL,
 } from "@/components/brand-assets";
-import { WhatsAppFlotante, WhatsAppTarjeta } from "@/components/soporte/WhatsAppSoporte";
+import { WhatsAppTarjeta } from "@/components/soporte/WhatsAppSoporte";
 
 const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
@@ -141,7 +140,7 @@ function DemoPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-canvas text-ink">
+    <main className="relative min-h-screen overflow-x-hidden bg-canvas text-ink">
       <div
         aria-hidden
         className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full border-2 border-ink/10 bg-lime/20"
@@ -628,12 +627,21 @@ function DemoPage() {
           </form>
         </div>
       )}
-      <footer className="relative mx-auto max-w-6xl border-t-2 border-ink/10 px-5 py-8 text-xs text-ink/60 sm:px-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <p className="flex items-center gap-2">
-            <Store className="size-4" aria-hidden /> BJresto · operación simple para restaurantes.
-          </p>
-          <nav className="flex flex-wrap gap-x-4 gap-y-2 font-semibold">
+      <footer className="relative mx-auto max-w-6xl border-t-2 border-ink/10 px-5 py-10 text-xs text-ink/60 sm:px-8">
+        <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-start">
+          <div>
+            <p className="flex items-center gap-2 font-display text-sm font-bold text-ink">
+              <Store className="size-4" aria-hidden /> BJresto
+            </p>
+            <p className="mt-2 max-w-sm leading-relaxed">
+              Operación simple para restaurantes, cafés y bares. Un producto de BJ Servicios
+              Informáticos SpA.
+            </p>
+          </div>
+          <nav
+            className="grid gap-2 font-semibold sm:grid-cols-2 sm:gap-x-8"
+            aria-label="Información del sitio"
+          >
             <Link to="/privacidad" className="hover:text-ink">
               Privacidad
             </Link>
@@ -646,19 +654,18 @@ function DemoPage() {
             <Link to="/trabaja-con-nosotros" className="hover:text-ink">
               Trabaja con nosotros
             </Link>
-            <a
-              href="mailto:hola@bjresto.cl"
-              className="inline-flex items-center gap-1 hover:text-ink"
-            >
-              Contacto <ExternalLink className="size-3" aria-hidden />
+            <Link to="/contacto" className="hover:text-ink">
+              Contacto
+            </Link>
+            <a href="mailto:contacto@informaticabj.app" className="hover:text-ink">
+              contacto@informaticabj.app
+            </a>
+            <a href="mailto:ventas@informaticabj.app" className="hover:text-ink">
+              ventas@informaticabj.app
             </a>
           </nav>
         </div>
       </footer>
-      <WhatsAppFlotante
-        mensaje="Hola, estoy en la página de demo de BJresto y necesito ayuda."
-        etiqueta="Soporte por WhatsApp"
-      />
     </main>
   );
 }

@@ -53,6 +53,7 @@ import { useSucursalEnLaUrl } from "@/lib/sucursal-url";
 import appCss from "../styles.css?url";
 import { reportRuntimeError } from "../lib/runtime-error-reporting";
 import { CookieConsent, PublicAnalytics } from "@/components/public/PublicSite";
+import { WhatsAppFlotante } from "@/components/soporte/WhatsAppSoporte";
 import { InstallAppProvider } from "@/components/pos/InstallApp";
 import {
   BJRESTO_SAAS_ISOTIPO_SIZE,
@@ -451,6 +452,12 @@ function RootContent({ style }: { style: Awaited<ReturnType<typeof getStartupSty
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <LogsTracker />
         <Outlet />
+        {SAAS_BRANDED_PATHS.has(pathname) ? (
+          <WhatsAppFlotante
+            mensaje="Hola, estoy viendo BJresto y necesito ayuda."
+            etiqueta="Soporte por WhatsApp"
+          />
+        ) : null}
         {isCustomerFacing ? <CookieConsent /> : null}
         {isCustomerFacing ? <PublicAnalytics /> : null}
         <Toaster position="top-right" />

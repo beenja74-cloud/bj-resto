@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowLeft,
   ArrowRight,
   BarChart3,
   Boxes,
@@ -14,7 +13,6 @@ import {
   QrCode,
   ReceiptText,
   ShieldCheck,
-  Sparkles,
   Store,
   Users,
   Utensils,
@@ -828,7 +826,7 @@ export function BrandScreen() {
               </p>
               <h3 className="mt-0.5 font-display text-lg font-bold">Tu marca, dentro del flujo.</h3>
             </div>
-            <Sparkles className="size-4 text-coral" />
+            <LayoutDashboard className="size-4 text-coral" aria-hidden />
           </div>
           {[
             ["Logo y portada", "Bambú · cocina de barrio"],
@@ -958,8 +956,12 @@ const slideLabels = [
 
 function CreatorSignature({ compact = false }: { compact?: boolean }) {
   return (
-    <div
-      className={`flex items-center gap-3 ${compact ? "mt-6" : "mt-8 border-t border-ink/15 pt-5"}`}
+    <a
+      href="https://informaticabj.app"
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`flex items-center gap-3 transition-opacity hover:opacity-75 ${compact ? "mt-6" : "mt-8 border-t border-ink/15 pt-5"}`}
+      aria-label="Visitar BJ Servicios Informáticos SpA"
     >
       <img
         src={LEGACY_CORPORATE_LOGO_URL}
@@ -978,7 +980,7 @@ function CreatorSignature({ compact = false }: { compact?: boolean }) {
           BJ Servicios Informáticos SpA
         </p>
       </div>
-    </div>
+    </a>
   );
 }
 
@@ -986,14 +988,18 @@ export function PresentacionPage() {
   const [index, setIndex] = useState(0);
   const [visualVariant, setVisualVariant] = useState(0);
   const total = slideLabels.length;
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const sectionRefs = useRef<Array<HTMLElement | null>>([]);
 
   useEffect(() => {
     setVisualVariant(Math.floor(Math.random() * 3));
   }, []);
 
   const go = useCallback(
-    (next: number) => setIndex(Math.min(total - 1, Math.max(0, next))),
+    (next: number) => {
+      const target = Math.min(total - 1, Math.max(0, next));
+      setIndex(target);
+      sectionRefs.current[target]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
     [total],
   );
 
@@ -1010,29 +1016,25 @@ export function PresentacionPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, index, total]);
 
-  const onTouchStart = (event: React.TouchEvent) => {
-    const touch = event.touches[0];
-    if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY };
-  };
-
-  const onTouchEnd = (event: React.TouchEvent) => {
-    const start = touchStart.current;
-    const touch = event.changedTouches[0];
-    touchStart.current = null;
-    if (!start || !touch) return;
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    go(dx < 0 ? index + 1 : index - 1);
-  };
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        const nextIndex = visible?.target.getAttribute("data-slide-index");
+        if (nextIndex) setIndex(Number(nextIndex));
+      },
+      { rootMargin: "-18% 0px -62% 0px", threshold: [0.1, 0.35, 0.65] },
+    );
+    sectionRefs.current.forEach((section) => section && observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   const slides = [
     // 1 · Portada
     <div key="portada" className="relative z-10 mx-auto w-full max-w-6xl py-8 sm:py-12">
       <div className="max-w-xl">
-        <div className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-butter px-3 py-1 text-[10px] font-bold">
-          <Sparkles className="size-3" /> El sistema operativo de tu restaurante
-        </div>
         <h1 className="mt-4 font-display text-5xl font-bold leading-none sm:text-6xl lg:text-7xl">
           Software para restaurantes, cafés y bares<span className="text-coral">.</span>
         </h1>
@@ -1255,12 +1257,12 @@ export function PresentacionPage() {
 
   return (
     <main
-      className={`presentation-variant-${visualVariant} flex h-dvh flex-col overflow-hidden transition-colors duration-500 ${
+      className={`presentation-variant-${visualVariant} min-h-screen overflow-x-hidden transition-colors duration-500 ${
         darkSlide ? "bg-ink text-canvas" : "bg-canvas text-ink"
       }`}
     >
       <nav
-        className={`relative z-20 mx-auto flex w-full max-w-7xl shrink-0 items-center justify-between gap-4 px-5 py-4 sm:px-8 ${
+        className={`sticky top-0 z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-b bg-card/90 px-5 py-4 backdrop-blur sm:px-8 ${
           darkSlide ? "border-b border-canvas/15" : "border-b border-ink/10"
         }`}
       >
@@ -1318,29 +1320,18 @@ export function PresentacionPage() {
         </div>
       </nav>
 
-      <div
-        className="relative min-h-0 flex-1 touch-pan-y overflow-x-hidden"
-        role="region"
-        aria-roledescription="carrusel"
-        aria-label={`Presentación BJresto, sección ${index + 1} de ${total}: ${slideLabels[index]}`}
-        tabIndex={0}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-      >
+      <div role="region" aria-label="Presentación BJresto">
         {slides.map((slide, i) => (
           <section
             key={i}
             id={`slide-${i}`}
-            role="tabpanel"
+            ref={(section) => {
+              sectionRefs.current[i] = section;
+            }}
+            data-slide-index={i}
             aria-labelledby={`tab-${i}`}
-            aria-hidden={i !== index}
-            inert={i !== index ? true : undefined}
-            className={`absolute inset-0 overflow-y-auto px-4 py-5 transition-all duration-500 sm:px-8 sm:py-7 ${
-              i === index
-                ? "pointer-events-auto translate-x-0 opacity-100"
-                : i < index
-                  ? "pointer-events-none -translate-x-8 opacity-0"
-                  : "pointer-events-none translate-x-8 opacity-0"
+            className={`relative min-h-[calc(100dvh-5.25rem)] scroll-mt-20 overflow-hidden px-4 py-12 sm:px-8 sm:py-16 ${
+              i === 5 ? "bg-ink text-canvas" : "bg-canvas text-ink"
             }`}
           >
             {i === 0 ? (
@@ -1369,66 +1360,6 @@ export function PresentacionPage() {
       <p aria-live="polite" className="sr-only">
         Sección {index + 1} de {total}: {slideLabels[index]}
       </p>
-
-      <div
-        className={`relative z-20 mx-auto flex w-full max-w-7xl shrink-0 items-center justify-between gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-4 ${
-          darkSlide ? "border-t border-canvas/15" : "border-t border-ink/10"
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => go(index - 1)}
-          disabled={index === 0}
-          aria-label="Sección anterior"
-          className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral disabled:cursor-not-allowed disabled:opacity-30 ${
-            darkSlide
-              ? "border-canvas/40 text-canvas hover:bg-canvas/10"
-              : "border-ink/70 bg-card text-ink hover:-translate-y-0.5"
-          }`}
-        >
-          <ArrowLeft className="size-3.5" /> <span className="hidden sm:inline">Anterior</span>
-        </button>
-        <div className="flex items-center gap-1.5">
-          {slideLabels.map((label, i) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => go(i)}
-              aria-label={`Ir a ${label}`}
-              aria-current={i === index ? "true" : undefined}
-              className="group grid min-h-11 min-w-6 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
-            >
-              <span
-                className={`h-2 rounded-full border transition-all ${
-                  i === index
-                    ? `w-7 ${darkSlide ? "border-canvas bg-canvas" : "border-ink bg-ink"}`
-                    : `w-2 ${darkSlide ? "border-canvas/40" : "border-ink/40"}`
-                }`}
-              />
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-3">
-          <span
-            className={`hidden font-display text-xs font-bold sm:inline ${darkSlide ? "text-canvas/60" : "text-ink/55"}`}
-          >
-            {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-          </span>
-          <button
-            type="button"
-            onClick={() => go(index + 1)}
-            disabled={index === total - 1}
-            aria-label="Sección siguiente"
-            className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral disabled:cursor-not-allowed disabled:opacity-30 ${
-              darkSlide
-                ? "border-canvas/40 bg-canvas text-ink hover:-translate-y-0.5"
-                : "border-ink bg-ink text-canvas hover:-translate-y-0.5"
-            }`}
-          >
-            <span className="hidden sm:inline">Siguiente</span> <ArrowRight className="size-3.5" />
-          </button>
-        </div>
-      </div>
     </main>
   );
 }
