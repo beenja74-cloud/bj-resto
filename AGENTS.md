@@ -59,6 +59,26 @@
 - Nunca uses IDs o scope del cliente como autorización. Mantén verificación tenant/sucursal/rol en servidor y la caja/pagos para una fase posterior con contratos SQL reales, idempotencia y QA autorizado.
 - Para orientarte sobre módulos, rutas, flujos SaaS y trabajo pendiente, consulta `docs/MAPA-CONTEXTO-PROGRESO-APP.md`; sus estados de producción son una instantánea fechada y deben volver a verificarse antes de actuar.
 
+### Avance del escalamiento por módulo y motor (guía permanente para agentes)
+
+- Esta tabla es la guía de continuidad de la refactorización: antes de elegir el siguiente lote, lee el módulo de menor avance no bloqueado y su fila «Qué falta» en `docs/PLAN-ESCALAMIENTO-MODULAR.md`. Al cerrar cada entrega, actualiza en el **mismo commit** esta tabla, la del `README.md` y el registro del plan, con la fecha y el SHA; nunca subas un porcentaje sin evidencia local verificable (tests/build/CI) ni lo presentes como avance de producción.
+- Instantánea al 22-12-2026 (commit `1cc30f6` en `main`). **Avance global de código: ~62 %** (código local con tests, no producción).
+
+| Módulo / motor                      | Avance | Siguiente paso sugerido                                                                               |
+| ----------------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| Plataforma SaaS / kernel            | 55 %   | Separación de dominios SaaS; E2E de roles en staging                                                  |
+| Garzonaje / salón                   | 75 %   | Rutas completas `app.mesas`/`AppShell` sobre `useGarzonaje`; paridad E2E                              |
+| Pedidos                             | 20 %   | Crear `usePedidos` y migrar UI/flujos con precaución reforzada de dinero (lote propio)                |
+| Cocina                              | 45 %   | Migrar `DeliveryBoard` y resto de consumidores a `useCocina`; eventos de cocina                       |
+| Carta / catálogo                    | 40 %   | Migrar rutas `menu`/`pedido` a `useCarta`; escrituras administrativas                                 |
+| Inventario                          | 25 %   | Crear `useInventario`, migrar ruta/UI y cerrar auditoría de movimientos                               |
+| Administración                      | 10 %   | Separar dominios (sucursales, equipo, configuración) y kernel de tenant/capacidades                   |
+| Caja / finanzas                     | 25 %   | Verificar contratos SQL/QA en staging antes de tocar el slice; pagos externos como máquina de estados |
+| Offline / coordinador (transversal) | 90 %   | E2E real dos pestañas/dispositivos y reinicio en staging                                              |
+
+- Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 90 % · Fase 2 UI por motor 65 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 75 % · Fase 5 Pedidos/carta/inventario 30 % · Fase 6 Administración 0 % · Fase 7 Caja/pagos 25 % (solo fachada UI `useCaja`, slice de dinero intacto) · Fase 8 Retiro del monolito 0 %.
+- Orden de continuación recomendado: pedidos (lote propio, dinero) → inventario → rutas completas de garzonaje/cocina/carta → administración → caja/SQL solo con staging autorizado. Ningún motor se declara cerrado sin E2E en staging, RLS negativo y paridad verificada.
+
 ## Identidad por ruta, favicon y previews sociales
 
 - Cada URL pública compartible debe representar la identidad correcta de su ruta y, cuando corresponda, del restaurante/sucursal: título, descripción, `og:title`, `og:description`, `og:url`, `og:site_name`, `og:image`, `og:image:alt`, `twitter:title`, `twitter:description`, `twitter:image`, canonical, favicon, Apple touch icon y manifest. No heredes por accidente el logo o la imagen del producto BJresto ni la identidad de otra marca.
