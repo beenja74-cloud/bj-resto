@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
 import { MarketingPage } from "@/components/public/MarketingPage";
 import { featureCards } from "@/components/public/marketing-content";
-import { OperationsScreen, SlideHeading } from "./presentacion";
+import { SlideHeading } from "./presentacion";
 
 const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
@@ -81,7 +81,20 @@ function ProductPage() {
               Solicitar una demo <ArrowRight className="size-4" />
             </Link>
           </div>
-          <OperationsScreen />
+          <figure className="overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[8px_8px_0_0_var(--color-lime)]">
+            <img
+              src="/assets/producto/dashboard-bjresto-real.webp"
+              alt="Dashboard real de BJresto: ventas, cobros, propinas, métodos de pago y desempeño del equipo en tiempo real."
+              className="block h-auto w-full"
+              width={2048}
+              height={1146}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption className="border-t-2 border-ink/10 px-4 py-3 text-xs font-medium text-ink/65 sm:px-5">
+              Así se ve BJresto por dentro: la operación y los números del turno, en un solo lugar.
+            </figcaption>
+          </figure>
         </section>
         <section className="mt-10 grid gap-3 md:grid-cols-3" aria-label="Beneficios del producto">
           {featureCards.map(({ icon: Icon, eyebrow, title, text, tone }) => (
