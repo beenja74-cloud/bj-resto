@@ -25,6 +25,7 @@ import { useAutoservicio } from "@/hooks/pos/use-autoservicio";
 import { supabase } from "@/integrations/supabase/client";
 
 import { emitirCupon } from "@/lib/cupones";
+import { resolveBdmToteatImageUrl } from "@/lib/bdm-toteat-assets";
 import { logoDeCarta } from "@/lib/logo-url";
 import { useMarca } from "@/lib/use-marca";
 import { formatCLP, type MenuCategory, type MenuItem } from "@/lib/pos-data";
@@ -75,7 +76,7 @@ function cartaSectionId(id: string): string {
   return `carta-section-${encodeURIComponent(id || "sin-categoria")}`;
 }
 
-function mapCartaItems(rows: Record<string, unknown>[]): MenuItem[] {
+function mapCartaItems(rows: Record<string, unknown>[], isBdm = false): MenuItem[] {
   return rows.map((r, index) => ({
     id: r["id"] as string,
     name: r["name"] as string,
@@ -84,7 +85,10 @@ function mapCartaItems(rows: Record<string, unknown>[]): MenuItem[] {
     station: r["station"] === "barra" ? "barra" : "cocina",
     available: r["available"] as boolean,
     modifiers: [],
-    imageUrl: (r["image_url"] as string) ?? demoPhotoFallback((r["name"] as string) ?? "", index),
+    imageUrl:
+      (isBdm
+        ? resolveBdmToteatImageUrl(r["image_url"] as string | null)
+        : (r["image_url"] as string)) ?? demoPhotoFallback((r["name"] as string) ?? "", index),
     description: (r["description"] as string) ?? null,
     details: (r["details"] as string) ?? null,
     variants: Array.isArray(r["variants"]) ? (r["variants"] as MenuItem["variants"]) : [],
@@ -157,7 +161,7 @@ export function CartaView({
         if (!explicitError && Array.isArray(payload?.categories) && Array.isArray(payload?.items)) {
           if (!alive) return;
           setCategories(payload.categories as MenuCategory[]);
-          setItems(mapCartaItems(payload.items as Record<string, unknown>[]));
+          setItems(mapCartaItems(payload.items as Record<string, unknown>[], isBdm));
           setDetail("");
           setUpdated(
             new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }),
@@ -208,7 +212,7 @@ export function CartaView({
       }
 
       setCategories((cat.data ?? []) as MenuCategory[]);
-      setItems(mapCartaItems((itm.data ?? []) as Record<string, unknown>[]));
+      setItems(mapCartaItems((itm.data ?? []) as Record<string, unknown>[], isBdm));
 
       setDetail("");
       setUpdated(new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }));
@@ -223,7 +227,7 @@ export function CartaView({
       alive = false;
       clearInterval(id);
     };
-  }, [retry, refreshKey, sucursal]);
+  }, [isBdm, retry, refreshKey, sucursal]);
 
   // Mesa del QR (?mesa=4): se lee tras hidratar para no romper el SSR.
   const [mesa, setMesa] = useState("");
