@@ -54,7 +54,11 @@ import appCss from "../styles.css?url";
 import { reportRuntimeError } from "../lib/runtime-error-reporting";
 import { CookieConsent, PublicAnalytics } from "@/components/public/PublicSite";
 import { InstallAppProvider } from "@/components/pos/InstallApp";
-import { SAAS_LOGO_URL } from "@/components/brand-assets";
+import {
+  BJRESTO_SAAS_ISOTIPO_URL,
+  BJRESTO_SAAS_WORDMARK_URL,
+  SAAS_LOGO_URL,
+} from "@/components/brand-assets";
 
 function NotFoundComponent() {
   useEffect(() => {
@@ -184,8 +188,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           loaderData.publicBranch ?? { status: "unavailable" },
         )
       : null;
-    const saasLogo = SAAS_LOGO_URL;
-    const socialLogo = "https://bjresto.com/assets/brand/bj-servicios-informaticos.webp";
+    const isSaasPanel = loaderData?.pathname === "/equipo" || loaderData?.pathname === "/saas";
+    const saasLogo = isSaasPanel ? BJRESTO_SAAS_ISOTIPO_URL : SAAS_LOGO_URL;
+    const socialLogo = isSaasPanel
+      ? `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`
+      : "https://bjresto.com/assets/brand/bj-servicios-informaticos.webp";
     const logo = branchHead?.iconUrl ?? saasLogo;
     const socialImage = branchHead?.image ?? socialLogo;
     const manifest = branchHead?.manifestUrl ?? "/manifest.webmanifest";

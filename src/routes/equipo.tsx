@@ -30,6 +30,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import { BJRESTO_SAAS_ISOTIPO_URL, BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
 import { supabase } from "@/integrations/supabase/client";
 import { calcularResumen, ResumenSaas } from "@/components/pos/saas/ResumenSaas";
 import { EquipoSucursal } from "@/components/pos/saas/EquipoSucursal";
@@ -1161,15 +1162,32 @@ function SaasPanel() {
       </div>
 
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:flex sm:flex-wrap sm:items-end">
-        <div className="min-w-0 sm:flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/50">
-            Vista general del servicio
-          </p>
-          <h1 className="truncate font-display text-xl font-bold sm:text-2xl">Panel del equipo</h1>
-          <p className="text-xs text-ink/60 sm:text-sm">
-            {cifras.operando} de {cifras.sucursales} sucursales operando hoy · {cifras.restaurantes}{" "}
-            restaurante(s)
-          </p>
+        <div className="flex min-w-0 items-center gap-3 sm:flex-1">
+          <img
+            src={BJRESTO_SAAS_ISOTIPO_URL}
+            alt=""
+            aria-hidden="true"
+            className="size-11 shrink-0 object-contain"
+          />
+          <div className="min-w-0">
+            <div className="mb-1 w-fit rounded-md bg-white px-2 py-0.5">
+              <img
+                src={BJRESTO_SAAS_WORDMARK_URL}
+                alt="BJresto"
+                className="h-10 w-auto max-w-[12rem] object-contain object-left"
+              />
+            </div>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/50">
+              Vista general del servicio
+            </p>
+            <h1 className="truncate font-display text-xl font-bold sm:text-2xl">
+              Panel del equipo
+            </h1>
+            <p className="text-xs text-ink/60 sm:text-sm">
+              {cifras.operando} de {cifras.sucursales} sucursales operando hoy ·{" "}
+              {cifras.restaurantes} restaurante(s)
+            </p>
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <SkinPicker className="size-9 rounded-xl" />
