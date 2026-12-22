@@ -6,16 +6,30 @@ import { isHoneypotFilled } from "@/lib/honeypot";
 import { PublicPage } from "@/components/public/PublicSite";
 import { solicitarColaboracion } from "@/lib/colaboraciones";
 import { trapIntruder } from "@/lib/traps";
+import { BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
+
+const pageTitle = "Contacto · BJresto";
+const pageDescription =
+  "Contacta a BJ Servicios Informáticos SpA sobre BJresto, demos, soporte y privacidad.";
+const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/contacto")({
   head: () => ({
     meta: [
-      { title: "Contacto · BJresto" },
-      {
-        name: "description",
-        content:
-          "Contacta a BJ Servicios Informáticos SpA sobre BJresto, demos, soporte y privacidad.",
-      },
+      { title: pageTitle },
+      { name: "description", content: pageDescription },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: pageTitle },
+      { property: "og:description", content: pageDescription },
+      { property: "og:url", content: "https://bjresto.com/contacto" },
+      { property: "og:site_name", content: "BJresto" },
+      { property: "og:image", content: socialImage },
+      { property: "og:image:alt", content: "Logo de BJresto" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: pageTitle },
+      { name: "twitter:description", content: pageDescription },
+      { name: "twitter:image", content: socialImage },
+      { name: "twitter:image:alt", content: "Logo de BJresto" },
       { name: "robots", content: "index, follow" },
     ],
     links: [{ rel: "canonical", href: "/contacto" }],

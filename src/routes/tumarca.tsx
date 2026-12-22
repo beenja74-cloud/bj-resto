@@ -1,8 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
+import { BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
 import { MarketingPage } from "@/components/public/MarketingPage";
 import { differentiators } from "@/components/public/marketing-content";
 import { BrandScreen, SlideHeading } from "./presentacion";
+
+const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/tumarca")({
   head: () => ({
@@ -27,10 +30,8 @@ export const Route = createFileRoute("/tumarca")({
       },
       { property: "og:url", content: "https://bjresto.com/tumarca" },
       { property: "og:site_name", content: "BJresto" },
-      {
-        property: "og:image",
-        content: "https://bjresto.com/marketing/carta-real-demo.webp",
-      },
+      { property: "og:image", content: socialImage },
+      { property: "og:image:alt", content: "Logo de BJresto" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Carta digital QR para restaurantes | BJresto" },
       {
@@ -38,10 +39,8 @@ export const Route = createFileRoute("/tumarca")({
         content:
           "Crea una carta digital QR para tu restaurante con tu logo, colores, fotos, categorías, precios y promociones. Personaliza la experiencia de cada local.",
       },
-      {
-        name: "twitter:image",
-        content: "https://bjresto.com/marketing/carta-real-demo.webp",
-      },
+      { name: "twitter:image", content: socialImage },
+      { name: "twitter:image:alt", content: "Logo de BJresto" },
       { name: "robots", content: "index, follow" },
     ],
     links: [{ rel: "canonical", href: "https://bjresto.com/tumarca" }],

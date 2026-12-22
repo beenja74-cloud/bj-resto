@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { SAAS_LOGO_URL } from "@/components/brand-assets";
+import { LEGACY_CORPORATE_LOGO_URL } from "@/components/brand-assets";
 import { useMarca } from "@/lib/use-marca";
 
 /**
- * Logo del servicio. Si el equipo dueño cargó una imagen en «Colores y letras»
- * se muestra; si no existe, se usa la identidad oficial de BJ Servicios Informáticos SpA.
+ * Logo configurable para accesos y operación con contexto de sucursal.
+ * Si no hay marca configurada, conserva el fallback corporativo legado.
+ * Las páginas públicas de producto BJresto deben usar sus assets propios.
  */
 export function LogoServicio({
   className = "size-10 text-lg",
@@ -18,7 +19,7 @@ export function LogoServicio({
   const marca = useMarca();
   const [falla, setFalla] = useState(false);
 
-  const logoUrl = marca.logoUrl || SAAS_LOGO_URL;
+  const logoUrl = marca.logoUrl || LEGACY_CORPORATE_LOGO_URL;
 
   if (logoUrl && !falla) {
     return (
@@ -33,7 +34,7 @@ export function LogoServicio({
 
   return (
     <img
-      src={SAAS_LOGO_URL}
+      src={LEGACY_CORPORATE_LOGO_URL}
       alt={alt}
       className={`shrink-0 rounded-xl border-2 border-ink bg-card object-contain ${className}`}
     />

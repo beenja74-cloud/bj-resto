@@ -1,18 +1,33 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Cookie, LockKeyhole, Mail, ShieldCheck, Trash2 } from "lucide-react";
+import { BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
 import { PublicPage } from "@/components/public/PublicSite";
+
+const pageTitle = "Privacidad, cookies y datos personales · BJresto";
+const pageDescription =
+  "Política de privacidad, cookies, seguridad y derechos de eliminación de datos de BJresto.";
+const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/privacidad")({
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Privacidad, cookies y datos personales · BJresto" },
+      { title: pageTitle },
       {
         name: "description",
-        content:
-          "Política de privacidad, cookies, seguridad y derechos de eliminación de datos de BJresto.",
+        content: pageDescription,
       },
+      { property: "og:title", content: pageTitle },
+      { property: "og:description", content: pageDescription },
+      { property: "og:url", content: "https://bjresto.com/privacidad" },
+      { property: "og:site_name", content: "BJresto" },
+      { property: "og:image", content: socialImage },
+      { property: "og:image:alt", content: "Logo de BJresto" },
+      { name: "twitter:title", content: pageTitle },
+      { name: "twitter:description", content: pageDescription },
+      { name: "twitter:image", content: socialImage },
+      { name: "twitter:image:alt", content: "Logo de BJresto" },
       { name: "robots", content: "index, follow" },
     ],
     links: [{ rel: "canonical", href: "/privacidad" }],

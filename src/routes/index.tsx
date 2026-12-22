@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
 import { PresentacionPage } from "./presentacion";
 
 const title = "Software para restaurantes: gestión integral | BJresto";
 const description =
   "Gestiona mesas, pedidos, cocina, caja e inventario desde una sola plataforma. Conoce BJresto y solicita una demo para tu restaurante.";
-const image = "https://bjresto.com/marketing/carta-real-demo.webp";
+const image = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,10 +24,12 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://bjresto.com/" },
       { property: "og:site_name", content: "BJresto" },
       { property: "og:image", content: image },
+      { property: "og:image:alt", content: "Logo de BJresto" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: image },
+      { name: "twitter:image:alt", content: "Logo de BJresto" },
     ],
     links: [{ rel: "canonical", href: "https://bjresto.com/" }],
   }),

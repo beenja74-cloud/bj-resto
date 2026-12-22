@@ -1,15 +1,29 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, ShieldCheck, Utensils } from "lucide-react";
+import { BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
 import { PublicPage } from "@/components/public/PublicSite";
+
+const pageTitle = "Quiénes somos · BJ Servicios Informáticos SpA";
+const pageDescription = "Conoce a BJ Servicios Informáticos SpA y el propósito de BJresto.";
+const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/acerca-de")({
   head: () => ({
     meta: [
-      { title: "Quiénes somos · BJ Servicios Informáticos SpA" },
-      {
-        name: "description",
-        content: "Conoce a BJ Servicios Informáticos SpA y el propósito de BJresto.",
-      },
+      { title: pageTitle },
+      { name: "description", content: pageDescription },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: pageTitle },
+      { property: "og:description", content: pageDescription },
+      { property: "og:url", content: "https://bjresto.com/acerca-de" },
+      { property: "og:site_name", content: "BJresto" },
+      { property: "og:image", content: socialImage },
+      { property: "og:image:alt", content: "Logo de BJresto" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: pageTitle },
+      { name: "twitter:description", content: pageDescription },
+      { name: "twitter:image", content: socialImage },
+      { name: "twitter:image:alt", content: "Logo de BJresto" },
       { name: "robots", content: "index, follow" },
     ],
     links: [{ rel: "canonical", href: "/acerca-de" }],

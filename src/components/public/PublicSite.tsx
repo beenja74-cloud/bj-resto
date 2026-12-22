@@ -1,7 +1,7 @@
 import { ArrowRight, Cookie, ExternalLink, Store, X } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { SAAS_LOGO_URL } from "@/components/brand-assets";
+import { BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
 
 const CONSENT_KEY = "bjresto-cookie-consent";
 
@@ -183,8 +183,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             aria-label="BJresto, inicio"
           >
             <img
-              src={SAAS_LOGO_URL}
-              alt="BJ Servicios Informáticos SpA"
+              src={BJRESTO_SAAS_ISOTIPO_URL}
+              alt=""
+              aria-hidden="true"
               className="size-9 shrink-0 rounded-xl border-2 border-ink bg-card object-contain shadow-[2px_2px_0_0_var(--color-ink)]"
             />
             <span className="truncate font-display font-bold">BJresto</span>

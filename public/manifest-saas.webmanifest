@@ -1,0 +1,25 @@
+{
+  "name": "BJresto",
+  "short_name": "BJresto",
+  "description": "Gestión integral para restaurantes, cafés y bares: carta QR, mesas, pedidos, cocina, caja, inventario y finanzas.",
+  "start_url": "/presentacion",
+  "id": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fcfbf8",
+  "theme_color": "#fcfbf8",
+  "icons": [
+    {
+      "src": "/assets/brand/bjresto-isotipo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/brand/bjresto-isotipo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

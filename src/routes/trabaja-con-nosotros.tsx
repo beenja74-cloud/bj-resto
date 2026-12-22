@@ -6,19 +6,32 @@ import { BriefcaseBusiness, CheckCircle2, Send, TriangleAlert } from "lucide-rea
 import { useState } from "react";
 import { PublicPage } from "@/components/public/PublicSite";
 import { solicitarColaboracion } from "@/lib/colaboraciones";
+import { BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
+
+const pageTitle = "Trabaja con nosotros · BJresto";
+const pageDescription = "Cuéntanos cómo te gustaría colaborar con BJresto.";
+const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/trabaja-con-nosotros")({
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Trabaja con nosotros · BJresto" },
-      { name: "description", content: "Cuéntanos cómo te gustaría colaborar con BJresto." },
-      { property: "og:title", content: "Trabaja con nosotros · BJresto" },
+      { title: pageTitle },
+      { name: "description", content: pageDescription },
+      { property: "og:title", content: pageTitle },
       {
         property: "og:description",
-        content: "Buscamos personas de producto, tecnología y operación gastronómica.",
+        content: pageDescription,
       },
+      { property: "og:url", content: "https://bjresto.com/trabaja-con-nosotros" },
+      { property: "og:site_name", content: "BJresto" },
+      { property: "og:image", content: socialImage },
+      { property: "og:image:alt", content: "Logo de BJresto" },
+      { name: "twitter:title", content: pageTitle },
+      { name: "twitter:description", content: pageDescription },
+      { name: "twitter:image", content: socialImage },
+      { name: "twitter:image:alt", content: "Logo de BJresto" },
       { name: "robots", content: "index, follow" },
     ],
     links: [{ rel: "canonical", href: "/trabaja-con-nosotros" }],

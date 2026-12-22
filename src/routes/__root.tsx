@@ -57,8 +57,26 @@ import { InstallAppProvider } from "@/components/pos/InstallApp";
 import {
   BJRESTO_SAAS_ISOTIPO_URL,
   BJRESTO_SAAS_WORDMARK_URL,
-  SAAS_LOGO_URL,
+  LEGACY_CORPORATE_LOGO_URL,
 } from "@/components/brand-assets";
+
+// Solo superficies públicas/globales del producto; las rutas de sucursal usan metadata propia.
+const SAAS_BRANDED_PATHS = new Set([
+  "/",
+  "/acerca-de",
+  "/agradecimientos",
+  "/contacto",
+  "/demo",
+  "/elproducto",
+  "/equipo",
+  "/presentacion",
+  "/preguntasfrecuentes",
+  "/privacidad",
+  "/saas",
+  "/terminos",
+  "/trabaja-con-nosotros",
+  "/tumarca",
+]);
 
 function NotFoundComponent() {
   useEffect(() => {
@@ -69,11 +87,7 @@ function NotFoundComponent() {
     <div className="grid min-h-screen place-items-center bg-canvas px-4 text-ink">
       <div className="w-full max-w-lg rounded-3xl border-2 border-ink bg-card p-7 text-center shadow-[6px_6px_0_0_var(--color-ink)] sm:p-10">
         <div className="mx-auto grid size-16 place-items-center overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[2px_2px_0_0_var(--color-ink)]">
-          <img
-            src={SAAS_LOGO_URL}
-            alt="BJ Servicios Informáticos SpA"
-            className="size-full object-contain"
-          />
+          <img src={BJRESTO_SAAS_ISOTIPO_URL} alt="BJresto" className="size-full object-contain" />
         </div>
         <p className="mt-6 font-display text-7xl font-bold leading-none">404</p>
         <h1 className="mt-4 font-display text-2xl font-bold">No encontramos esta página.</h1>
@@ -188,14 +202,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           loaderData.publicBranch ?? { status: "unavailable" },
         )
       : null;
-    const isSaasPanel = loaderData?.pathname === "/equipo" || loaderData?.pathname === "/saas";
-    const saasLogo = isSaasPanel ? BJRESTO_SAAS_ISOTIPO_URL : SAAS_LOGO_URL;
-    const socialLogo = isSaasPanel
+    const pathname = (loaderData?.pathname ?? "/").replace(/\/+$/, "") || "/";
+    const isSaasBrandRoute = SAAS_BRANDED_PATHS.has(pathname);
+    const saasLogo = isSaasBrandRoute ? BJRESTO_SAAS_ISOTIPO_URL : LEGACY_CORPORATE_LOGO_URL;
+    const socialLogo = isSaasBrandRoute
       ? `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`
-      : "https://bjresto.com/assets/brand/bj-servicios-informaticos.webp";
+      : `https://bjresto.com${LEGACY_CORPORATE_LOGO_URL}`;
     const logo = branchHead?.iconUrl ?? saasLogo;
     const socialImage = branchHead?.image ?? socialLogo;
-    const manifest = branchHead?.manifestUrl ?? "/manifest.webmanifest";
+    const manifest =
+      branchHead?.manifestUrl ??
+      (isSaasBrandRoute ? "/manifest-saas.webmanifest" : "/manifest.webmanifest");
     return {
       meta: [
         { charSet: "utf-8" },
@@ -230,17 +247,31 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               { name: "twitter:title", content: branchHead.title },
               { name: "twitter:description", content: branchHead.description },
               { name: "twitter:image", content: branchHead.image },
+              { name: "twitter:image:alt", content: branchHead.imageAlt },
             ]
           : [
               { property: "og:title", content: "BJresto · Terminal de restaurante" },
+              { property: "og:site_name", content: "BJresto" },
               {
                 property: "og:description",
                 content: "Opera mesas, comandas, cocina y cobros desde un solo terminal.",
               },
               { property: "og:image", content: socialImage },
+              {
+                property: "og:image:alt",
+                content: isSaasBrandRoute
+                  ? "Logo de BJresto"
+                  : "Logo corporativo BJ Servicios Informáticos",
+              },
               { property: "og:type", content: "website" },
               { name: "twitter:card", content: "summary_large_image" },
               { name: "twitter:image", content: socialImage },
+              {
+                name: "twitter:image:alt",
+                content: isSaasBrandRoute
+                  ? "Logo de BJresto"
+                  : "Logo corporativo BJ Servicios Informáticos",
+              },
             ]),
         { name: "theme-color", content: branchHead?.themeColor ?? "#fcfbf8" },
       ],
@@ -273,7 +304,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
                 href: logo,
                 type: logo.endsWith(".svg") ? "image/svg+xml" : undefined,
               },
-              { rel: "icon", href: "/favicon.ico", sizes: "256x256", type: "image/x-icon" },
+              ...(!isSaasBrandRoute
+                ? [{ rel: "icon", href: "/favicon.ico", sizes: "256x256", type: "image/x-icon" }]
+                : []),
               { rel: "apple-touch-icon", href: logo },
               { rel: "manifest", href: manifest },
             ]),

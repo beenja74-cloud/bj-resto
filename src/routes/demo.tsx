@@ -21,8 +21,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { solicitarDemo, type DemoSolicitudRecibida } from "@/lib/demo";
-import { LogoServicio } from "@/components/pos/LogoServicio";
+import { BJRESTO_SAAS_ISOTIPO_URL, BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
 import { WhatsAppFlotante, WhatsAppTarjeta } from "@/components/soporte/WhatsAppSoporte";
+
+const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/demo")({
   head: () => ({
@@ -48,10 +50,8 @@ export const Route = createFileRoute("/demo")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://bjresto.com/demo" },
       { property: "og:site_name", content: "BJresto" },
-      {
-        property: "og:image",
-        content: "https://bjresto.com/marketing/carta-real-demo.webp",
-      },
+      { property: "og:image", content: socialImage },
+      { property: "og:image:alt", content: "Logo de BJresto" },
       { name: "robots", content: "index, follow" },
       { name: "twitter:title", content: "Demo de software para restaurantes | BJresto" },
       {
@@ -59,10 +59,8 @@ export const Route = createFileRoute("/demo")({
         content:
           "Solicita una demo de BJresto para tu restaurante, café o bar. Prueba 7 días sin tarjeta y recibe confirmación del equipo por WhatsApp.",
       },
-      {
-        name: "twitter:image",
-        content: "https://bjresto.com/marketing/carta-real-demo.webp",
-      },
+      { name: "twitter:image", content: socialImage },
+      { name: "twitter:image:alt", content: "Logo de BJresto" },
     ],
     links: [{ rel: "canonical", href: "https://bjresto.com/demo" }],
   }),
@@ -151,7 +149,12 @@ function DemoPage() {
 
       <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <Link to="/demo" className="flex items-center gap-2 font-display text-lg font-bold">
-          <LogoServicio className="size-10 text-lg shadow-[3px_3px_0_0_var(--color-ink)]" />
+          <img
+            src={BJRESTO_SAAS_ISOTIPO_URL}
+            alt=""
+            aria-hidden="true"
+            className="size-10 shrink-0 object-contain"
+          />
           BJresto
         </Link>
         <div className="flex items-center gap-2">

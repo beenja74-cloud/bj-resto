@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
 import { MarketingPage } from "@/components/public/MarketingPage";
 import { faqItems } from "@/components/public/marketing-content";
 import { ProductFaq } from "./presentacion";
+
+const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/preguntasfrecuentes")({
   head: () => ({
@@ -26,10 +29,8 @@ export const Route = createFileRoute("/preguntasfrecuentes")({
       },
       { property: "og:url", content: "https://bjresto.com/preguntasfrecuentes" },
       { property: "og:site_name", content: "BJresto" },
-      {
-        property: "og:image",
-        content: "https://bjresto.com/marketing/carta-real-demo.webp",
-      },
+      { property: "og:image", content: socialImage },
+      { property: "og:image:alt", content: "Logo de BJresto" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Preguntas frecuentes sobre BJresto | Restaurantes" },
       {
@@ -37,10 +38,8 @@ export const Route = createFileRoute("/preguntasfrecuentes")({
         content:
           "Encuentra respuestas sobre carta QR, pedidos, cocina, caja, inventario, reservas y multi-sucursal en BJresto, el software de gestión para restaurantes.",
       },
-      {
-        name: "twitter:image",
-        content: "https://bjresto.com/marketing/carta-real-demo.webp",
-      },
+      { name: "twitter:image", content: socialImage },
+      { name: "twitter:image:alt", content: "Logo de BJresto" },
       { name: "robots", content: "index, follow" },
     ],
     links: [{ rel: "canonical", href: "https://bjresto.com/preguntasfrecuentes" }],

@@ -21,9 +21,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SAAS_LOGO_URL } from "@/components/brand-assets";
+import {
+  BJRESTO_SAAS_ISOTIPO_URL,
+  BJRESTO_SAAS_WORDMARK_URL,
+  LEGACY_CORPORATE_LOGO_URL,
+} from "@/components/brand-assets";
 import { EntryAccessLink } from "@/components/pos/EntryAccessLink";
-import { LogoServicio } from "@/components/pos/LogoServicio";
 import { Button } from "@/components/ui/button";
 import restaurantPhoto from "@/assets/restaurante-turno.webp.asset.json";
 import menuPhoto from "@/assets/carta-platos.webp.asset.json";
@@ -34,6 +37,8 @@ import {
   faqItems,
   featureCards,
 } from "@/components/public/marketing-content";
+
+const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/presentacion")({
   head: () => ({
@@ -60,20 +65,16 @@ export const Route = createFileRoute("/presentacion")({
       },
       { property: "og:url", content: "https://bjresto.com/" },
       { property: "og:site_name", content: "BJresto" },
-      {
-        property: "og:image",
-        content: "https://bjresto.com/marketing/carta-real-demo.webp",
-      },
+      { property: "og:image", content: socialImage },
+      { property: "og:image:alt", content: "Logo de BJresto" },
       { name: "twitter:title", content: "Software para restaurantes, cafés y bares | BJresto" },
       {
         name: "twitter:description",
         content:
           "Sistema de gestión para restaurantes, cafés y bares: conecta carta QR, pedidos, cocina, caja e inventario. Solicita una demo de BJresto.",
       },
-      {
-        name: "twitter:image",
-        content: "https://bjresto.com/marketing/carta-real-demo.webp",
-      },
+      { name: "twitter:image", content: socialImage },
+      { name: "twitter:image:alt", content: "Logo de BJresto" },
     ],
     links: [{ rel: "canonical", href: "https://bjresto.com/" }],
     scripts: [
@@ -520,7 +521,13 @@ export function OperationsScreen() {
       <div className="grid gap-0 md:grid-cols-[130px_1fr]">
         <aside className="hidden border-r-2 border-ink/10 bg-canvas/75 p-3 md:block">
           <div className="mb-4 flex items-center gap-2 font-display text-sm font-bold">
-            <LogoServicio className="size-7 text-xs" /> BJresto
+            <img
+              src={BJRESTO_SAAS_ISOTIPO_URL}
+              alt=""
+              aria-hidden="true"
+              className="size-7 shrink-0 object-contain"
+            />
+            BJresto
           </div>
           <div className="space-y-1 text-[11px] font-semibold">
             {TABS.map((t, index) => (
@@ -951,7 +958,7 @@ function CreatorSignature({ compact = false }: { compact?: boolean }) {
       className={`flex items-center gap-3 ${compact ? "mt-6" : "mt-8 border-t border-ink/15 pt-5"}`}
     >
       <img
-        src={SAAS_LOGO_URL}
+        src={LEGACY_CORPORATE_LOGO_URL}
         alt="Logo de BJ Servicios Informáticos SpA"
         width={768}
         height={768}
@@ -1257,7 +1264,13 @@ export function PresentacionPage() {
           to="/demo"
           className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-lg font-bold"
         >
-          <LogoServicio className="size-8 text-sm shadow-[3px_3px_0_0_var(--color-ink)]" /> BJresto
+          <img
+            src={BJRESTO_SAAS_ISOTIPO_URL}
+            alt=""
+            aria-hidden="true"
+            className="size-8 shrink-0 object-contain"
+          />
+          BJresto
         </Link>
         <div
           role="tablist"

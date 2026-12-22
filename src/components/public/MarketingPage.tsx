@@ -2,7 +2,7 @@ import { ArrowRight, Building2, Mail, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { EntryAccessLink } from "@/components/pos/EntryAccessLink";
-import { LogoServicio } from "@/components/pos/LogoServicio";
+import { BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
 
 export function MarketingPage({ children }: { children: ReactNode }) {
   return (
@@ -16,7 +16,12 @@ export function MarketingPage({ children }: { children: ReactNode }) {
             to="/"
             className="flex min-w-0 shrink-0 items-center gap-2 font-display text-lg font-bold"
           >
-            <LogoServicio className="size-8 text-sm shadow-[3px_3px_0_0_var(--color-ink)]" />{" "}
+            <img
+              src={BJRESTO_SAAS_ISOTIPO_URL}
+              alt=""
+              aria-hidden="true"
+              className="size-8 shrink-0 object-contain"
+            />{" "}
             BJresto
           </Link>
           <div className="hidden items-center gap-5 text-xs font-bold md:flex">
