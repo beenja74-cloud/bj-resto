@@ -19,10 +19,12 @@ import { Route as CajaRouteImport } from './routes/caja'
 import { Route as CartaQrRouteImport } from './routes/carta-qr'
 import { Route as CocinaRouteImport } from './routes/cocina'
 import { Route as CocinaTvRouteImport } from './routes/cocina-tv'
+import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
 import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as CortesRouteImport } from './routes/cortes'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemoRouteImport } from './routes/demo'
+import { Route as DiferenciaRouteImport } from './routes/diferencia'
 import { Route as ElproductoRouteImport } from './routes/elproducto'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as EquipoRouteImport } from './routes/equipo'
@@ -34,6 +36,7 @@ import { Route as InventarioRouteImport } from './routes/inventario'
 import { Route as LogsRouteImport } from './routes/logs'
 import { Route as MayoriaDeEdadRouteImport } from './routes/mayoria-de-edad'
 import { Route as MenuRouteImport } from './routes/menu'
+import { Route as ParaAgentesRouteImport } from './routes/para-agentes'
 import { Route as PreguntasfrecuentesRouteImport } from './routes/preguntasfrecuentes'
 import { Route as PremiosRouteImport } from './routes/premios'
 import { Route as PresentacionRouteImport } from './routes/presentacion'
@@ -104,6 +107,11 @@ const CocinaTvRoute = CocinaTvRouteImport.update({
   path: '/cocina-tv',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComoFuncionaRoute = ComoFuncionaRouteImport.update({
+  id: '/como-funciona',
+  path: '/como-funciona',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactoRoute = ContactoRouteImport.update({
   id: '/contacto',
   path: '/contacto',
@@ -122,6 +130,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const DemoRoute = DemoRouteImport.update({
   id: '/demo',
   path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiferenciaRoute = DiferenciaRouteImport.update({
+  id: '/diferencia',
+  path: '/diferencia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ElproductoRoute = ElproductoRouteImport.update({
@@ -177,6 +190,11 @@ const MayoriaDeEdadRoute = MayoriaDeEdadRouteImport.update({
 const MenuRoute = MenuRouteImport.update({
   id: '/menu',
   path: '/menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParaAgentesRoute = ParaAgentesRouteImport.update({
+  id: '/para-agentes',
+  path: '/para-agentes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PreguntasfrecuentesRoute = PreguntasfrecuentesRouteImport.update({
@@ -288,10 +306,12 @@ export interface FileRoutesByFullPath {
   '/carta-qr': typeof CartaQrRoute
   '/cocina': typeof CocinaRoute
   '/cocina-tv': typeof CocinaTvRoute
+  '/como-funciona': typeof ComoFuncionaRoute
   '/contacto': typeof ContactoRoute
   '/cortes': typeof CortesRoute
   '/dashboard': typeof DashboardRoute
   '/demo': typeof DemoRoute
+  '/diferencia': typeof DiferenciaRoute
   '/elproducto': typeof ElproductoRoute
   '/entrar': typeof EntrarRoute
   '/equipo': typeof EquipoRoute
@@ -303,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/logs': typeof LogsRoute
   '/mayoria-de-edad': typeof MayoriaDeEdadRoute
   '/menu': typeof MenuRoute
+  '/para-agentes': typeof ParaAgentesRoute
   '/preguntasfrecuentes': typeof PreguntasfrecuentesRoute
   '/premios': typeof PremiosRoute
   '/presentacion': typeof PresentacionRoute
@@ -334,10 +355,12 @@ export interface FileRoutesByTo {
   '/carta-qr': typeof CartaQrRoute
   '/cocina': typeof CocinaRoute
   '/cocina-tv': typeof CocinaTvRoute
+  '/como-funciona': typeof ComoFuncionaRoute
   '/contacto': typeof ContactoRoute
   '/cortes': typeof CortesRoute
   '/dashboard': typeof DashboardRoute
   '/demo': typeof DemoRoute
+  '/diferencia': typeof DiferenciaRoute
   '/elproducto': typeof ElproductoRoute
   '/entrar': typeof EntrarRoute
   '/equipo': typeof EquipoRoute
@@ -349,6 +372,7 @@ export interface FileRoutesByTo {
   '/logs': typeof LogsRoute
   '/mayoria-de-edad': typeof MayoriaDeEdadRoute
   '/menu': typeof MenuRoute
+  '/para-agentes': typeof ParaAgentesRoute
   '/preguntasfrecuentes': typeof PreguntasfrecuentesRoute
   '/premios': typeof PremiosRoute
   '/presentacion': typeof PresentacionRoute
@@ -381,10 +405,12 @@ export interface FileRoutesById {
   '/carta-qr': typeof CartaQrRoute
   '/cocina': typeof CocinaRoute
   '/cocina-tv': typeof CocinaTvRoute
+  '/como-funciona': typeof ComoFuncionaRoute
   '/contacto': typeof ContactoRoute
   '/cortes': typeof CortesRoute
   '/dashboard': typeof DashboardRoute
   '/demo': typeof DemoRoute
+  '/diferencia': typeof DiferenciaRoute
   '/elproducto': typeof ElproductoRoute
   '/entrar': typeof EntrarRoute
   '/equipo': typeof EquipoRoute
@@ -396,6 +422,7 @@ export interface FileRoutesById {
   '/logs': typeof LogsRoute
   '/mayoria-de-edad': typeof MayoriaDeEdadRoute
   '/menu': typeof MenuRoute
+  '/para-agentes': typeof ParaAgentesRoute
   '/preguntasfrecuentes': typeof PreguntasfrecuentesRoute
   '/premios': typeof PremiosRoute
   '/presentacion': typeof PresentacionRoute
@@ -429,10 +456,12 @@ export interface FileRouteTypes {
     | '/carta-qr'
     | '/cocina'
     | '/cocina-tv'
+    | '/como-funciona'
     | '/contacto'
     | '/cortes'
     | '/dashboard'
     | '/demo'
+    | '/diferencia'
     | '/elproducto'
     | '/entrar'
     | '/equipo'
@@ -444,6 +473,7 @@ export interface FileRouteTypes {
     | '/logs'
     | '/mayoria-de-edad'
     | '/menu'
+    | '/para-agentes'
     | '/preguntasfrecuentes'
     | '/premios'
     | '/presentacion'
@@ -475,10 +505,12 @@ export interface FileRouteTypes {
     | '/carta-qr'
     | '/cocina'
     | '/cocina-tv'
+    | '/como-funciona'
     | '/contacto'
     | '/cortes'
     | '/dashboard'
     | '/demo'
+    | '/diferencia'
     | '/elproducto'
     | '/entrar'
     | '/equipo'
@@ -490,6 +522,7 @@ export interface FileRouteTypes {
     | '/logs'
     | '/mayoria-de-edad'
     | '/menu'
+    | '/para-agentes'
     | '/preguntasfrecuentes'
     | '/premios'
     | '/presentacion'
@@ -521,10 +554,12 @@ export interface FileRouteTypes {
     | '/carta-qr'
     | '/cocina'
     | '/cocina-tv'
+    | '/como-funciona'
     | '/contacto'
     | '/cortes'
     | '/dashboard'
     | '/demo'
+    | '/diferencia'
     | '/elproducto'
     | '/entrar'
     | '/equipo'
@@ -536,6 +571,7 @@ export interface FileRouteTypes {
     | '/logs'
     | '/mayoria-de-edad'
     | '/menu'
+    | '/para-agentes'
     | '/preguntasfrecuentes'
     | '/premios'
     | '/presentacion'
@@ -568,10 +604,12 @@ export interface RootRouteChildren {
   CartaQrRoute: typeof CartaQrRoute
   CocinaRoute: typeof CocinaRoute
   CocinaTvRoute: typeof CocinaTvRoute
+  ComoFuncionaRoute: typeof ComoFuncionaRoute
   ContactoRoute: typeof ContactoRoute
   CortesRoute: typeof CortesRoute
   DashboardRoute: typeof DashboardRoute
   DemoRoute: typeof DemoRoute
+  DiferenciaRoute: typeof DiferenciaRoute
   ElproductoRoute: typeof ElproductoRoute
   EntrarRoute: typeof EntrarRoute
   EquipoRoute: typeof EquipoRoute
@@ -583,6 +621,7 @@ export interface RootRouteChildren {
   LogsRoute: typeof LogsRoute
   MayoriaDeEdadRoute: typeof MayoriaDeEdadRoute
   MenuRoute: typeof MenuRoute
+  ParaAgentesRoute: typeof ParaAgentesRoute
   PreguntasfrecuentesRoute: typeof PreguntasfrecuentesRoute
   PremiosRoute: typeof PremiosRoute
   PresentacionRoute: typeof PresentacionRoute
@@ -676,6 +715,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CocinaTvRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/como-funciona': {
+      id: '/como-funciona'
+      path: '/como-funciona'
+      fullPath: '/como-funciona'
+      preLoaderRoute: typeof ComoFuncionaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contacto': {
       id: '/contacto'
       path: '/contacto'
@@ -702,6 +748,13 @@ declare module '@tanstack/react-router' {
       path: '/demo'
       fullPath: '/demo'
       preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diferencia': {
+      id: '/diferencia'
+      path: '/diferencia'
+      fullPath: '/diferencia'
+      preLoaderRoute: typeof DiferenciaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/elproducto': {
@@ -779,6 +832,13 @@ declare module '@tanstack/react-router' {
       path: '/menu'
       fullPath: '/menu'
       preLoaderRoute: typeof MenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/para-agentes': {
+      id: '/para-agentes'
+      path: '/para-agentes'
+      fullPath: '/para-agentes'
+      preLoaderRoute: typeof ParaAgentesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/preguntasfrecuentes': {
@@ -928,10 +988,12 @@ const rootRouteChildren: RootRouteChildren = {
   CartaQrRoute: CartaQrRoute,
   CocinaRoute: CocinaRoute,
   CocinaTvRoute: CocinaTvRoute,
+  ComoFuncionaRoute: ComoFuncionaRoute,
   ContactoRoute: ContactoRoute,
   CortesRoute: CortesRoute,
   DashboardRoute: DashboardRoute,
   DemoRoute: DemoRoute,
+  DiferenciaRoute: DiferenciaRoute,
   ElproductoRoute: ElproductoRoute,
   EntrarRoute: EntrarRoute,
   EquipoRoute: EquipoRoute,
@@ -943,6 +1005,7 @@ const rootRouteChildren: RootRouteChildren = {
   LogsRoute: LogsRoute,
   MayoriaDeEdadRoute: MayoriaDeEdadRoute,
   MenuRoute: MenuRoute,
+  ParaAgentesRoute: ParaAgentesRoute,
   PreguntasfrecuentesRoute: PreguntasfrecuentesRoute,
   PremiosRoute: PremiosRoute,
   PresentacionRoute: PresentacionRoute,

@@ -1,8 +1,9 @@
-import { ArrowRight, Building2, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { EntryAccessLink } from "@/components/pos/EntryAccessLink";
 import { BJRESTO_SAAS_ISOTIPO_SIZE, BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
+import { PublicFooter } from "@/components/public/PublicFooter";
 
 export function MarketingPage({ children }: { children: ReactNode }) {
   return (
@@ -13,7 +14,7 @@ export function MarketingPage({ children }: { children: ReactNode }) {
           aria-label="Navegación principal"
         >
           <Link
-            to="/"
+            to="/presentacion"
             className="flex min-w-0 shrink-0 items-center gap-2 font-display text-lg font-bold"
           >
             <img
@@ -69,49 +70,7 @@ export function MarketingPage({ children }: { children: ReactNode }) {
         </nav>
       </header>
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-16">{children}</div>
-      <footer className="border-t border-ink/10 px-5 py-8 sm:px-8">
-        <div className="mx-auto grid max-w-7xl gap-6 text-xs font-semibold text-ink/60 md:grid-cols-[1fr_auto_auto] md:items-start">
-          <div>
-            <p className="font-display text-sm font-bold text-ink">BJresto</p>
-            <p className="mt-1 max-w-sm">Operación simple para restaurantes, cafés y bares.</p>
-            <p className="mt-2 inline-flex items-center gap-1">
-              <Building2 className="size-3.5" /> BJ Servicios Informáticos SpA
-            </p>
-          </div>
-          <nav className="grid gap-2" aria-label="Información corporativa">
-            <Link to="/acerca-de" className="hover:text-ink">
-              Quiénes somos
-            </Link>
-            <Link to="/contacto" className="inline-flex items-center gap-1 hover:text-ink">
-              <Mail className="size-3.5" /> Contacto
-            </Link>
-            <a
-              href="https://informaticabj.app"
-              rel="noopener noreferrer"
-              className="hover:text-ink"
-            >
-              informaticabj.app
-            </a>
-            <Link to="/privacidad" className="inline-flex items-center gap-1 hover:text-ink">
-              <ShieldCheck className="size-3.5" /> Privacidad y cookies
-            </Link>
-          </nav>
-          <nav className="grid gap-2" aria-label="Legal">
-            <Link to="/terminos" className="hover:text-ink">
-              Términos de uso
-            </Link>
-            <Link to="/privacidad" className="hover:text-ink">
-              Políticas y resguardo de datos
-            </Link>
-            <a href="/privacidad#derechos-arco" className="hover:text-ink">
-              Eliminar mis datos
-            </a>
-            <Link to="/trabaja-con-nosotros" className="hover:text-ink">
-              Trabaja con nosotros
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <PublicFooter />
     </main>
   );
 }

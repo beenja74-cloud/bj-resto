@@ -1,7 +1,8 @@
-import { ArrowRight, Cookie, ExternalLink, Store, X } from "lucide-react";
+import { ArrowRight, Cookie, X } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BJRESTO_SAAS_ISOTIPO_SIZE, BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
+import { PublicFooter } from "@/components/public/PublicFooter";
 
 const CONSENT_KEY = "bjresto-cookie-consent";
 
@@ -210,33 +211,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main>{children}</main>
-      <footer className="border-t-2 border-ink/10 bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-ink/60 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <p className="flex items-center gap-2">
-            <Store className="size-4" aria-hidden /> BJresto · operación simple para restaurantes.
-          </p>
-          <nav className="flex flex-wrap gap-x-4 gap-y-2 font-semibold">
-            <Link to="/privacidad" className="hover:text-ink">
-              Privacidad
-            </Link>
-            <Link to="/terminos" className="hover:text-ink">
-              Términos
-            </Link>
-            <Link to="/agradecimientos" className="hover:text-ink">
-              Agradecimientos
-            </Link>
-            <Link to="/trabaja-con-nosotros" className="hover:text-ink">
-              Trabaja con nosotros
-            </Link>
-            <a
-              href="mailto:hola@bjresto.cl"
-              className="inline-flex items-center gap-1 hover:text-ink"
-            >
-              Contacto <ExternalLink className="size-3" aria-hidden />
-            </a>
-          </nav>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

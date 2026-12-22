@@ -14,7 +14,6 @@ import {
   ReceiptText,
   ShieldCheck,
   Sparkles,
-  Store,
   UtensilsCrossed,
   Users,
 } from "lucide-react";
@@ -26,6 +25,7 @@ import {
   BJRESTO_SAAS_WORDMARK_URL,
 } from "@/components/brand-assets";
 import { WhatsAppTarjeta } from "@/components/soporte/WhatsAppSoporte";
+import { PublicFooter } from "@/components/public/PublicFooter";
 
 const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
@@ -627,45 +627,7 @@ function DemoPage() {
           </form>
         </div>
       )}
-      <footer className="relative mx-auto max-w-6xl border-t-2 border-ink/10 px-5 py-10 text-xs text-ink/60 sm:px-8">
-        <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-start">
-          <div>
-            <p className="flex items-center gap-2 font-display text-sm font-bold text-ink">
-              <Store className="size-4" aria-hidden /> BJresto
-            </p>
-            <p className="mt-2 max-w-sm leading-relaxed">
-              Operación simple para restaurantes, cafés y bares. Un producto de BJ Servicios
-              Informáticos SpA.
-            </p>
-          </div>
-          <nav
-            className="grid gap-2 font-semibold sm:grid-cols-2 sm:gap-x-8"
-            aria-label="Información del sitio"
-          >
-            <Link to="/privacidad" className="hover:text-ink">
-              Privacidad
-            </Link>
-            <Link to="/terminos" className="hover:text-ink">
-              Términos
-            </Link>
-            <Link to="/agradecimientos" className="hover:text-ink">
-              Agradecimientos
-            </Link>
-            <Link to="/trabaja-con-nosotros" className="hover:text-ink">
-              Trabaja con nosotros
-            </Link>
-            <Link to="/contacto" className="hover:text-ink">
-              Contacto
-            </Link>
-            <a href="mailto:contacto@informaticabj.app" className="hover:text-ink">
-              contacto@informaticabj.app
-            </a>
-            <a href="mailto:ventas@informaticabj.app" className="hover:text-ink">
-              ventas@informaticabj.app
-            </a>
-          </nav>
-        </div>
-      </footer>
+      <PublicFooter />
     </main>
   );
 }

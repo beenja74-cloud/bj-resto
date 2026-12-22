@@ -28,6 +28,7 @@ import {
 } from "@/components/brand-assets";
 import { EntryAccessLink } from "@/components/pos/EntryAccessLink";
 import { Button } from "@/components/ui/button";
+import { PublicFooter } from "@/components/public/PublicFooter";
 import restaurantPhoto from "@/assets/restaurante-turno.webp.asset.json";
 import menuPhoto from "@/assets/carta-platos.webp.asset.json";
 import kitchenPhoto from "@/assets/equipo-cocina.webp.asset.json";
@@ -1256,110 +1257,113 @@ export function PresentacionPage() {
   const darkSlide = index === 5;
 
   return (
-    <main
-      className={`presentation-variant-${visualVariant} min-h-screen overflow-x-hidden transition-colors duration-500 ${
-        darkSlide ? "bg-ink text-canvas" : "bg-canvas text-ink"
-      }`}
-    >
-      <nav
-        className={`sticky top-0 z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-b bg-card/90 px-5 py-4 backdrop-blur sm:px-8 ${
-          darkSlide ? "border-b border-canvas/15" : "border-b border-ink/10"
+    <>
+      <main
+        className={`presentation-variant-${visualVariant} min-h-screen overflow-x-hidden transition-colors duration-500 ${
+          darkSlide ? "bg-ink text-canvas" : "bg-canvas text-ink"
         }`}
       >
-        <Link
-          to="/demo"
-          className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-lg font-bold"
+        <nav
+          className={`sticky top-0 z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-b bg-card/90 px-5 py-4 backdrop-blur sm:px-8 ${
+            darkSlide ? "border-b border-canvas/15" : "border-b border-ink/10"
+          }`}
         >
-          <img
-            src={darkSlide ? BJRESTO_SAAS_ISOTIPO_ON_DARK_URL : BJRESTO_SAAS_ISOTIPO_URL}
-            {...BJRESTO_SAAS_ISOTIPO_SIZE}
-            decoding="async"
-            fetchPriority="high"
-            alt=""
-            aria-hidden="true"
-            className="size-8 shrink-0 object-contain"
-          />
-          BJresto
-        </Link>
-        <div
-          role="tablist"
-          aria-label="Secciones de la presentación"
-          className="hidden items-center gap-2 text-[11px] font-bold xl:flex"
-        >
-          {slideLabels.map((label, i) => (
-            <button
-              key={label}
-              type="button"
-              role="tab"
-              aria-selected={i === index}
-              aria-controls={`slide-${i}`}
-              id={`tab-${i}`}
-              onClick={() => go(i)}
-              className={`rounded-full px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${
-                i === index
-                  ? darkSlide
-                    ? "bg-canvas text-ink"
-                    : "bg-ink text-canvas"
-                  : darkSlide
-                    ? "text-canvas/60 hover:text-canvas"
-                    : "text-ink/60 hover:text-ink"
+          <Link
+            to="/presentacion"
+            className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-lg font-bold"
+          >
+            <img
+              src={darkSlide ? BJRESTO_SAAS_ISOTIPO_ON_DARK_URL : BJRESTO_SAAS_ISOTIPO_URL}
+              {...BJRESTO_SAAS_ISOTIPO_SIZE}
+              decoding="async"
+              fetchPriority="high"
+              alt=""
+              aria-hidden="true"
+              className="size-8 shrink-0 object-contain"
+            />
+            BJresto
+          </Link>
+          <div
+            role="tablist"
+            aria-label="Secciones de la presentación"
+            className="hidden items-center gap-2 text-[11px] font-bold xl:flex"
+          >
+            {slideLabels.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                role="tab"
+                aria-selected={i === index}
+                aria-controls={`slide-${i}`}
+                id={`tab-${i}`}
+                onClick={() => go(i)}
+                className={`rounded-full px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${
+                  i === index
+                    ? darkSlide
+                      ? "bg-canvas text-ink"
+                      : "bg-ink text-canvas"
+                    : darkSlide
+                      ? "text-canvas/60 hover:text-canvas"
+                      : "text-ink/60 hover:text-ink"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <EntryAccessLink />
+            <Link
+              to="/demo"
+              className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-lime px-3 py-2 text-xs font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:-translate-y-0.5"
+            >
+              Solicitar demo <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+        </nav>
+
+        <div role="region" aria-label="Presentación BJresto">
+          {slides.map((slide, i) => (
+            <section
+              key={i}
+              id={`slide-${i}`}
+              ref={(section) => {
+                sectionRefs.current[i] = section;
+              }}
+              data-slide-index={i}
+              aria-labelledby={`tab-${i}`}
+              className={`relative min-h-[calc(100dvh-5.25rem)] scroll-mt-20 overflow-hidden px-4 py-12 sm:px-8 sm:py-16 ${
+                i === 5 ? "bg-ink text-canvas" : "bg-canvas text-ink"
               }`}
             >
-              {label}
-            </button>
+              {i === 0 ? (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
+                >
+                  <img
+                    src={restaurantPhoto.url}
+                    alt=""
+                    fetchPriority="high"
+                    decoding="async"
+                    width={1792}
+                    height={1008}
+                    className="h-full w-full object-cover object-[65%_center]"
+                  />
+                  <div className="presentation-photo-veil absolute inset-0" />
+                </div>
+              ) : null}
+              <div className="relative flex min-h-full">
+                <div className="m-auto w-full">{slide}</div>
+              </div>
+            </section>
           ))}
         </div>
-        <div className="flex flex-wrap justify-end gap-2">
-          <EntryAccessLink />
-          <Link
-            to="/demo"
-            className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-lime px-3 py-2 text-xs font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:-translate-y-0.5"
-          >
-            Solicitar demo <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
-      </nav>
-
-      <div role="region" aria-label="Presentación BJresto">
-        {slides.map((slide, i) => (
-          <section
-            key={i}
-            id={`slide-${i}`}
-            ref={(section) => {
-              sectionRefs.current[i] = section;
-            }}
-            data-slide-index={i}
-            aria-labelledby={`tab-${i}`}
-            className={`relative min-h-[calc(100dvh-5.25rem)] scroll-mt-20 overflow-hidden px-4 py-12 sm:px-8 sm:py-16 ${
-              i === 5 ? "bg-ink text-canvas" : "bg-canvas text-ink"
-            }`}
-          >
-            {i === 0 ? (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 overflow-hidden"
-              >
-                <img
-                  src={restaurantPhoto.url}
-                  alt=""
-                  fetchPriority="high"
-                  decoding="async"
-                  width={1792}
-                  height={1008}
-                  className="h-full w-full object-cover object-[65%_center]"
-                />
-                <div className="presentation-photo-veil absolute inset-0" />
-              </div>
-            ) : null}
-            <div className="relative flex min-h-full">
-              <div className="m-auto w-full">{slide}</div>
-            </div>
-          </section>
-        ))}
-      </div>
-      <p aria-live="polite" className="sr-only">
-        Sección {index + 1} de {total}: {slideLabels[index]}
-      </p>
-    </main>
+        <p aria-live="polite" className="sr-only">
+          Sección {index + 1} de {total}: {slideLabels[index]}
+        </p>
+      </main>
+      <PublicFooter />
+    </>
   );
 }

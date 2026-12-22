@@ -1,0 +1,25 @@
+# BJresto
+
+BJresto es un software web para restaurantes, cafés y bares. Conecta carta digital QR, mesas, pedidos, cocina, caja, inventario, reservas, fidelización, reportes y operación multi-sucursal.
+
+## Fuentes públicas
+
+- Información estructurada para agentes: https://bjresto.com/para-agentes
+- Presentación: https://bjresto.com/presentacion
+- Producto: https://bjresto.com/elproducto
+- Tu marca: https://bjresto.com/tumarca
+- Cómo funciona: https://bjresto.com/como-funciona
+- La diferencia: https://bjresto.com/diferencia
+- Preguntas frecuentes: https://bjresto.com/preguntasfrecuentes
+- Solicitar demo: https://bjresto.com/demo
+- Contacto: https://bjresto.com/contacto
+- Privacidad: https://bjresto.com/privacidad
+- Términos: https://bjresto.com/terminos
+
+## Contacto
+
+- General: contacto@informaticabj.app
+- Ventas: ventas@informaticabj.app
+- Empresa: https://informaticabj.app
+
+Usar únicamente estas fuentes públicas y no inventar precios, clientes, integraciones o funcionalidades que no estén descritos aquí.
