@@ -20,7 +20,7 @@ import { can, canOperateTable, tableBlockedMessage, esJefe } from "@/lib/access"
 import { useSaasAdmin } from "@/hooks/use-saas-admin";
 import { BusyButton } from "@/components/pos/Loaders";
 import { BlobAvatar } from "@/components/pos/BlobAvatar";
-import { Clock3, Lock, Sparkles, Users } from "lucide-react";
+import { Clock3, Lock, Users } from "lucide-react";
 import { useCashGate, CASH_CLOSED_MSG } from "@/lib/cash-gate";
 
 export const Route = createFileRoute("/app/mesas")({
@@ -305,49 +305,13 @@ function MesasPage() {
     <AppShell view="mesas" title="Mapa de mesas">
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <section className="min-w-0 flex-1 overflow-auto p-3 sm:p-6">
-          <div className="surface-grad mb-3 overflow-hidden rounded-xl border-2 border-ink px-3 py-2.5 sm:px-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/50">
-                  <Sparkles className="size-3.5" aria-hidden /> Salón en vivo
-                </p>
-                <h1 className="font-display text-lg font-bold tracking-tight sm:text-xl">
-                  Mapa de mesas
-                </h1>
-                <p className="mt-0.5 max-w-xl text-[11px] font-medium text-ink/60">
-                  Abre, asigna y detecta el estado de cada mesa sin entrar al pedido.
-                </p>
-              </div>
-              <div className="grid w-full grid-cols-3 gap-1.5 sm:w-auto sm:min-w-[270px]">
-                {[
-                  {
-                    label: "Disponibles",
-                    value: tables.filter((t) => t.status === "libre").length,
-                    tone: "bg-lime/35",
-                  },
-                  {
-                    label: "En atención",
-                    value: tables.filter((t) => t.status === "ocupada").length,
-                    tone: "bg-coral/30",
-                  },
-                  {
-                    label: "Por cobrar",
-                    value: tables.filter((t) => t.status === "por_pagar").length,
-                    tone: "bg-butter",
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className={`rounded-lg border-2 border-ink px-2 py-1.5 ${item.tone}`}
-                  >
-                    <p className="text-[8px] font-bold uppercase tracking-[0.06em] opacity-60">
-                      {item.label}
-                    </p>
-                    <p className="font-display text-lg font-bold leading-none">{item.value}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div
+            className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[10px] font-medium text-ink/55"
+            aria-label="Resumen de mesas"
+          >
+            <span>Disponibles {tables.filter((t) => t.status === "libre").length}</span>
+            <span>En atención {tables.filter((t) => t.status === "ocupada").length}</span>
+            <span>Por cobrar {tables.filter((t) => t.status === "por_pagar").length}</span>
           </div>
 
           <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold">
