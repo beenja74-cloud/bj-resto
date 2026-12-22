@@ -157,9 +157,9 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
       });
     }
 
-    /** Deja la comanda en la cola local y la pinta como enviada al instante. */
-    const queueLocally = () => {
-      enqueueOp({
+    /** Deja la comanda en la cola local (persistida antes de reflejarse) y la pinta como enviada. */
+    const queueLocally = async () => {
+      await enqueueOp({
         kind: "kitchen",
         payload: { rows, lineIds: ids, sentAt, tableCode: table.code },
       });
@@ -193,7 +193,7 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
 
     // Sin internet: no se intenta la red, la comanda queda en cola.
     if (isOffline()) {
-      queueLocally();
+      await queueLocally();
       return pending.length;
     }
 
@@ -239,7 +239,7 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
       // Se cayó la red a mitad del envío: la comanda se guarda y se reenvía sola.
       if (!isNetworkFailure(e)) throw e;
       reportNetwork(false);
-      queueLocally();
+      await queueLocally();
       return pending.length;
     }
     await get().load();

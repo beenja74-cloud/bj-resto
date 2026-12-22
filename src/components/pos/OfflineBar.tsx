@@ -125,14 +125,14 @@ export function OfflineBar() {
                   <span className="min-w-0 truncate text-ink/70">{op.lastError}</span>
                   <button
                     type="button"
-                    onClick={() => retryOp(op.id)}
+                    onClick={() => void retryOp(op.id)}
                     className="rounded-lg border-2 border-ink bg-card px-2 py-0.5 font-semibold"
                   >
                     Reintentar
                   </button>
                   <button
                     type="button"
-                    onClick={() => discardOp(op.id)}
+                    onClick={() => void discardOp(op.id)}
                     className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-card px-2 py-0.5 font-semibold"
                   >
                     <Trash2 className="size-3" aria-hidden />

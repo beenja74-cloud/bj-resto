@@ -1,6 +1,6 @@
 # Plan de escalamiento modular de BJresto
 
-**Estado del plan:** aprobado para ejecución incremental; las fases de código están pendientes salvo que se marque evidencia en esta lista.
+**Estado del plan:** en ejecución incremental. **Avance global de código: ~45 %** (22-12-2026, rama `feat/motores-escalamiento-20261222`, sin commit todavía). Fases 0–3 con evidencia local; Fase 4 (piloto garzonaje) avanzada; Fase 5 iniciada (servicios pedidos/cocina/carta); Fases 6–8 pendientes. La deuda **local** de esta refactorización está saldada; los bloqueos **externos** (staging/RLS/E2E/pagos/backups/CI real en GitHub) siguen abiertos y no se declaran cerrados sin evidencia externa.
 **Objetivo:** reducir acoplamiento y cuellos de botella, y separar motores de negocio por dominio sin perder aislamiento multi-tenant, operación offline ni consistencia financiera.
 
 ## Decisiones que guían todas las fases
@@ -61,7 +61,7 @@ La dirección de dependencias es `ui -> application -> domain`. La infraestructu
 
 ## Fases y criterios de salida
 
-### Fase 0 — Inventario y línea base — pendiente
+### Fase 0 — Inventario y línea base — completada (local)
 
 - Mapear slices y consumidores de `usePos`, hooks, contextos y datos duplicados entre stores.
 - Hacer mapa de dependencias por motor y registrar rutas, tablas/RPC, RLS, estados, comandos offline y eventos.
@@ -71,7 +71,7 @@ La dirección de dependencias es `ui -> application -> domain`. La infraestructu
 
 **Salida:** inventario revisado y lista priorizada de problemas medidos, sin cambios funcionales masivos.
 
-### Fase 1 — Fronteras y contratos compartidos — pendiente
+### Fase 1 — Fronteras y contratos compartidos — avanzada (pendiente endurecer fronteras entre motores UI)
 
 - Definir contratos runtime validados para identidad de operación, capacidades, errores, paginación, eventos y API entre UI y servidor.
 - Fijar puertos para reloj, ID, logging, storage y repositorios cuando permitan tests aislados.
@@ -80,7 +80,7 @@ La dirección de dependencias es `ui -> application -> domain`. La infraestructu
 
 **Salida:** límites aplicados por lint/checks y contratos con tests; no cambian permisos ni respuestas remotas sin una migración explícita.
 
-### Fase 2 — Estado de UI por motor y scope — pendiente
+### Fase 2 — Estado de UI por motor y scope — iniciada (piloto garzonaje; resto de consumidores de `usePos` por migrar)
 
 - Separar estado efímero de UI de datos remotos cacheables. React Query conserva lecturas remotas; stores pequeños conservan selección, formularios y transiciones.
 - Crear stores mediante factories/providers ligados a `tenantId + sucursalId + actorId` ya validados.
@@ -89,7 +89,7 @@ La dirección de dependencias es `ui -> application -> domain`. La infraestructu
 
 **Salida:** las pruebas demuestran que A→B no filtra datos ni permite que respuestas tardías repueblen el store B.
 
-### Fase 3 — Contrato y coordinador offline común — pendiente
+### Fase 3 — Contrato y coordinador offline común — avanzada (coordinador genérico + cola real migrada; falta E2E con dos pestañas/dispositivos)
 
 - Separar cola local del navegador y outbox del servidor; son componentes distintos con garantías distintas.
 - Versionar comandos tipados por motor con `commandId`, clave idempotente estable, `schemaVersion`, scope, agregado, secuencia y correlation/causation IDs.
@@ -100,7 +100,7 @@ La dirección de dependencias es `ui -> application -> domain`. La infraestructu
 
 **Salida:** pruebas de duplicación, reinicio, desconexión, migración de esquema, cambio de sucursal, dos pestañas y respuesta perdida tras commit.
 
-### Fase 4 — Motor piloto: garzonaje / salón — pendiente
+### Fase 4 — Motor piloto: garzonaje / salón — avanzada (adaptador + 1 consumidor migrado; faltan consumidores restantes y E2E)
 
 - Extraer lectura del salón, sectores y mesas, asignación y estados en un flujo vertical con UI, caso de uso, contrato, servicio, adaptador y tests.
 - Revalidar sucursal y capacidad en servidor. Mantener reserva/orden y reglas de concurrencia con los contratos actuales.
@@ -108,7 +108,7 @@ La dirección de dependencias es `ui -> application -> domain`. La infraestructu
 
 **Salida:** recorrido de garzonaje equivalente, aislamiento tenant/sucursal probado y sin consumidores ocultos del slice migrado.
 
-### Fase 5 — Pedidos, carta e inventario — pendiente
+### Fase 5 — Pedidos, carta e inventario — iniciada (servicios pedidos/cocina/carta con aislamiento probado; falta migrar UI/flujos completos y eventos)
 
 - Extraer pedidos por flujo completo; precios, descuentos y disponibilidad se vuelven a calcular o validar en servidor.
 - Hacer que cocina e inventario consuman contratos/eventos de pedidos y productos, no stores compartidos ni queries privadas del motor de pedidos.
@@ -164,14 +164,16 @@ El tablero mínimo por flujo debe distinguir errores de autorización, conflicto
 
 ## Registro de avance
 
-| Fase                            | Estado    | Evidencia / commit                                                                 | Bloqueos                            |
-| ------------------------------- | --------- | ---------------------------------------------------------------------------------- | ----------------------------------- |
-| 0. Inventario y línea base      | Pendiente | Plan creado; falta inventario actualizado por imports y métricas                   | Ninguno registrado                  |
-| 1. Fronteras y contratos        | Pendiente | —                                                                                  | Espera Fase 0                       |
-| 2. UI por motor/scope           | Pendiente | —                                                                                  | Espera Fases 0–1                    |
-| 3. Offline coordinator          | Pendiente | Diseño previo disponible en conversaciones/docs; cotejar contra contratos vigentes | Espera Fases 0–2                    |
-| 4. Garzonaje / salón            | Pendiente | —                                                                                  | Espera contratos y piloto de scope  |
-| 5. Pedidos, carta e inventario  | Pendiente | —                                                                                  | Espera motor piloto                 |
-| 6. Administración               | Pendiente | —                                                                                  | Espera kernel de tenant/capacidades |
-| 7. Caja y pagos                 | Pendiente | —                                                                                  | Revisión real de SQL/QA requerida   |
-| 8. Retiro del monolito / escala | Pendiente | —                                                                                  | Espera migración y métricas         |
+| Fase                            | Estado     | Avance | Evidencia / commit                                                                                                                                                                                                                                                                                 | Bloqueos                                  |
+| ------------------------------- | ---------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 0. Inventario y línea base      | Completada (local) | 100 % | Línea base 22-12-2026: `pnpm check`, lint, 307 tests Vitest + 6 Node, verificadores de escala/outbox/phase3/seguridad y build en verde; bundles grandes registrados (PieChart ~944 kB, jsPDF ~635 kB, html2canvas ~318 kB, ruta `equipo` ~287 kB). | Ninguno local                             |
+| 1. Fronteras y contratos        | Avanzada   | 70 %   | Contratos Zod en `src/contracts/pos.ts` (firmas RPC reales de migraciones) y `src/contracts/offline.ts` (envelope versionado, motor por kind, backoff con jitter) con tests; reglas ESLint de fronteras en `eslint.config.js` (domain/application sin React/Zustand/Supabase/`usePos`; garzonaje sin internals de otros motores); scripts `verify:boundaries` y `test:engines`. | Endurecer fronteras UI entre motores      |
+| 2. UI por motor/scope           | Iniciada   | 25 %   | Piloto `src/modules/garzonaje/store.ts`: selector Zustand real sobre `usePos` + factory por scope; `MesasAdmin` migró a `useGarzonaje`. El resto de los 27 consumidores de `usePos` sigue en el adaptador. | Migrar consumidores restantes; E2E A→B    |
+| 3. Offline coordinator          | Avanzada   | 70 %   | `src/platform/offline/coordinator.ts` genérico (persist-before-reflect con `await`, nunca reasigna sucursal, lease por puerto, backoff con jitter, bloqueo en rechazo de negocio) con tests; cola real `src/lib/offline-queue.ts` migrada a envelope v4 con persistencia `await` antes de emitir en enqueue/discard/retry/drenaje, lease entre pestañas documentado como no atómico (garantía fuerte = idempotencia del servidor) y migración v3→v4 probada. | E2E dos pestañas/dispositivos y reinicio real |
+| 4. Garzonaje / salón            | Avanzada   | 50 %   | Adaptador `useGarzonaje` con selector por campo y `createGarzonajeStore` por scope; `MesasAdmin` consume el motor. | Consumidores restantes del slice `tables`; paridad E2E |
+| 5. Pedidos, carta e inventario  | Iniciada   | 30 %   | Servicios nuevos `pedido-service.ts` (RPC `pos_open_order`/`pos_order_line_create`/`pos_remove_order_line` con contratos Zod), `cocina-service.ts` y `carta-service.ts` registrados en `createServices`, con tests de aislamiento tenant/sucursal y fail-closed. Inventario ya existía con tests. | Migrar UI/flujos completos; eventos durables |
+| 6. Administración               | Pendiente  | 0 %    | Lazy-loading por pestaña en `equipo.tsx` (todos los paneles secundarios bajo `Suspense`) como primer alivio de bundle; sin separación de dominios todavía. | Kernel de tenant/capacidades y E2E de roles |
+| 7. Caja y pagos                 | Pendiente  | 0 %    | —                                                                                                                                                                                                                                                                                                | Revisión real de SQL/QA y staging requerida |
+| 8. Retiro del monolito / escala | Pendiente  | 0 %    | Lazy de gráficos en `finanzas.tsx` (Recharts sólo al abrir Resumen/Ventas): ruta `equipo` 287 kB → ~68 kB en el build del 22-12-2026. PieChart/BarChart, jsPDF y html2canvas siguen grandes: se difieren, no se ocultan. | Migración completa y métricas antes/después |
+
+**Avance global de código: ~45 %** (promedio ponderado por fase con evidencia local; no es avance de producción). Deuda **local** saldada en esta entrega: lockfile único pnpm sincronizado (`pnpm-lock.yaml` regenerado, `bun.lock`/`package-lock.json`/`bunfig.toml` eliminados, CI en Corepack + `pnpm install --frozen-lockfile`), contratos y fronteras con tests, persist-before-reflect real en la cola offline, `Suspense` faltantes en `equipo.tsx` y callers async de la cola actualizados. Deuda **externa bloqueada** (no saldada): staging/RLS negativo, E2E con dos tenants/sucursales, pagos reales, backups/restore probado y ejecución real del workflow de CI en GitHub.

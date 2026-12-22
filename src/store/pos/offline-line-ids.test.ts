@@ -59,8 +59,8 @@ async function addAvocado(store: ReturnType<typeof makeStore>) {
 }
 
 describe("línea recién agregada sin conexión", () => {
-  beforeEach(() => {
-    for (const op of getOfflineState().ops) discardOp(op.id);
+  beforeEach(async () => {
+    for (const op of getOfflineState().ops) await discardOp(op.id);
     rpc.mockReset();
     from.mockReset();
     reportNetwork(false);

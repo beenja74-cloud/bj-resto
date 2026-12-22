@@ -15,7 +15,7 @@ El despliegue debe comprobar `GET /api/health` después de publicar. Un estado `
 
 ## Despliegue y rollback
 
-Cada despliegue debe identificarse con el commit o tag publicado. Antes de promover a producción se ejecutan `bun install --frozen-lockfile`, `npm run check`, `npm run test`, `npm run build` y `npm run security:scan-client`, además de ESLint sobre los archivos JS/TS modificados. El lint global aún tiene deuda histórica de formato y no debe inducir una reformateada masiva durante un despliegue. El rollback consiste en volver a publicar el artefacto `.output` de la versión anterior, sin revertir migraciones automáticamente.
+Cada despliegue debe identificarse con el commit o tag publicado. Antes de promover a producción se ejecutan `corepack enable && corepack prepare pnpm@11.25.0 --activate`, `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm test`, `pnpm build` y `pnpm security:scan-client`, además de ESLint sobre los archivos JS/TS modificados. El lint global aún tiene deuda histórica de formato y no debe inducir una reformateada masiva durante un despliegue. El rollback consiste en volver a publicar el artefacto `.output` de la versión anterior, sin revertir migraciones automáticamente.
 
 Las migraciones de Supabase se aplican por pipeline y en orden. Una migración que cambie permisos, RLS o funciones RPC debe tener una prueba negativa de aislamiento por tenant y sucursal antes de promoverse.
 
