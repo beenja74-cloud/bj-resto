@@ -40,6 +40,7 @@ import {
 } from "@/components/public/marketing-content";
 
 const socialImage = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
+const cartaRealPhoto = "/marketing/carta-real-demo.webp";
 
 export const Route = createFileRoute("/presentacion")({
   head: () => ({
@@ -207,15 +208,26 @@ export function ProductFaq() {
             </div>
           ))}
         </div>
-        <img
-          src={restaurantPhoto.url}
-          alt="Atención cercana en el salón de un restaurante"
-          loading="lazy"
-          decoding="async"
-          width={1792}
-          height={1008}
-          className="mt-5 aspect-[16/7] w-full rounded-lg object-cover object-right"
-        />
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <img
+            src={restaurantPhoto.url}
+            alt="Atención cercana en el salón de un restaurante"
+            loading="lazy"
+            decoding="async"
+            width={1792}
+            height={1008}
+            className="aspect-[4/3] w-full rounded-lg object-cover object-right"
+          />
+          <img
+            src={cartaRealPhoto}
+            alt="Carta digital para consultar productos del restaurante"
+            loading="lazy"
+            decoding="async"
+            width={893}
+            height={768}
+            className="aspect-[4/3] w-full rounded-lg object-cover"
+          />
+        </div>
       </div>
       <div className="space-y-2" aria-label="Preguntas frecuentes sobre BJresto">
         {faqItems.map((item, index) => (
@@ -1140,15 +1152,26 @@ export function PresentacionPage() {
           title="No parezcas un software genérico."
           text="Cada local puede tener su identidad, su carta, sus reglas y su ritmo. BJresto adapta la tecnología al negocio, no al revés."
         />
-        <img
-          src={menuPhoto.url}
-          alt="Presentación de platos y bebidas con identidad propia"
-          loading="lazy"
-          decoding="async"
-          width={1536}
-          height={1024}
-          className="mt-5 aspect-[16/6] w-full rounded-lg object-cover"
-        />
+        <div className="mt-5 grid grid-cols-[1.3fr_0.7fr] gap-2">
+          <img
+            src={menuPhoto.url}
+            alt="Presentación de platos y bebidas con identidad propia"
+            loading="lazy"
+            decoding="async"
+            width={1536}
+            height={1024}
+            className="aspect-[16/7] w-full rounded-lg object-cover"
+          />
+          <img
+            src={cartaRealPhoto}
+            alt="Carta visual de un restaurante"
+            loading="lazy"
+            decoding="async"
+            width={893}
+            height={768}
+            className="aspect-[4/7] w-full rounded-lg object-cover"
+          />
+        </div>
         <div className="mt-5 space-y-2">
           {differentiators.map((item) => (
             <div key={item} className="flex items-start gap-2.5 text-xs font-semibold">
@@ -1170,15 +1193,26 @@ export function PresentacionPage() {
         title="Del primer toque al cierre, todos ven lo que necesitan."
         text="Cada rol trabaja sobre el mismo contexto: la carta atrae, el pedido se ordena, cocina produce, caja concilia y el encargado decide."
       />
-      <img
-        src={kitchenPhoto.url}
-        alt="Chef y encargada coordinando pedidos en la cocina"
-        loading="lazy"
-        decoding="async"
-        width={1536}
-        height={1024}
-        className="mt-5 aspect-[16/6] max-h-56 w-full rounded-lg object-cover object-center"
-      />
+      <div className="mt-5 grid gap-2 sm:grid-cols-[1.35fr_0.65fr]">
+        <img
+          src={kitchenPhoto.url}
+          alt="Chef y encargada coordinando pedidos en la cocina"
+          loading="lazy"
+          decoding="async"
+          width={1536}
+          height={1024}
+          className="aspect-[16/6] max-h-56 w-full rounded-lg object-cover object-center"
+        />
+        <img
+          src={restaurantPhoto.url}
+          alt="Equipo atendiendo el salón durante el turno"
+          loading="lazy"
+          decoding="async"
+          width={1792}
+          height={1008}
+          className="aspect-[16/6] max-h-56 w-full rounded-lg object-cover object-center"
+        />
+      </div>
       <div className="mt-7">
         <RoleFlow />
       </div>
@@ -1197,15 +1231,26 @@ export function PresentacionPage() {
         title="Un restaurante no necesita más dashboards. Necesita menos fricción."
         text="La ventaja no es sumar funciones por sumar. Es que la misma sucursal mantenga su contexto desde el QR hasta el cierre de caja, con seguridad y claridad para cada rol."
       />
-      <img
-        src={kitchenPhoto.url}
-        alt="Equipo del restaurante trabajando con una misma información"
-        loading="lazy"
-        decoding="async"
-        width={1536}
-        height={1024}
-        className="mt-5 aspect-[16/5] max-h-64 w-full rounded-lg object-cover"
-      />
+      <div className="mt-5 grid gap-2 sm:grid-cols-2">
+        <img
+          src={kitchenPhoto.url}
+          alt="Equipo del restaurante trabajando con una misma información"
+          loading="lazy"
+          decoding="async"
+          width={1536}
+          height={1024}
+          className="aspect-[16/7] max-h-64 w-full rounded-lg object-cover"
+        />
+        <img
+          src={menuPhoto.url}
+          alt="Experiencia de carta y productos visible para el cliente"
+          loading="lazy"
+          decoding="async"
+          width={1536}
+          height={1024}
+          className="aspect-[16/7] max-h-64 w-full rounded-lg object-cover"
+        />
+      </div>
       <div className="mt-7 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         {differentiatorCards.map(({ icon: Icon, label }) => (
           <div key={label} className="rounded-xl border-2 border-canvas/20 bg-canvas/5 p-3.5">
@@ -1219,15 +1264,26 @@ export function PresentacionPage() {
     // 7 · Siguiente paso
     <div key="cta" className="mx-auto w-full max-w-4xl">
       <div>
-        <img
-          src={restaurantPhoto.url}
-          alt="Atención en mesa con una tablet durante el turno"
-          loading="lazy"
-          decoding="async"
-          width={1792}
-          height={1008}
-          className="mb-6 aspect-[16/5] w-full rounded-lg object-cover object-right"
-        />
+        <div className="mb-6 grid grid-cols-[1.25fr_0.75fr] gap-2">
+          <img
+            src={restaurantPhoto.url}
+            alt="Atención en mesa con una tablet durante el turno"
+            loading="lazy"
+            decoding="async"
+            width={1792}
+            height={1008}
+            className="aspect-[16/6] w-full rounded-lg object-cover object-right"
+          />
+          <img
+            src={cartaRealPhoto}
+            alt="Detalle de una carta visual lista para compartir"
+            loading="lazy"
+            decoding="async"
+            width={893}
+            height={768}
+            className="aspect-[16/6] w-full rounded-lg object-cover"
+          />
+        </div>
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink/55">
           Siguiente paso
         </p>
