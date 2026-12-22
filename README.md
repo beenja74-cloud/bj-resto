@@ -9,6 +9,7 @@ La unidad de operación es la **sucursal**. Carta, branding, mesas, autoservicio
 | Documento                                                                        | Propósito                                                     |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | [`docs/ARQUITECTURA-SAAS.md`](docs/ARQUITECTURA-SAAS.md)                         | Arquitectura vigente, capas, aislamiento y contratos técnicos |
+| [`docs/MAPA-CONTEXTO-PROGRESO-APP.md`](docs/MAPA-CONTEXTO-PROGRESO-APP.md)       | Módulos, rutas, flujos SaaS y progreso/pendientes fechado     |
 | [`docs/IDENTIDAD-PUBLICA-SUCURSALES.md`](docs/IDENTIDAD-PUBLICA-SUCURSALES.md)   | Identidad pública, previews sociales y manifest por sucursal  |
 | [`docs/OPERACION-HOSTING-20-CLIENTES.md`](docs/OPERACION-HOSTING-20-CLIENTES.md) | Hosting, Sentry y crecimiento hasta los primeros 20 clientes  |
 | [`docs/INDICE-DOCUMENTACION.md`](docs/INDICE-DOCUMENTACION.md)                   | Índice de documentos vigentes y archivados                    |

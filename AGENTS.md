@@ -37,12 +37,22 @@
 - Las consultas de validación Supabase deben limitar lecturas (`LIMIT` explícito), seleccionar sólo las columnas necesarias y probar el contexto real de tenant/sucursal. Una ejecución SQL sin JWT no representa a un superadmin autenticado: no la presentes como prueba de permisos de usuario.
 - Las pruebas reversibles de mesas, personal o pagos requieren sesión autenticada del tenant correcto, identificadores QA inequívocos y limpieza confirmada. Si el navegador se congela o falta una precondición, reporta la prueba como no concluyente; no inventes un resultado ni uses datos de otra sucursal.
 
+## Precaución reforzada: pedidos, caja y dinero
+
+- Trata cualquier cambio en líneas de pedido, totales, anulaciones, pagos o cierre de mesa como una operación financiera crítica. Antes de intervenir, identifica la orden abierta por la combinación exacta de ticket, mesa, sucursal y tenant; si hay ambigüedad, detente y pide aclaración. Nunca elimines el prefijo del ticket ni infieras que un pedido pertenece a una mesa sólo por su número.
+- Antes de cobrar o corregir, consulta el estado actual en la base de datos: orden y mesa, líneas activas (`annulled_at IS NULL`), cantidades y precios, modificadores que afecten el total, evidencia de cocina y pagos no anulados. Reconcilia el cálculo con la lógica vigente de checkout; no confíes sólo en una pantalla, un cálculo previo o una instantánea anterior.
+- No borres físicamente líneas históricas ni edites silenciosamente evidencia. Usa el flujo/RPC autorizado para anulaciones. Una reconstrucción histórica que afecte el monto requiere autorización explícita, precio respaldado por datos confiables e inserción única e idempotente con `source` y nota de auditoría que identifiquen el motivo y la evidencia relacionada; no falsifiques la identidad de quien aprobó o ejecutó la acción.
+- Haz correcciones y cobros con precondiciones atómicas: bloquea la orden/mesa cuando corresponda, confirma que sigue abierta y sin pago, impide duplicados y aborta si cualquier valor cambió. No crees pagos ni cierres la mesa cuando sólo se pidió verificar o preparar un ticket.
+- Después de toda escritura, ejecuta una consulta independiente para confirmar las líneas persistidas, el total recalculado, el estado de mesa/orden y los pagos. No uses un agregado de la misma sentencia de inserción como prueba del total final. Un ticket previo al cobro debe decir claramente “pendiente de cobro / no pagado”; nunca lo presentes como recibo de pago o cierre confirmado.
+- Si cocina, cuenta del garzón y pagos no coinciden, detén el checkout, conserva las evidencias y escala la discrepancia. No improvises importes, no dupliques cargos y no marques la mesa como pagada para hacer desaparecer una inconsistencia.
+
 ## Plan de escalamiento modular
 
 - Antes de trabajar en la eliminación del monolito, separación de motores, estado global, sincronización offline o cuellos de botella, lee `docs/PLAN-ESCALAMIENTO-MODULAR.md`.
 - Continúa la primera fase pendiente y no bloqueada que corresponda al alcance solicitado. Trabaja por fase o flujo vertical; actualiza allí el estado, pruebas, métricas, commit/PR, riesgos y bloqueos de cada entrega.
 - Mantén inicialmente un monorepo y un runtime modular. No propongas microservicios ni bases por tenant sin métricas y límites de dominio que lo justifiquen.
 - Nunca uses IDs o scope del cliente como autorización. Mantén verificación tenant/sucursal/rol en servidor y la caja/pagos para una fase posterior con contratos SQL reales, idempotencia y QA autorizado.
+- Para orientarte sobre módulos, rutas, flujos SaaS y trabajo pendiente, consulta `docs/MAPA-CONTEXTO-PROGRESO-APP.md`; sus estados de producción son una instantánea fechada y deben volver a verificarse antes de actuar.
 
 ## Identidad por ruta, favicon y previews sociales
 
