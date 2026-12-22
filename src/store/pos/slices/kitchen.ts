@@ -5,6 +5,7 @@ import {
   enqueueOp,
   isNetworkFailure,
   isOffline,
+  matchLineIds,
   newLocalId,
   reportNetwork,
 } from "@/lib/offline-queue";
@@ -213,20 +214,22 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
         );
       }
 
-      const withTime = await supabase
-        .from("order_lines")
-        .update({ sent: true, sent_at: sentAt })
-        .in("id", ids)
+      const withTime = await matchLineIds(
+        "order_lines",
+        supabase.from("order_lines").update({ sent: true, sent_at: sentAt }),
+        ids,
+      )
         .eq("tenant_id", scope.tenantId)
         .eq("sucursal_id", scope.sucursalId);
       if (withTime.error) {
         // Base sin la columna sent_at todavía (migración pendiente).
         fail(
           (
-            await supabase
-              .from("order_lines")
-              .update({ sent: true })
-              .in("id", ids)
+            await matchLineIds(
+              "order_lines",
+              supabase.from("order_lines").update({ sent: true }),
+              ids,
+            )
               .eq("tenant_id", scope.tenantId)
               .eq("sucursal_id", scope.sucursalId)
           ).error,

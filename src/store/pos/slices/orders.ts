@@ -7,6 +7,7 @@ import {
   newLocalId,
   reportNetwork,
   runOrQueue,
+  runOrQueueWithResult,
 } from "@/lib/offline-queue";
 import { failPos, getPosToken } from "@/lib/pos-session";
 import { resolvePosScope } from "@/lib/tenant/pos-scope";
@@ -127,7 +128,7 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
     };
     const wasFree = get().tables.find((t) => t.id === tableId)?.status === "libre";
     const openedAt = createdAt;
-    await runOrQueue({
+    const created = await runOrQueueWithResult({
       kind: "rpc",
       payload: buildServerOrderLineRpc({
         orderId: order.id,
@@ -138,6 +139,12 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
         clientKey: lineId,
       }),
     });
+    // La base asigna su propio id a la línea (el local viaja como client_key).
+    // Se adopta ese id de inmediato: así el envío a cocina, la cantidad o la
+    // anulación tocan la misma fila que después se cobra en Caja.
+    const serverId =
+      created.status === "sent" ? (created.data as { id?: unknown } | null)?.id : null;
+    if (typeof serverId === "string" && serverId) line.id = serverId;
 
     // No se expone la línea como pendiente de cocina hasta que el servidor la
     // acepte o la cola offline la guarde. Si la RPC es rechazada, no queda una

@@ -352,12 +352,36 @@ function scopedUpdate(
   if (!TENANT_SCOPED_OFFLINE_TABLES.has(table)) {
     throw new Error(`Replay offline bloqueado: tabla sin contrato de scope (${table})`);
   }
-  return supabase
+  const query = supabase
     .from(table)
-    .update({ ...patch, tenant_id: scope.tenantId, sucursal_id: scope.sucursalId })
-    .in("id", ids)
+    .update({ ...patch, tenant_id: scope.tenantId, sucursal_id: scope.sucursalId });
+  return matchLineIds(table, query, ids)
     .eq("tenant_id", scope.tenantId)
     .eq("sucursal_id", scope.sucursalId);
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Filtro por id para actualizar filas. En `order_lines` la línea nace en el
+ * equipo con un id local que viaja como `client_key`, pero la base le asigna
+ * otro `id`. Hasta que la pantalla se recarga, el equipo sólo conoce el id
+ * local: si se filtrara únicamente por `id`, el "enviado a cocina" no quedaría
+ * guardado, la línea volvería a aparecer como pendiente y se enviaría (y
+ * cobraría) mal. Por eso en esa tabla se acepta el id real o el `client_key`.
+ */
+export function matchLineIds<Q extends { in: (c: string, v: string[]) => Q; or: (f: string) => Q }>(
+  table: string,
+  query: Q,
+  ids: string[],
+): Q {
+  if (table !== "order_lines") return query.in("id", ids);
+  const keys = ids.filter((id) => /^[\w-]+$/.test(id));
+  const uuids = keys.filter((id) => UUID_RE.test(id));
+  if (keys.length === 0) return query.in("id", ids);
+  const parts = [`client_key.in.(${keys.join(",")})`];
+  if (uuids.length > 0) parts.unshift(`id.in.(${uuids.join(",")})`);
+  return query.or(parts.join(","));
 }
 
 /** Inserta tolerando columnas que la base todavía no tenga. */
@@ -423,19 +447,19 @@ async function upsertKitchen(rows: Record<string, unknown>[], scope: PosScope) {
   await insertRows("kitchen_tickets", safeRows, scope, ["priority", "alert_note", "batch_id"]);
 }
 
-async function runOp(op: OpBody, scope: PosScope): Promise<void> {
+async function runOp(op: OpBody, scope: PosScope): Promise<unknown> {
   if (op.kind === "kitchen") {
     const { rows, lineIds, sentAt } = op.payload;
     await upsertKitchen(rows, scope);
     if (lineIds.length > 0) {
       await updateRows("order_lines", { sent: true, sent_at: sentAt }, lineIds, scope, ["sent_at"]);
     }
-    return;
+    return undefined;
   }
 
   if (op.kind === "insert") {
     await insertRows(op.payload.table, op.payload.rows, scope, op.payload.optional ?? []);
-    return;
+    return undefined;
   }
 
   if (op.kind === "update") {
@@ -446,7 +470,7 @@ async function runOp(op: OpBody, scope: PosScope): Promise<void> {
       scope,
       op.payload.optional ?? [],
     );
-    return;
+    return undefined;
   }
 
   if (op.kind === "rpc") {
@@ -455,7 +479,7 @@ async function runOp(op: OpBody, scope: PosScope): Promise<void> {
       : op.payload.args;
     const res = await supabase.rpc(op.payload.fn, args);
     if (res.error) throw new Error(dbErrorMessage(res.error));
-    return;
+    return res.data;
   }
 
   const p = op.payload;
@@ -478,7 +502,7 @@ async function runOp(op: OpBody, scope: PosScope): Promise<void> {
     p_cash_session_id: p.cashSessionId ?? null,
     p_charged_at: p.chargedAt ?? new Date().toISOString(),
   });
-  if (!blindado.error) return;
+  if (!blindado.error) return undefined;
   if (isNetworkFailure(blindado.error)) throw new Error(dbErrorMessage(blindado.error));
   const falta = /PGRST202|could not find the function|does not exist/i.test(
     `${blindado.error.message} ${blindado.error.code ?? ""}`,
@@ -498,6 +522,7 @@ async function runOp(op: OpBody, scope: PosScope): Promise<void> {
     p_idempotency_key: p.idempotencyKey,
   });
   if (res.error) throw new Error(dbErrorMessage(res.error));
+  return undefined;
 }
 
 /**
@@ -508,9 +533,16 @@ async function runOp(op: OpBody, scope: PosScope): Promise<void> {
  * Un rechazo del servidor (no de red) se propaga como error, igual que antes.
  */
 export async function runOrQueue(op: OpBody): Promise<"sent" | "queued"> {
+  return (await runOrQueueWithResult(op)).status;
+}
+
+/** Igual que `runOrQueue`, pero entrega lo que respondió el servidor. */
+export async function runOrQueueWithResult(
+  op: OpBody,
+): Promise<{ status: "sent"; data: unknown } | { status: "queued" }> {
   if (isOffline()) {
     enqueueOp(op);
-    return "queued";
+    return { status: "queued" };
   }
   let validatedSucursalSlug: string | null = null;
   try {
@@ -520,14 +552,14 @@ export async function runOrQueue(op: OpBody): Promise<"sent" | "queued"> {
     if (browserBranch && browserBranch !== scope.sucursalSlug) {
       throw new Error("El contexto de sucursal del navegador no coincide con el servidor");
     }
-    await runOp(op, scope);
+    const data = await runOp(op, scope);
     reportNetwork(true);
-    return "sent";
+    return { status: "sent", data };
   } catch (e) {
     if (!isNetworkFailure(e)) throw e;
     reportNetwork(false);
     enqueueOp(op, validatedSucursalSlug);
-    return "queued";
+    return { status: "queued" };
   }
 }
 
