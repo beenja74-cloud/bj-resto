@@ -32,6 +32,11 @@ import type { PosState } from "@/store/pos/types";
  * en migraciones, pero `InventorySuppliersPanel` consulta Supabase directo.
  * Este hook no expone proveedores ni compras; incorporarlos exige superficie
  * propia y su ruta de migración separada, sin mezclarlos con insumos/recetas.
+ *
+ * Diseño de ejecución detallado (proveedores/compras sobre los RPC
+ * existentes sin SQL nuevo + RPC atómico `inventory_adjust_stock` con
+ * `idempotency_key`): ver «Diseño listo para ejecutar» en la Fase 5 de
+ * `docs/PLAN-ESCALAMIENTO-MODULAR.md`.
  */
 export type InventarioState = Pick<
   PosState,
