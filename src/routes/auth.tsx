@@ -11,13 +11,13 @@ import {
   EyeOff,
   Loader2,
   ShieldCheck,
-  Store,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { BJRESTO_SAAS_ISOTIPO_SIZE, BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
 import { useEntryHint } from "@/lib/use-entry-hint";
 import { accountLocals } from "@/lib/account-locals";
 import { chooseEntryLocal, entryDestination, entryUrl, type EntryLocal } from "@/lib/entry-routing";
@@ -214,9 +214,15 @@ function AuthPage() {
         />
 
         <div className="relative flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-2xl border-2 border-ink bg-card shadow-[3px_3px_0_0_var(--color-ink)]">
-            <Store className="size-5" aria-hidden />
-          </span>
+          <img
+            src={BJRESTO_SAAS_ISOTIPO_URL}
+            {...BJRESTO_SAAS_ISOTIPO_SIZE}
+            decoding="async"
+            fetchPriority="high"
+            alt=""
+            aria-hidden="true"
+            className="size-11 shrink-0 object-contain"
+          />
           <span className="font-display text-lg font-bold">BJresto</span>
         </div>
 
@@ -321,9 +327,14 @@ function AuthPage() {
           >
             <Honeypot />
             <div className="mb-6 flex items-center gap-3 lg:hidden">
-              <span className="grid size-10 place-items-center rounded-2xl border-2 border-ink bg-butter">
-                <Store className="size-5" aria-hidden />
-              </span>
+              <img
+                src={BJRESTO_SAAS_ISOTIPO_URL}
+                {...BJRESTO_SAAS_ISOTIPO_SIZE}
+                decoding="async"
+                alt=""
+                aria-hidden="true"
+                className="size-10 shrink-0 object-contain"
+              />
               <span className="font-display text-base font-bold">BJresto</span>
             </div>
 

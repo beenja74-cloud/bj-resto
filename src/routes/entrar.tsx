@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ChefHat, KeyRound, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LogoServicio } from "@/components/pos/LogoServicio";
+import { BJRESTO_SAAS_ISOTIPO_SIZE, BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
 import { SessionControls } from "@/components/pos/SessionControls";
 import { useAuth } from "@/lib/auth-context";
 import { useEntryHint } from "@/lib/use-entry-hint";
@@ -42,7 +42,15 @@ function EntryPage() {
             to="/presentacion"
             className="flex min-w-0 items-center gap-3 font-display text-xl font-bold"
           >
-            <LogoServicio className="size-10 shrink-0" />
+            <img
+              src={BJRESTO_SAAS_ISOTIPO_URL}
+              {...BJRESTO_SAAS_ISOTIPO_SIZE}
+              decoding="async"
+              fetchPriority="high"
+              alt=""
+              aria-hidden="true"
+              className="size-10 shrink-0 object-contain"
+            />
             BJresto
           </Link>
           {session && <SessionControls />}
