@@ -6,7 +6,7 @@ import { SolicitudesAutoservicio } from "@/components/pos/SolicitudesAutoservici
 import { useAuth } from "@/lib/auth-context";
 import { useMesasSelfservice } from "@/hooks/pos/use-mesas-selfservice";
 import { fetchCartaTheme, saveCartaTheme, type CartaTheme } from "@/lib/carta-theme";
-import { usePos } from "@/store/pos-store";
+import { useGarzonaje } from "@/modules/garzonaje/store";
 
 /* ================================================================
  * Autoservicio · el comensal pide desde la carta (garzón opcional)
@@ -15,7 +15,7 @@ import { usePos } from "@/store/pos-store";
  * textos de la carta, cartel físico y qué mesas quedan en autoservicio.
  * ============================================================== */
 export function AutoservicioAdmin() {
-  const { tables, sections, load, loaded } = usePos();
+  const { tables, sections, load, loaded } = useGarzonaje();
   const { session } = useAuth();
   const [theme, setTheme] = useState<CartaTheme | null>(null);
   const [guardando, setGuardando] = useState(false);

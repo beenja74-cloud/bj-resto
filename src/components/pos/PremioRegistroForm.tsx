@@ -7,7 +7,7 @@ import { BusyButton } from "@/components/pos/Loaders";
 import { Field, inputCls } from "@/components/pos/Field";
 import { useAuth } from "@/lib/auth-context";
 import { reviewHref, useCartaTheme } from "@/lib/carta-theme";
-import { usePos } from "@/store/pos-store";
+import { useGarzonaje } from "@/modules/garzonaje/store";
 import { formatCLP } from "@/lib/pos-data";
 import {
   PREMIO_EMOJI,
@@ -35,8 +35,8 @@ const AYUDA: Record<PremioTipo, string> = {
 export function PremioRegistroForm() {
   const { session } = useAuth();
   const theme = useCartaTheme();
-  const sections = usePos((s) => s.sections);
-  const tables = usePos((s) => s.tables);
+  const sections = useGarzonaje((s) => s.sections);
+  const tables = useGarzonaje((s) => s.tables);
   const enlaceResena = reviewHref(theme);
 
   /** Mesas reales del salón agrupadas por sector, con su estado actual. */

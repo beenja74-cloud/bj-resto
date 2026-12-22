@@ -128,4 +128,64 @@ describe("coordinador offline", () => {
     expect(order).toEqual([CMD, B]);
     expect(coordinator.getState().ops).toHaveLength(0);
   });
+
+  it("si persistir falla tras un envío confirmado, cuenta sent y no duplica en memoria", async () => {
+    let persistCalls = 0;
+    const coordinator = createOfflineCoordinator<string>({
+      persist: async () => {
+        persistCalls += 1;
+        // El primer persist (enqueue) OK; el de post-envío rechaza.
+        if (persistCalls > 1) throw new Error("IndexedDB no disponible");
+      },
+      execute: async () => undefined,
+      activeSlug: () => "cafe-centro",
+      isNetworkFailure: () => false,
+      now: () => 1000,
+    });
+    await coordinator.enqueue({
+      commandId: CMD,
+      kind: "rpc",
+      payload: "x",
+      sucursalSlug: "cafe-centro",
+    });
+    const res = await coordinator.drain();
+    expect(res.sent).toBe(1);
+    // El comando sigue en memoria para reintentar con la misma clave
+    // idempotente tras reinicio; el servidor deduplicará por idempotencyKey.
+    expect(coordinator.getState().ops).toHaveLength(1);
+    expect(coordinator.getState().ops[0]?.commandId).toBe(CMD);
+  });
+
+  it("respuesta perdida tras commit: el reintento reutiliza la misma clave idempotente", async () => {
+    const seenKeys: string[] = [];
+    let attempts = 0;
+    let clock = 1000;
+    const coordinator = createOfflineCoordinator<string>({
+      persist: async () => {},
+      execute: async (op) => {
+        attempts += 1;
+        seenKeys.push(op.idempotencyKey ?? op.commandId);
+        if (attempts === 1) throw new Error("NETWORK");
+        return undefined;
+      },
+      activeSlug: () => "cafe-centro",
+      isNetworkFailure: (e) => e instanceof Error && e.message === "NETWORK",
+      now: () => clock,
+      random: () => 0.5,
+    });
+    await coordinator.enqueue({
+      commandId: CMD,
+      kind: "checkout",
+      payload: "x",
+      sucursalSlug: "cafe-centro",
+      idempotencyKey: "cobro-2026-001",
+    });
+    await coordinator.drain();
+    // Forzar vencimiento del backoff para el segundo intento.
+    const op = coordinator.getState().ops[0];
+    expect(op?.blocked).toBe(false);
+    clock = (op?.nextTry ?? 0) + 1;
+    await coordinator.drain();
+    expect(seenKeys).toEqual(["cobro-2026-001", "cobro-2026-001"]);
+  });
 });

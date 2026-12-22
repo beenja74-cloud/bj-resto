@@ -11,7 +11,7 @@ import {
 } from "@/lib/pos-data";
 import { getPosToken, setPosToken } from "@/lib/pos-session";
 import { useAuth } from "@/lib/auth-context";
-import { usePos } from "@/store/pos-store";
+import { useCocina } from "@/modules/cocina/store";
 
 type Station = "todas" | "cocina" | "barra";
 
@@ -69,12 +69,12 @@ function CocinaTvPage() {
   const { estacion } = Route.useSearch();
   const navigate = useNavigate();
   const { session, loading: authLoading } = useAuth();
-  const tickets = usePos((s) => s.tickets);
-  const loadPos = usePos((s) => s.load);
-  const posLoaded = usePos((s) => s.loaded);
-  const posLoading = usePos((s) => s.loading);
-  const posError = usePos((s) => s.error);
-  const subscribeLive = usePos((s) => s.subscribeLive);
+  const tickets = useCocina((s) => s.tickets);
+  const loadPos = useCocina((s) => s.load);
+  const posLoaded = useCocina((s) => s.loaded);
+  const posLoading = useCocina((s) => s.loading);
+  const posError = useCocina((s) => s.error);
+  const subscribeLive = useCocina((s) => s.subscribeLive);
   const [now, setNow] = useState(() => new Date());
   // "revisando" → todavía no sabemos si esta ventana tiene turno.
   const [turno, setTurno] = useState<"revisando" | "con-turno" | "sin-turno">("revisando");

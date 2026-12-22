@@ -33,13 +33,20 @@ export interface OfflineCommand<Payload = unknown> extends OfflineCommandEnvelop
 export interface CoordinatorPorts<Payload = unknown> {
   /** Persiste el snapshot completo. Debe resolver antes de emitir. */
   persist: (ops: OfflineCommand<Payload>[]) => Promise<void>;
-  /** Toma el lease de drenaje. `false` = otra pestaña está drenando. */
-  acquireLease?: () => boolean;
-  releaseLease?: () => void;
+  /**
+   * Toma el lease de drenaje. `false` = otra pestaña está drenando.
+   * Puede ser asíncrono (Web Locks API, ver lease.ts) o síncrono (tests).
+   */
+  acquireLease?: () => boolean | Promise<boolean>;
+  releaseLease?: () => void | Promise<void>;
   /** Ejecuta un comando contra el servidor (adaptador del motor). */
   execute: (op: OfflineCommand<Payload>) => Promise<unknown>;
-  /** Scope activo validado en servidor (slug). */
-  activeSlug: () => string | null;
+  /**
+   * Scope activo validado en servidor (slug). Puede resolverlo en cada
+   * drenaje (RPC pos_scope_operativo); jamás se acepta un slug del
+   * navegador como autorización.
+   */
+  activeSlug: () => string | null | Promise<string | null>;
   isNetworkFailure: (error: unknown) => boolean;
   now?: () => number;
   random?: () => number;
@@ -140,7 +147,7 @@ export function createOfflineCoordinator<Payload = unknown>(ports: CoordinatorPo
      */
     async drain(): Promise<{ sent: number }> {
       if (draining) return { sent: 0 };
-      if (ports.acquireLease && !ports.acquireLease()) return { sent: 0 };
+      if (ports.acquireLease && !(await ports.acquireLease())) return { sent: 0 };
       draining = true;
       state = { ...state, syncing: true };
       emit();
@@ -148,7 +155,7 @@ export function createOfflineCoordinator<Payload = unknown>(ports: CoordinatorPo
       try {
         const due = state.ops.filter((o) => !o.blocked && o.nextTry <= now());
         for (const op of due) {
-          if (op.sucursalSlug !== ports.activeSlug()) {
+          if (op.sucursalSlug !== (await ports.activeSlug())) {
             const blocked: OfflineCommand<Payload> = {
               ...op,
               blocked: true,
@@ -162,11 +169,26 @@ export function createOfflineCoordinator<Payload = unknown>(ports: CoordinatorPo
           }
           try {
             await ports.execute(op);
-            sent += 1;
             const next = state.ops.filter((o) => o.commandId !== op.commandId);
-            await ports.persist(next);
+            try {
+              await ports.persist(next);
+            } catch (persistError) {
+              // El servidor ya confirmó el comando: se cuenta como enviado
+              // aunque la persistencia local falle. Al reiniciar se reenviará
+              // con la misma clave idempotente y el servidor lo deduplicará.
+              sent += 1;
+              throw persistError;
+            }
+            sent += 1;
             setOps(next);
           } catch (e) {
+            if (state.ops.some((o) => o.commandId === op.commandId) && sent > 0) {
+              // Fallo de persistencia tras un envío confirmado (catch interno
+              // de arriba ya contó `sent`): se detiene el drenaje sin marcar
+              // nada más. El comando queda en memoria; al reiniciar se
+              // reenviará con su clave idempotente y el servidor lo deducirá.
+              break;
+            }
             const message = e instanceof Error ? e.message : "Error desconocido";
             const network = ports.isNetworkFailure(e);
             const failed: OfflineCommand<Payload> = {
@@ -184,7 +206,7 @@ export function createOfflineCoordinator<Payload = unknown>(ports: CoordinatorPo
         }
       } finally {
         draining = false;
-        ports.releaseLease?.();
+        await ports.releaseLease?.();
         state = { ...state, syncing: false, lastSyncAt: sent > 0 ? now() : state.lastSyncAt };
         emit();
         if (sent > 0) ports.onSynced?.();

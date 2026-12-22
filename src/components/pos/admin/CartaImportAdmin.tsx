@@ -5,7 +5,7 @@ import { Download, FileJson, Trash2, Upload } from "lucide-react";
 import { BusyButton } from "@/components/pos/Loaders";
 import { supabase } from "@/integrations/supabase/client";
 import { getPosToken } from "@/lib/pos-session";
-import { usePos } from "@/store/pos-store";
+import { useCarta } from "@/modules/carta/store";
 
 const EJEMPLO = `{
   "categories": [
@@ -47,7 +47,7 @@ function mensajeError(msg: string): string {
  * de la base (archivo 27), que validan el turno antes de tocar nada.
  */
 export function CartaImportAdmin() {
-  const { menu, categories, load } = usePos();
+  const { menu, categories, load } = useCarta();
   const [texto, setTexto] = useState("");
   const [modo, setModo] = useState<"reemplazar" | "agregar">("reemplazar");
   const [confirmar, setConfirmar] = useState("");

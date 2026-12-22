@@ -18,7 +18,7 @@ import {
 import { getPosSession } from "@/lib/pos-session";
 import { liberarPendientes } from "@/lib/autoservicio";
 
-import { usePos } from "@/store/pos-store";
+import { useCocina } from "@/modules/cocina/store";
 
 /**
  * La TV se abre en ventana nueva y las comandas exigen el token del turno.
@@ -70,7 +70,7 @@ function badgeClass(ticket: KitchenTicket) {
 }
 
 function CocinaPage() {
-  const { tickets, setTicketStatus, setTicketPriority } = usePos();
+  const { tickets, setTicketStatus, setTicketPriority } = useCocina();
   const [station, setStation] = useState<"todas" | "cocina" | "barra">("todas");
   const [onlyAlerts, setOnlyAlerts] = useState(false);
 

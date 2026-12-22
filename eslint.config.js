@@ -63,8 +63,155 @@ export default tseslint.config(
     },
   },
   {
-    // Fronteras de motores (PLAN-ESCALAMIENTO-MODULAR Fase 1): domain/application
-    // no importa infraestructura; UI de un motor no importa internals de otro.
+    files: ["src/modules/garzonaje/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/modules/pedidos/**",
+                "@/modules/cocina/**",
+                "@/modules/carta/**",
+                "@/modules/caja/**",
+              ],
+              message:
+                "Un motor no importa internals de otro; coordina por fachadas/eventos tipados.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Fase 1 endurecida: UI (components/routes/modules/ui) nunca importa
+    // módulos server-only (`*.server.*`, cliente service-role). La
+    // autorización y los datos sensibles se resuelven en servidor.
+    files: [
+      "src/components/**/*.{ts,tsx}",
+      "src/routes/**/*.{ts,tsx}",
+      "src/modules/**/ui/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@/integrations/supabase/client.server",
+              message: "UI no importa el cliente Supabase server-only (service-role).",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@/integrations/supabase/client.server", "**/*.server", "**/*.server.*"],
+              message: "UI no importa módulos `*.server.*`; usa RPCs/fachadas públicas.",
+            },
+            {
+              group: ["@/lib/*.server", "@/lib/**/*.server"],
+              message: "UI no importa `*.server.*` de lib; la lógica sensible vive en servidor.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Fase 1 endurecida: cada motor (pedidos/cocina/carta/caja) no importa
+    // internals de otro motor. Garzonaje ya estaba cubierto arriba; se
+    // generaliza para que la regla no dependa de un solo motor.
+    files: ["src/modules/pedidos/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/modules/garzonaje/**",
+                "@/modules/cocina/**",
+                "@/modules/carta/**",
+                "@/modules/caja/**",
+              ],
+              message:
+                "Pedidos no importa internals de otro motor; coordina por fachadas/eventos tipados.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/modules/cocina/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/modules/garzonaje/**",
+                "@/modules/pedidos/**",
+                "@/modules/carta/**",
+                "@/modules/caja/**",
+              ],
+              message:
+                "Cocina no importa internals de otro motor; coordina por fachadas/eventos tipados.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/modules/carta/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/modules/garzonaje/**",
+                "@/modules/pedidos/**",
+                "@/modules/cocina/**",
+                "@/modules/caja/**",
+              ],
+              message:
+                "Carta no importa internals de otro motor; coordina por fachadas/eventos tipados.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/modules/caja/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/modules/garzonaje/**",
+                "@/modules/pedidos/**",
+                "@/modules/cocina/**",
+                "@/modules/carta/**",
+              ],
+              message:
+                "Caja no importa internals de otro motor; coordina por fachadas/eventos tipados.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Último bloque a propósito: en flat config el último `no-restricted-imports`
+    // gana para un archivo, así que domain/application (la frontera más
+    // estricta) debe quedar después de las reglas por motor.
     files: ["src/modules/**/domain/**/*.{ts,tsx}", "src/modules/**/application/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
@@ -94,27 +241,9 @@ export default tseslint.config(
               group: ["@/integrations/supabase/*"],
               message: "domain/application no importa clientes Supabase.",
             },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: ["src/modules/garzonaje/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
             {
-              group: [
-                "@/modules/pedidos/**",
-                "@/modules/cocina/**",
-                "@/modules/carta/**",
-                "@/modules/caja/**",
-              ],
-              message:
-                "Un motor no importa internals de otro; coordina por fachadas/eventos tipados.",
+              group: ["**/*.server", "**/*.server.*"],
+              message: "domain/application no importa módulos `*.server.*`.",
             },
           ],
         },
