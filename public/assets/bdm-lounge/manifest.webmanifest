@@ -10,7 +10,7 @@
   "theme_color": "#120d12",
   "icons": [
     {
-      "src": "/assets/bdm-lounge/bdm-lounge-logo.png",
+      "src": "/assets/bdm-lounge/bdm-lounge-logo.webp",
       "sizes": "800x800",
       "type": "image/png",
       "purpose": "any maskable"

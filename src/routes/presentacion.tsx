@@ -961,6 +961,8 @@ const slideLabels = [
   "Portada",
   "El producto",
   "Ingreso de turno",
+  "Finanzas",
+  "Vista de garzón",
   "Tu marca",
   "Cómo funciona",
   "Preguntas frecuentes",
@@ -1202,7 +1204,7 @@ export function PresentacionPage() {
           <span className="rounded-full bg-lime px-2 py-1 text-ink">RUT + PIN</span>
         </div>
         <img
-          src="/assets/product/ingreso-turno.png"
+          src="/assets/product/ingreso-turno.webp"
           alt="Pantalla real de BJresto para ingresar al turno con RUT y PIN"
           loading="lazy"
           decoding="async"
@@ -1217,7 +1219,136 @@ export function PresentacionPage() {
       </figure>
     </div>,
 
-    // 4 · Tu marca
+    // 4 · Finanzas de la sucursal
+    <div
+      key="finanzas"
+      className="mx-auto grid w-full max-w-6xl items-center gap-7 lg:grid-cols-[0.8fr_1.2fr]"
+    >
+      <div>
+        <h2 className="max-w-xl font-display text-3xl font-bold leading-[1.02] sm:text-4xl lg:text-[2.6rem]">
+          Vender más sirve cuando entiendes cuánto queda.
+        </h2>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink/65 sm:text-base">
+          Finanzas de la sucursal reúne ventas, IVA, propinas, costos, comisiones, margen y utilidad
+          estimada para que el cierre deje de depender de planillas desconectadas.
+        </p>
+        <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+          {[
+            {
+              icon: BarChart3,
+              title: "Ventas y margen",
+              text: "Compara el rendimiento por periodo, producto, mesa y garzón.",
+            },
+            {
+              icon: ReceiptText,
+              title: "Costos reales",
+              text: "Ordena mercadería, gastos, comisiones y costos fijos.",
+            },
+            {
+              icon: Check,
+              title: "Utilidad estimada",
+              text: "Convierte la venta diaria en una señal clara para decidir.",
+            },
+            {
+              icon: LockKeyhole,
+              title: "Contexto por sucursal",
+              text: "Cada número mantiene el local y el periodo que estás revisando.",
+            },
+          ].map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-xl border-2 border-ink/15 bg-card p-3">
+              <Icon className="size-5 text-coral" aria-hidden />
+              <h3 className="mt-3 font-display text-sm font-bold">{title}</h3>
+              <p className="mt-1 text-[11px] leading-relaxed text-ink/60">{text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <figure className="mx-auto w-full rounded-2xl border-2 border-ink bg-card p-2 shadow-[5px_5px_0_0_var(--color-ink)] sm:p-3">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-ink/10 px-2 pb-2 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/50">
+          <span>Producto real · finanzas de la sucursal</span>
+          <span className="rounded-full bg-butter px-2 py-1 text-ink">BDM Lounge</span>
+        </div>
+        <img
+          src="/assets/product/finanzas-sucursal.webp"
+          alt="Pantalla real de BJresto con ventas, márgenes, costos y utilidad de una sucursal"
+          loading="lazy"
+          decoding="async"
+          width={2048}
+          height={1107}
+          className="mt-3 aspect-[2048/1107] w-full rounded-xl border-2 border-ink/10 object-cover object-top"
+        />
+        <figcaption className="px-2 pt-2 text-[10px] font-semibold leading-relaxed text-ink/55">
+          Una vista para conversar con datos: cuánto vendiste, cuánto costó operar y cuál es la
+          utilidad estimada del periodo.
+        </figcaption>
+      </figure>
+    </div>,
+
+    // 5 · Vista de garzón
+    <div
+      key="garzon"
+      className="mx-auto grid w-full max-w-6xl items-center gap-7 lg:grid-cols-[0.8fr_1.2fr]"
+    >
+      <div>
+        <h2 className="max-w-xl font-display text-3xl font-bold leading-[1.02] sm:text-4xl lg:text-[2.6rem]">
+          El garzón ve sus mesas, no una maraña de mensajes.
+        </h2>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink/65 sm:text-base">
+          La vista de garzón concentra mapa de mesas, estados, comensales, productos y cobro en el
+          mismo lugar. Cada persona sabe qué atender y el encargado conserva el control del turno.
+        </p>
+        <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+          {[
+            {
+              icon: Utensils,
+              title: "Mapa en tiempo real",
+              text: "Mesas libres, ocupadas, por cobrar y pedidos en curso sin perder contexto.",
+            },
+            {
+              icon: Users,
+              title: "Equipo visible",
+              text: "Asignaciones claras para repartir mesas y saber quién está a cargo.",
+            },
+            {
+              icon: ReceiptText,
+              title: "Cobro desde la mesa",
+              text: "El ticket, los comensales y la cuenta quedan disponibles en la misma vista.",
+            },
+            {
+              icon: Check,
+              title: "Menos cruces",
+              text: "El estado de cada pedido acompaña al equipo hasta la entrega y el cierre.",
+            },
+          ].map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-xl border-2 border-ink/15 bg-card p-3">
+              <Icon className="size-5 text-coral" aria-hidden />
+              <h3 className="mt-3 font-display text-sm font-bold">{title}</h3>
+              <p className="mt-1 text-[11px] leading-relaxed text-ink/60">{text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <figure className="mx-auto w-full rounded-2xl border-2 border-ink bg-card p-2 shadow-[5px_5px_0_0_var(--color-ink)] sm:p-3">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-ink/10 px-2 pb-2 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/50">
+          <span>Producto real · mapa de mesas</span>
+          <span className="rounded-full bg-lime px-2 py-1 text-ink">Vista garzón</span>
+        </div>
+        <img
+          src="/assets/product/garzon-mapa-mesas.webp"
+          alt="Vista real de garzón en BJresto con mapa de mesas, estados y cuenta activa"
+          loading="lazy"
+          decoding="async"
+          width={2048}
+          height={1064}
+          className="mt-3 aspect-[2048/1064] w-full rounded-xl border-2 border-ink/10 object-cover object-top"
+        />
+        <figcaption className="px-2 pt-2 text-[10px] font-semibold leading-relaxed text-ink/55">
+          La operación del salón en una sola mirada, desde repartir mesas hasta cobrar la cuenta.
+        </figcaption>
+      </figure>
+    </div>,
+
+    // 6 · Tu marca
     <div
       key="marca"
       className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[0.85fr_1.15fr]"
@@ -1262,7 +1393,7 @@ export function PresentacionPage() {
       <BrandScreen />
     </div>,
 
-    // 5 · Cómo funciona
+    // 7 · Cómo funciona
     <div key="flujo" className="mx-auto w-full max-w-6xl">
       <SlideHeading
         eyebrow="Flujo E2E · una misma sucursal"
@@ -1294,12 +1425,12 @@ export function PresentacionPage() {
       </div>
     </div>,
 
-    // 6 · FAQ comercial y SEO
+    // 8 · FAQ comercial y SEO
     <div key="faq" className="mx-auto w-full max-w-6xl">
       <ProductFaq />
     </div>,
 
-    // 7 · La diferencia
+    // 9 · La diferencia
     <div key="diferencia" className="mx-auto w-full max-w-6xl">
       <SlideHeading
         dark
@@ -1337,7 +1468,7 @@ export function PresentacionPage() {
       </div>
     </div>,
 
-    // 8 · Siguiente paso
+    // 10 · Siguiente paso
     <div key="cta" className="mx-auto w-full max-w-4xl">
       <div>
         <div className="mb-6 grid grid-cols-[1.25fr_0.75fr] gap-2">
@@ -1386,7 +1517,7 @@ export function PresentacionPage() {
     </div>,
   ];
 
-  const darkSlide = index === 6;
+  const darkSlide = index === 8;
 
   return (
     <>

@@ -3,35 +3,35 @@
     "kind": "cover",
     "name": "bdm-lounge-cover",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/bff0307b6623a13422bb04f6143e6f8a.jpg",
-    "local_path": "/public/assets/bdm-lounge/bdm-lounge-cover.jpg",
+    "local_path": "/public/assets/bdm-lounge/bdm-lounge-cover.webp",
     "text": null
   },
   {
     "kind": "hero",
     "name": "bdm-lounge-hero",
     "source_url": "https://drive.google.com/file/d/1PfmOoVSBVCoT-Se2XoTDs3HlFBeGiwem/view?pli=1",
-    "local_path": "/public/assets/bdm-lounge/bdm-lounge-hero.jpg",
+    "local_path": "/public/assets/bdm-lounge/bdm-lounge-hero.webp",
     "text": "Bar · Dining · Moments · Los Ángeles"
   },
   {
     "kind": "club",
     "name": "bdm-lounge-club",
     "source_url": "https://drive.google.com/file/d/1Kfz_92ZPAxK6KnMdNLnJwE_1fJIqBsTQ/view",
-    "local_path": "/public/assets/bdm-lounge/bdm-lounge-club.jpg",
+    "local_path": "/public/assets/bdm-lounge/bdm-lounge-club.webp",
     "text": "Un lugar para quedarse · Terraza · Barra · Segundo piso"
   },
   {
     "kind": "beverages",
     "name": "bdm-lounge-bebestibles",
     "source_url": "https://drive.google.com/file/d/1I_Y4fsH-jEnw_q0G7hgjGG8edMh01Pp0/view",
-    "local_path": "/public/assets/bdm-lounge/bdm-lounge-bebestibles.jpg",
+    "local_path": "/public/assets/bdm-lounge/bdm-lounge-bebestibles.webp",
     "text": "Tragos con oficio · Happy Hour 2x$9.000"
   },
   {
     "kind": "product",
     "name": "product-3d504a6e59e06f54c9e23e8b3838ceb1",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/3d504a6e59e06f54c9e23e8b3838ceb1.jpeg",
-    "local_path": "/public/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.jpeg",
+    "local_path": "/public/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.webp",
     "text": "BDM Sour 2x 2x9000 $9.000",
     "product_name": "BDM Sour 2x",
     "category_id": "VAB.020"
@@ -40,7 +40,7 @@
     "kind": "product",
     "name": "product-93b64132ef37c782b9f0c08c00992d78",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/93b64132ef37c782b9f0c08c00992d78.jpeg",
-    "local_path": "/public/assets/bdm-lounge/product-93b64132ef37c782b9f0c08c00992d78.jpeg",
+    "local_path": "/public/assets/bdm-lounge/product-93b64132ef37c782b9f0c08c00992d78.webp",
     "text": "Maqui Sour Afrutado, Sedoso, Citrico °PISCO-LIMÓN-GOMA-SYRUP DE MAQUI° $6.000",
     "product_name": "Maqui Sour",
     "category_id": "VAB.010"
@@ -49,7 +49,7 @@
     "kind": "product",
     "name": "product-41f8141e47a0f5f8ac1571db3e9cce91",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/41f8141e47a0f5f8ac1571db3e9cce91.jpeg",
-    "local_path": "/public/assets/bdm-lounge/product-41f8141e47a0f5f8ac1571db3e9cce91.jpeg",
+    "local_path": "/public/assets/bdm-lounge/product-41f8141e47a0f5f8ac1571db3e9cce91.webp",
     "text": "Mule Patagonico Herbal, Afrutado, Cítrico °GIN -LIMÓN-GINGER BEER-SYRUP DE MAQUI° $8.000",
     "product_name": "Mule Patagonico",
     "category_id": "VAB.010"
@@ -58,7 +58,7 @@
     "kind": "product",
     "name": "product-a3c8bd0f0e02b0bc6ffc1664ceb42258",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/a3c8bd0f0e02b0bc6ffc1664ceb42258.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-a3c8bd0f0e02b0bc6ffc1664ceb42258.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-a3c8bd0f0e02b0bc6ffc1664ceb42258.webp",
     "text": "Ramazzotti Sprtiz Herbal, Dulce, Delicado °RAMAZZOTTI-ESPUMANTE BRUT-SODA° $6.500",
     "product_name": "Ramazzotti Sprtiz",
     "category_id": "VAB.060"
@@ -67,7 +67,7 @@
     "kind": "product",
     "name": "product-ff7b391d55cafc934d11bc1fa1665f54",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/ff7b391d55cafc934d11bc1fa1665f54.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-ff7b391d55cafc934d11bc1fa1665f54.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-ff7b391d55cafc934d11bc1fa1665f54.webp",
     "text": "Mistral 35º Aroma y sabor a notas de frutos secos, vainilla y hojas de té. Incluye bebida lata 220cc. $5.000",
     "product_name": "Mistral 35º",
     "category_id": "VAB.110"
@@ -76,7 +76,7 @@
     "kind": "product",
     "name": "product-e457ea88cbdb2b9d6dd856b9fe1d123c",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/e457ea88cbdb2b9d6dd856b9fe1d123c.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-e457ea88cbdb2b9d6dd856b9fe1d123c.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-e457ea88cbdb2b9d6dd856b9fe1d123c.webp",
     "text": "Sangria Frutal, Fresca, Aromática °VINO TINTO-SYRUP DE CANELA-JUGO DE NARANJA-FRUTA DE TEMPORADA° $6.500",
     "product_name": "Sangria",
     "category_id": "VAB.030"
@@ -85,7 +85,7 @@
     "kind": "product",
     "name": "product-f2c4b90252a9dd6fda3982da1b07255e",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/f2c4b90252a9dd6fda3982da1b07255e.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-f2c4b90252a9dd6fda3982da1b07255e.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-f2c4b90252a9dd6fda3982da1b07255e.webp",
     "text": "Mojito Cubano Herbal, Cítrico, Fresco °RON-LIMÓN-GOMA-SODA° $6.000",
     "product_name": "Mojito Cubano",
     "category_id": "VAB.040"
@@ -94,7 +94,7 @@
     "kind": "product",
     "name": "product-8db97a60a80fb0515ed54f66bfd33308",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/8db97a60a80fb0515ed54f66bfd33308.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-8db97a60a80fb0515ed54f66bfd33308.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-8db97a60a80fb0515ed54f66bfd33308.webp",
     "text": "Schop Austral Calafate Austral calafaten 500cc $4.800",
     "product_name": "Schop Austral Calafate",
     "category_id": "VAB.090"
@@ -103,7 +103,7 @@
     "kind": "product",
     "name": "product-470a04ca01de532f764ca4a3902a6af8",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/470a04ca01de532f764ca4a3902a6af8.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-470a04ca01de532f764ca4a3902a6af8.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-470a04ca01de532f764ca4a3902a6af8.webp",
     "text": "Negroni Amargo, Intenso, Equilibrado. °GIN-CAMPARI-VERMOUTH ROSO° $6.500",
     "product_name": "Negroni",
     "category_id": "VAB.030"
@@ -112,7 +112,7 @@
     "kind": "product",
     "name": "product-8e598c101ac1493017918c98ddf1a8b8",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/8e598c101ac1493017918c98ddf1a8b8.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-8e598c101ac1493017918c98ddf1a8b8.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-8e598c101ac1493017918c98ddf1a8b8.webp",
     "text": "Tequila Margarita Vibrante, Cítrico, Equilibrado °TEQUILA-TRIPLE SEC-LIMÓN-GOMA° $6.800",
     "product_name": "Tequila Margarita",
     "category_id": "VAB.030"
@@ -121,7 +121,7 @@
     "kind": "product",
     "name": "product-5f5a6d81d4d441a3d54e5fc4fd5fb693",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/5f5a6d81d4d441a3d54e5fc4fd5fb693.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-5f5a6d81d4d441a3d54e5fc4fd5fb693.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-5f5a6d81d4d441a3d54e5fc4fd5fb693.webp",
     "text": "Blue Margarita Citrico, Dulce, Vibrante °TEQUILA-BLUE CURACAO-LIMÓN-GOMA°° $6.800",
     "product_name": "Blue Margarita",
     "category_id": "VAB.030"
@@ -130,7 +130,7 @@
     "kind": "product",
     "name": "product-ba0c31b7e574d61a8a86defb73cb3f90",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/ba0c31b7e574d61a8a86defb73cb3f90.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-ba0c31b7e574d61a8a86defb73cb3f90.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-ba0c31b7e574d61a8a86defb73cb3f90.webp",
     "text": "Tequila Sunrise Dulce, Frutal, Aromático °TEQUILA-JUGO DE NARANJA-GRANADINA° $6.800",
     "product_name": "Tequila Sunrise",
     "category_id": "VAB.030"
@@ -139,7 +139,7 @@
     "kind": "product",
     "name": "product-064e0bcc56d1c7e5a4b0cd47e65b109f",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/064e0bcc56d1c7e5a4b0cd47e65b109f.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-064e0bcc56d1c7e5a4b0cd47e65b109f.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-064e0bcc56d1c7e5a4b0cd47e65b109f.webp",
     "text": "Laguna Azul Cítrico, Equilibrado, Refrescante °VODKA-BLUE CURACAO-LIMÓN-GOMA° $6.300",
     "product_name": "Laguna Azul",
     "category_id": "VAB.030"
@@ -148,7 +148,7 @@
     "kind": "product",
     "name": "product-73713b39e661bf454d59d47e9e85574e",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/73713b39e661bf454d59d47e9e85574e.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-73713b39e661bf454d59d47e9e85574e.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-73713b39e661bf454d59d47e9e85574e.webp",
     "text": "Caipirinha Dulce, Cítrica , Refrescante °LIMÓN SUTÍL-GOMA-CHACHAZA° $5.500",
     "product_name": "Caipirinha",
     "category_id": "VAB.030"
@@ -157,7 +157,7 @@
     "kind": "product",
     "name": "product-c3fe6ecff1e243508011860a8ba9a38e",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/c3fe6ecff1e243508011860a8ba9a38e.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-c3fe6ecff1e243508011860a8ba9a38e.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-c3fe6ecff1e243508011860a8ba9a38e.webp",
     "text": "Rusty Nail Intenso, especiado, Robuto °WHISKY-DRAMBUIE° $7.800",
     "product_name": "Rusty Nail",
     "category_id": "VAB.030"
@@ -166,7 +166,7 @@
     "kind": "product",
     "name": "product-42d249f029bf15c7ba3ebb3e79d829c2",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/42d249f029bf15c7ba3ebb3e79d829c2.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-42d249f029bf15c7ba3ebb3e79d829c2.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-42d249f029bf15c7ba3ebb3e79d829c2.webp",
     "text": "Long Island Iced Tea Potente, Complejo, Equilibrado °GIN-RON-VODKA-TEQULA-TRIPLE SEC-LIMÓN-COCA COLA° $7.800",
     "product_name": "Long Island Iced Tea",
     "category_id": "VAB.030"
@@ -175,7 +175,7 @@
     "kind": "product",
     "name": "product-5c5bf913112ae6bb7adce7a945135357",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/5c5bf913112ae6bb7adce7a945135357.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-5c5bf913112ae6bb7adce7a945135357.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-5c5bf913112ae6bb7adce7a945135357.webp",
     "text": "Bramble Frutal, Cítrico, Elegante °CHAMBORD-GIN-LIMÓN° $7.000",
     "product_name": "Bramble",
     "category_id": "VAB.030"
@@ -184,7 +184,7 @@
     "kind": "product",
     "name": "product-ed9208e17b98e137e7bbcc76e31993e1",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/ed9208e17b98e137e7bbcc76e31993e1.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-ed9208e17b98e137e7bbcc76e31993e1.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-ed9208e17b98e137e7bbcc76e31993e1.webp",
     "text": "Martini Seco, Limpio, Sutil °VODKA -VERMOUTH BIANCO° $6.800",
     "product_name": "Martini",
     "category_id": "VAB.030"
@@ -193,7 +193,7 @@
     "kind": "product",
     "name": "product-fe9fba23705cf3a116bcf6718c84916f",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/fe9fba23705cf3a116bcf6718c84916f.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-fe9fba23705cf3a116bcf6718c84916f.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-fe9fba23705cf3a116bcf6718c84916f.webp",
     "text": "Dry Martini Extra seco , Puro, Elegante °GIN-VERMOUTH DRY° $7.000",
     "product_name": "Dry Martini",
     "category_id": "VAB.030"
@@ -202,7 +202,7 @@
     "kind": "product",
     "name": "product-e5ca4f31708e3e94395e03d2f1611ba6",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/e5ca4f31708e3e94395e03d2f1611ba6.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-e5ca4f31708e3e94395e03d2f1611ba6.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-e5ca4f31708e3e94395e03d2f1611ba6.webp",
     "text": "French Martini Frutal, Sedoso, Delicado °VODKA-CHAMBORD-JUGO DE PIÑA° $6.400",
     "product_name": "French Martini",
     "category_id": "VAB.030"
@@ -211,7 +211,7 @@
     "kind": "product",
     "name": "product-9fa70414e1f369f92f7126d6786c645e",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/9fa70414e1f369f92f7126d6786c645e.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-9fa70414e1f369f92f7126d6786c645e.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-9fa70414e1f369f92f7126d6786c645e.webp",
     "text": "Ruso Negro Intenso , Amargo, Profundo °VODKA-KAHLUA° $7.000",
     "product_name": "Ruso Negro",
     "category_id": "VAB.030"
@@ -220,7 +220,7 @@
     "kind": "product",
     "name": "product-e5c868b983850101c5a089082703f3ff",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/e5c868b983850101c5a089082703f3ff.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-e5c868b983850101c5a089082703f3ff.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-e5c868b983850101c5a089082703f3ff.webp",
     "text": "Daiquiri Cítrico, Refrescante, Equilibrado °RON-LIMÓN-GOMA° $6.800",
     "product_name": "Daiquiri",
     "category_id": "VAB.030"
@@ -229,7 +229,7 @@
     "kind": "product",
     "name": "product-7ef87d2625203969e68d7cc9c00f07c9",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/7ef87d2625203969e68d7cc9c00f07c9.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-7ef87d2625203969e68d7cc9c00f07c9.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-7ef87d2625203969e68d7cc9c00f07c9.webp",
     "text": "Tom Collins Ligero, Refrescante, Delicado °GIN-LIMÓN-GOMA-SODA° $6.000",
     "product_name": "Tom Collins",
     "category_id": "VAB.030"
@@ -238,7 +238,7 @@
     "kind": "product",
     "name": "product-cf6db24aafa4406d303068894fe1a864",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/cf6db24aafa4406d303068894fe1a864.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-cf6db24aafa4406d303068894fe1a864.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-cf6db24aafa4406d303068894fe1a864.webp",
     "text": "John Collins Equilibrado, Refrescante, Robusto °WHISKY-LIMÓN-GOMA-SODA° $6.300",
     "product_name": "John Collins",
     "category_id": "VAB.030"
@@ -247,7 +247,7 @@
     "kind": "product",
     "name": "product-7e2809afe8498bee919845e01d847e8b",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/7e2809afe8498bee919845e01d847e8b.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-7e2809afe8498bee919845e01d847e8b.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-7e2809afe8498bee919845e01d847e8b.webp",
     "text": "Old Fashioned Intenso, Estructurado, Profundo °WHISKY-ANGOSTURA BITTER-AZUCAR° $6.000",
     "product_name": "Old Fashioned",
     "category_id": "VAB.030"
@@ -256,7 +256,7 @@
     "kind": "product",
     "name": "product-266284f5f52b9e37c444886cff34c9f3",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/266284f5f52b9e37c444886cff34c9f3.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-266284f5f52b9e37c444886cff34c9f3.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-266284f5f52b9e37c444886cff34c9f3.webp",
     "text": "Manhattan Seco, Elegante, Complejo °BOURBON-VERMOUTH ROSSO-ANGOSTURA BITTER° $5.800",
     "product_name": "Manhattan",
     "category_id": "VAB.030"
@@ -265,7 +265,7 @@
     "kind": "product",
     "name": "product-885ed5a6edb050d21940d82b18eee887",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/885ed5a6edb050d21940d82b18eee887.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-885ed5a6edb050d21940d82b18eee887.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-885ed5a6edb050d21940d82b18eee887.webp",
     "text": "Godfather Robusto, Cálido, Amaderado °WHISKY-DISARONNO° $6.300",
     "product_name": "Godfather",
     "category_id": "VAB.030"
@@ -274,7 +274,7 @@
     "kind": "product",
     "name": "product-e75bcbe27c75fc1a4b914004807ff76e",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/e75bcbe27c75fc1a4b914004807ff76e.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-e75bcbe27c75fc1a4b914004807ff76e.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-e75bcbe27c75fc1a4b914004807ff76e.webp",
     "text": "Godmother Suave, Aromático, Equilibrado °VODKA-DISARONNO° $6.000",
     "product_name": "Godmother",
     "category_id": "VAB.030"
@@ -283,7 +283,7 @@
     "kind": "product",
     "name": "product-70d7b6f68ac5f891c3d49a321e1a268d",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/70d7b6f68ac5f891c3d49a321e1a268d.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-70d7b6f68ac5f891c3d49a321e1a268d.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-70d7b6f68ac5f891c3d49a321e1a268d.webp",
     "text": "Clover Club Frutal, Sedoso, Delicado °GIN-SYRUP DE FRAMBUESA-LIMÓN $6.000",
     "product_name": "Clover Club",
     "category_id": "VAB.030"
@@ -292,7 +292,7 @@
     "kind": "product",
     "name": "product-e60cb4465117684fca6940f901ae30a4",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/e60cb4465117684fca6940f901ae30a4.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-e60cb4465117684fca6940f901ae30a4.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-e60cb4465117684fca6940f901ae30a4.webp",
     "text": "Mojito Polaco Herbal, Cálido, Suave °VODKA-LIMÓN-GOMA-SODA° $6.300",
     "product_name": "Mojito Polaco",
     "category_id": "VAB.040"
@@ -301,7 +301,7 @@
     "kind": "product",
     "name": "product-5f3b617b41144fb3cd041add16b2e65b",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/5f3b617b41144fb3cd041add16b2e65b.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-5f3b617b41144fb3cd041add16b2e65b.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-5f3b617b41144fb3cd041add16b2e65b.webp",
     "text": "Mojito Escoces Intenso, Herbal, Seco °WHISKY-LIMÓN-GOMA-SODA° $6.500",
     "product_name": "Mojito Escoces",
     "category_id": "VAB.040"
@@ -310,7 +310,7 @@
     "kind": "product",
     "name": "product-503acdaf16cdb1a31cb18cfd6ed0faab",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/503acdaf16cdb1a31cb18cfd6ed0faab.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-503acdaf16cdb1a31cb18cfd6ed0faab.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-503acdaf16cdb1a31cb18cfd6ed0faab.webp",
     "text": "Mojito Irlandes Fresco, Herbal, Equilibrado °WHISKEY IRLANDÉS-LIMÓN-GOMA-SODA° $6.500",
     "product_name": "Mojito Irlandes",
     "category_id": "VAB.040"
@@ -319,7 +319,7 @@
     "kind": "product",
     "name": "product-d4f3ec6ef8838584f4629e339fda5fd4",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/d4f3ec6ef8838584f4629e339fda5fd4.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-d4f3ec6ef8838584f4629e339fda5fd4.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-d4f3ec6ef8838584f4629e339fda5fd4.webp",
     "text": "Mojito Redbull Vibrante, Dulce, Refrescante °RON-LIMÓN-GOMA-RED BULL° $7.500",
     "product_name": "Mojito Redbull",
     "category_id": "VAB.040"
@@ -328,7 +328,7 @@
     "kind": "product",
     "name": "product-9ace4ca9b591d50a45438b97944208b7",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/9ace4ca9b591d50a45438b97944208b7.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-9ace4ca9b591d50a45438b97944208b7.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-9ace4ca9b591d50a45438b97944208b7.webp",
     "text": "Mojito Corona (Beer) Refrescante, Herbal, equilibrado °RON-LIMÓN-GOMA-CERVEZA CORONA° $8.000",
     "product_name": "Mojito Corona (Beer)",
     "category_id": "VAB.040"
@@ -337,7 +337,7 @@
     "kind": "product",
     "name": "product-c914339cccd8cc7edabe3822aad79049",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/c914339cccd8cc7edabe3822aad79049.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-c914339cccd8cc7edabe3822aad79049.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-c914339cccd8cc7edabe3822aad79049.webp",
     "text": "Mojito Jagger Herbal, Intenso, Especiado °JAGERMEIFTER-LIMÓN-MENTA-GOMA-SODA° $7.000",
     "product_name": "Mojito Jagger",
     "category_id": "VAB.040"
@@ -346,7 +346,7 @@
     "kind": "product",
     "name": "product-e0c68c9b54c680d35baf9405c83f7bab",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/e0c68c9b54c680d35baf9405c83f7bab.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-e0c68c9b54c680d35baf9405c83f7bab.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-e0c68c9b54c680d35baf9405c83f7bab.webp",
     "text": "Mojito Ramazzotti Herbal, Dulce, Aromático °RAMAZZOTTI-LIMÓN-MENTA-GOMA-SODA° $6.700",
     "product_name": "Mojito Ramazzotti",
     "category_id": "VAB.040"
@@ -355,7 +355,7 @@
     "kind": "product",
     "name": "product-0f09f224e777d48b9cd0119753cca5b4",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/0f09f224e777d48b9cd0119753cca5b4.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-0f09f224e777d48b9cd0119753cca5b4.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-0f09f224e777d48b9cd0119753cca5b4.webp",
     "text": "Mojito Royale (Espumante) Fresco, Cítrico, Delicado °RON-LIMÓN-MENTA-GOMA-ESPUMANTE BRUT° $6.500",
     "product_name": "Mojito Royale (Espumante)",
     "category_id": "VAB.040"
@@ -364,7 +364,7 @@
     "kind": "product",
     "name": "product-44d1eab1a0c8aae6dc08a26dd432ba75",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/44d1eab1a0c8aae6dc08a26dd432ba75.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-44d1eab1a0c8aae6dc08a26dd432ba75.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-44d1eab1a0c8aae6dc08a26dd432ba75.webp",
     "text": "Mojito Sabores Dulce, Herbal, Suave °RON-LIMÓN-MENTA-PULPA DE FRUTA-GOMA-SODA° $6.500",
     "product_name": "Mojito Sabores",
     "category_id": "VAB.040"
@@ -373,7 +373,7 @@
     "kind": "product",
     "name": "product-263b0ca1fb828e4864f34a2209dcb58e",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/263b0ca1fb828e4864f34a2209dcb58e.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-263b0ca1fb828e4864f34a2209dcb58e.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-263b0ca1fb828e4864f34a2209dcb58e.webp",
     "text": "Mojito Malibu Tropical, Dulce, Suave °RON MALIBU-LIMÓN-MENTA-GOMA-SODA° $6.700",
     "product_name": "Mojito Malibu",
     "category_id": "VAB.040"
@@ -382,7 +382,7 @@
     "kind": "product",
     "name": "product-7083136adebc147fed06dad5f8f08676",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/7083136adebc147fed06dad5f8f08676.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-7083136adebc147fed06dad5f8f08676.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-7083136adebc147fed06dad5f8f08676.webp",
     "text": "Tennessee Sour Cítrico, Robusto, Cálido °JACK DANIELS-LIMÓN-GOMA-ANGOSTURA° $7.500",
     "product_name": "Tennessee Sour",
     "category_id": "VAB.050"
@@ -391,7 +391,7 @@
     "kind": "product",
     "name": "product-d905a3d6cb6c0c0d2e0dbe879bb8b06a",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/d905a3d6cb6c0c0d2e0dbe879bb8b06a.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-d905a3d6cb6c0c0d2e0dbe879bb8b06a.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-d905a3d6cb6c0c0d2e0dbe879bb8b06a.webp",
     "text": "Chambord Sedoso, Delicado, Aromático °CHAMBORD-LIMÓN-SYRUP DE MORAS° $7.500",
     "product_name": "Chambord",
     "category_id": "VAB.050"
@@ -400,7 +400,7 @@
     "kind": "product",
     "name": "product-dede18d4b96e4259dabbc3d6f67905fb",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/dede18d4b96e4259dabbc3d6f67905fb.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-dede18d4b96e4259dabbc3d6f67905fb.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-dede18d4b96e4259dabbc3d6f67905fb.webp",
     "text": "Whisky Sour Cítrico, Intenso, Equilibrado °WHISKY-LIMÓN-GOMA-ANGOSTURA° $7.000",
     "product_name": "Whisky Sour",
     "category_id": "VAB.050"
@@ -409,7 +409,7 @@
     "kind": "product",
     "name": "product-7d1519ca67d87e0d7d8af1bcb049c63a",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/7d1519ca67d87e0d7d8af1bcb049c63a.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-7d1519ca67d87e0d7d8af1bcb049c63a.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-7d1519ca67d87e0d7d8af1bcb049c63a.webp",
     "text": "Pisco Sour Cítrico, Fresco, Equilibrado °PISCO-LIMÓN-GOMA° $5.800",
     "product_name": "Pisco Sour",
     "category_id": "VAB.050"
@@ -418,7 +418,7 @@
     "kind": "product",
     "name": "product-b0f860045af955db6b000945951c7c7f",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/b0f860045af955db6b000945951c7c7f.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-b0f860045af955db6b000945951c7c7f.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-b0f860045af955db6b000945951c7c7f.webp",
     "text": "Pisco Sour Peruano Sedoso, Delicado, Aromático °PISCO TRANSPARENTE-LIMÓN-SYRUP ESPECIADO-ANGOSTURA° $6.000",
     "product_name": "Pisco Sour Peruano",
     "category_id": "VAB.050"
@@ -427,7 +427,7 @@
     "kind": "product",
     "name": "product-4b076d7ac508533f15bb4cf30e61bb95",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/4b076d7ac508533f15bb4cf30e61bb95.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-4b076d7ac508533f15bb4cf30e61bb95.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-4b076d7ac508533f15bb4cf30e61bb95.webp",
     "text": "Amaretto Dulce, Almendrado, Sedoso °AMARETTO-LIMÓN-GOMA° $6.300",
     "product_name": "Amaretto",
     "category_id": "VAB.050"
@@ -436,7 +436,7 @@
     "kind": "product",
     "name": "product-a62adc89b13c867c2214b8a7b4f80d9d",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/a62adc89b13c867c2214b8a7b4f80d9d.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-a62adc89b13c867c2214b8a7b4f80d9d.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-a62adc89b13c867c2214b8a7b4f80d9d.webp",
     "text": "Apple Sour Frutal, Fresco, Cítrico °MISTRAL APPLE-LIMÓN-GOMA° $7.000",
     "product_name": "Apple Sour",
     "category_id": "VAB.050"
@@ -445,7 +445,7 @@
     "kind": "product",
     "name": "product-354c78d39c5e2f3315e0567fffd80b8d",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/354c78d39c5e2f3315e0567fffd80b8d.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-354c78d39c5e2f3315e0567fffd80b8d.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-354c78d39c5e2f3315e0567fffd80b8d.webp",
     "text": "Negroni Sour Amargo, Cítrico, Estructurado °GIN-CAMPARI-VERMOUTH ROSSO-LIMÓN-GOMA° $7.000",
     "product_name": "Negroni Sour",
     "category_id": "VAB.050"
@@ -454,7 +454,7 @@
     "kind": "product",
     "name": "product-fb4d4c4bf3b7d421353991398480f6d2",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/fb4d4c4bf3b7d421353991398480f6d2.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-fb4d4c4bf3b7d421353991398480f6d2.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-fb4d4c4bf3b7d421353991398480f6d2.webp",
     "text": "Jagger Sour Herbal, Especiado, Intenso °JAGERMEISTER-LIMÓN-GOMA° $7.300",
     "product_name": "Jagger Sour",
     "category_id": "VAB.050"
@@ -463,7 +463,7 @@
     "kind": "product",
     "name": "product-6fbeb846c6c5b88caecaaf5f3c1d26ce",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/6fbeb846c6c5b88caecaaf5f3c1d26ce.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-6fbeb846c6c5b88caecaaf5f3c1d26ce.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-6fbeb846c6c5b88caecaaf5f3c1d26ce.webp",
     "text": "Chambord Spritz Frutal, Sedoso, Aromático °CHAMBORD-ESPUMANTE BRUT-SODA° $7.800",
     "product_name": "Chambord Spritz",
     "category_id": "VAB.060"
@@ -472,7 +472,7 @@
     "kind": "product",
     "name": "product-9fa24b7f27a853129605d206de004176",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/9fa24b7f27a853129605d206de004176.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-9fa24b7f27a853129605d206de004176.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-9fa24b7f27a853129605d206de004176.webp",
     "text": "Aperol Spritz Amargo, Fresco, vibrante °APEROL-ESPUMANTE BRUT-SODA° $6.500",
     "product_name": "Aperol Spritz",
     "category_id": "VAB.060"
@@ -481,7 +481,7 @@
     "kind": "product",
     "name": "product-922b818abf92d08e38b0e927f48c2b29",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/922b818abf92d08e38b0e927f48c2b29.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-922b818abf92d08e38b0e927f48c2b29.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-922b818abf92d08e38b0e927f48c2b29.webp",
     "text": "Disaronno Spritz Dulce, Almendrado, Redondo °DISARONNO-ESPUMANTE BRUT-SODA° $7.500",
     "product_name": "Disaronno Spritz",
     "category_id": "VAB.060"
@@ -490,7 +490,7 @@
     "kind": "product",
     "name": "product-f9024feda15d5d4f64a4a2feec0c27a0",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/f9024feda15d5d4f64a4a2feec0c27a0.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-f9024feda15d5d4f64a4a2feec0c27a0.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-f9024feda15d5d4f64a4a2feec0c27a0.webp",
     "text": "Piña Colada Cremoso, Tropical, Dulce°RON MALIBU-CREMA DE COCO-PULPA DE PIÑA° $6.800",
     "product_name": "Piña Colada",
     "category_id": "VAB.070"
@@ -499,7 +499,7 @@
     "kind": "product",
     "name": "product-7b7076cc1f84a2c474ba730beb2f0967",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/7b7076cc1f84a2c474ba730beb2f0967.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-7b7076cc1f84a2c474ba730beb2f0967.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-7b7076cc1f84a2c474ba730beb2f0967.webp",
     "text": "Ruso Blanco Elegante, Sedoso, Robusto °VODKA-KAHLUA-CREMA° $6.300",
     "product_name": "Ruso Blanco",
     "category_id": "VAB.070"
@@ -508,7 +508,7 @@
     "kind": "product",
     "name": "product-426ce9cdd495571d4c59798ac6250800",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/426ce9cdd495571d4c59798ac6250800.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-426ce9cdd495571d4c59798ac6250800.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-426ce9cdd495571d4c59798ac6250800.webp",
     "text": "Bayleis Cremoso, Sedoso, Dulce $6.000",
     "product_name": "Bayleis",
     "category_id": "VAB.070"
@@ -517,7 +517,7 @@
     "kind": "product",
     "name": "product-310e686afa61102e847772f1ad0982c7",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/310e686afa61102e847772f1ad0982c7.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-310e686afa61102e847772f1ad0982c7.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-310e686afa61102e847772f1ad0982c7.webp",
     "text": "Sheridans Untuoso, Dulce, Elegante $6.800",
     "product_name": "Sheridans",
     "category_id": "VAB.070"
@@ -526,7 +526,7 @@
     "kind": "product",
     "name": "product-92e2d3d3d95979100219b3f944c84b5a",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/92e2d3d3d95979100219b3f944c84b5a.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-92e2d3d3d95979100219b3f944c84b5a.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-92e2d3d3d95979100219b3f944c84b5a.webp",
     "text": "Colada Tropical , Cremosa, Dulce °RON MALIBU-CREMA DE COCO-PULPA A ELECCIÓN°- $6.800",
     "product_name": "Colada",
     "category_id": "VAB.070"
@@ -535,7 +535,7 @@
     "kind": "product",
     "name": "product-97347bb1d82d56f4ad607f8b669b4660",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/97347bb1d82d56f4ad607f8b669b4660.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-97347bb1d82d56f4ad607f8b669b4660.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-97347bb1d82d56f4ad607f8b669b4660.webp",
     "text": "Moscow Mule Fresco, Cítrico, Vibrante°VODKA-LIMÓN-GINGER BEER-GOMA° $7.500",
     "product_name": "Moscow Mule",
     "category_id": "VAB.080"
@@ -544,7 +544,7 @@
     "kind": "product",
     "name": "product-3e49008e1c6f6800d23776f1a4ae3ffc",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/3e49008e1c6f6800d23776f1a4ae3ffc.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-3e49008e1c6f6800d23776f1a4ae3ffc.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-3e49008e1c6f6800d23776f1a4ae3ffc.webp",
     "text": "London Mule Herbal, Seco, Cítrico °GIN -LIMÓN-GINGER BEER-GOMA° $7.800",
     "product_name": "London Mule",
     "category_id": "VAB.080"
@@ -553,7 +553,7 @@
     "kind": "product",
     "name": "product-40eddd3d49e6b7645035a84bc357467d",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/40eddd3d49e6b7645035a84bc357467d.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-40eddd3d49e6b7645035a84bc357467d.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-40eddd3d49e6b7645035a84bc357467d.webp",
     "text": "Tennessee Mule Cálido, Robusto , Especiado °JACK DANIELS-LIMÓN-GINGER BEER-GOMA° $8.300",
     "product_name": "Tennessee Mule",
     "category_id": "VAB.080"
@@ -562,7 +562,7 @@
     "kind": "product",
     "name": "product-69076df6eaba61ee9fe51390e709246c",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/69076df6eaba61ee9fe51390e709246c.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-69076df6eaba61ee9fe51390e709246c.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-69076df6eaba61ee9fe51390e709246c.webp",
     "text": "Apple Mule Refrescante, Cítrico, Frutal °MISTRAL APPLE-LIMÓN-GINGER BEER-GOMA° $7.000",
     "product_name": "Apple Mule",
     "category_id": "VAB.080"
@@ -571,7 +571,7 @@
     "kind": "product",
     "name": "product-39e8b03d2c060e8179c55b462e7bfc88",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/39e8b03d2c060e8179c55b462e7bfc88.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-39e8b03d2c060e8179c55b462e7bfc88.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-39e8b03d2c060e8179c55b462e7bfc88.webp",
     "text": "Mexican Mule Vibrante, Fresco, Intenso °TEQUILA-LIMÓN-GINGER BEER-GOMA° $7.800",
     "product_name": "Mexican Mule",
     "category_id": "VAB.080"
@@ -580,7 +580,7 @@
     "kind": "product",
     "name": "product-4cc102df2fb9775c395f2f51ac97101b",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/4cc102df2fb9775c395f2f51ac97101b.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-4cc102df2fb9775c395f2f51ac97101b.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-4cc102df2fb9775c395f2f51ac97101b.webp",
     "text": "Spicy Mule Especiado, Cálido, Picante °FIREBALL-LIMÓN-GINGER BEER-GOMA° $7.500",
     "product_name": "Spicy Mule",
     "category_id": "VAB.080"
@@ -589,7 +589,7 @@
     "kind": "product",
     "name": "product-918779affc0555a7fd2a89e052c9ca37",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/918779affc0555a7fd2a89e052c9ca37.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-918779affc0555a7fd2a89e052c9ca37.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-918779affc0555a7fd2a89e052c9ca37.webp",
     "text": "Virgin Mule Fresco, Cítrico, Vibrante °LIMÓN-GINGER BEER-GOMA° $6.800",
     "product_name": "Virgin Mule",
     "category_id": "VAB.160"
@@ -598,7 +598,7 @@
     "kind": "product",
     "name": "product-293d86b6a5693313e65da6d7880305dd",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/293d86b6a5693313e65da6d7880305dd.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-293d86b6a5693313e65da6d7880305dd.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-293d86b6a5693313e65da6d7880305dd.webp",
     "text": "Piña Colada S/A Cremoso, Tropical, Dulce °CREMA DE COCO-PULPA DE PIÑA° $6.800",
     "product_name": "Piña Colada S/A",
     "category_id": "VAB.160"
@@ -607,7 +607,7 @@
     "kind": "product",
     "name": "product-4cad566279765aed98c37fe815a10034",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/4cad566279765aed98c37fe815a10034.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-4cad566279765aed98c37fe815a10034.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-4cad566279765aed98c37fe815a10034.webp",
     "text": "Mojito S/A Herbal, Cítrico, Fresco °LIMÓN-GOMA-SODA-MENTA° $5.700",
     "product_name": "Mojito S/A",
     "category_id": "VAB.160"
@@ -616,7 +616,7 @@
     "kind": "product",
     "name": "product-a46b5c758ff8fb65b0086bc473f527b5",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/a46b5c758ff8fb65b0086bc473f527b5.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-a46b5c758ff8fb65b0086bc473f527b5.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-a46b5c758ff8fb65b0086bc473f527b5.webp",
     "text": "Mojito Sabor S/A Dulce, Herbal, Suave °LIMÓN-MENTA-PULPA DE FRUTA-GOMA-SODA° $6.000",
     "product_name": "Mojito Sabor S/A",
     "category_id": "VAB.160"
@@ -625,7 +625,7 @@
     "kind": "product",
     "name": "product-c2c4d0f2e74debcf1a47967f453e1f7d",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/c2c4d0f2e74debcf1a47967f453e1f7d.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-c2c4d0f2e74debcf1a47967f453e1f7d.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-c2c4d0f2e74debcf1a47967f453e1f7d.webp",
     "text": "Sangria S/A Frutal, Fresca, Aromática °VINO SIN ALCOHOL-SYRUP DE CANELA-JUGO DE NARANJA-FRUTA DE TEMPORADA° $6.200",
     "product_name": "Sangria S/A",
     "category_id": "VAB.160"
@@ -634,7 +634,7 @@
     "kind": "product",
     "name": "product-f078d94a4958d23c6c773c0324a4f0ca",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/f078d94a4958d23c6c773c0324a4f0ca.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-f078d94a4958d23c6c773c0324a4f0ca.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-f078d94a4958d23c6c773c0324a4f0ca.webp",
     "text": "Shot José Cuervo José cuervo blanco acompañado de sal y limón $5.000",
     "product_name": "Shot José Cuervo",
     "category_id": "VAB.100"
@@ -643,7 +643,7 @@
     "kind": "product",
     "name": "product-9e28f58c2d4e66f9804cc739e20eb0d3",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/9e28f58c2d4e66f9804cc739e20eb0d3.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-9e28f58c2d4e66f9804cc739e20eb0d3.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-9e28f58c2d4e66f9804cc739e20eb0d3.webp",
     "text": "Shot Jaggermeister Jaggermeister acompañado de Azúcar y naranja $4.800",
     "product_name": "Shot Jaggermeister",
     "category_id": "VAB.100"
@@ -652,7 +652,7 @@
     "kind": "product",
     "name": "product-87350ce042c95df20a59723735adb5c1",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/87350ce042c95df20a59723735adb5c1.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-87350ce042c95df20a59723735adb5c1.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-87350ce042c95df20a59723735adb5c1.webp",
     "text": "Shot pitufo Vodka, Curacao azul y mix cítrico $4.500",
     "product_name": "Shot pitufo",
     "category_id": "VAB.100"
@@ -661,7 +661,7 @@
     "kind": "product",
     "name": "product-3a220bca42ca81ff7f4b61dbc6aa0290",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/3a220bca42ca81ff7f4b61dbc6aa0290.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-3a220bca42ca81ff7f4b61dbc6aa0290.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-3a220bca42ca81ff7f4b61dbc6aa0290.webp",
     "text": "Mistral 40º Aroma y sabor a notas de frutos secos, vainilla y hojas de té. Incluye bebida lata 220cc. $5.500",
     "product_name": "Mistral 40º",
     "category_id": "VAB.110"
@@ -670,7 +670,7 @@
     "kind": "product",
     "name": "product-a8b91341108c9217ba4155211784a1f2",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/a8b91341108c9217ba4155211784a1f2.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-a8b91341108c9217ba4155211784a1f2.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-a8b91341108c9217ba4155211784a1f2.webp",
     "text": "Mistral 46º Aroma y sabor a notas de frutos secos, vainilla y hojas de té. Incluye bebida lata 220cc. $5.800",
     "product_name": "Mistral 46º",
     "category_id": "VAB.110"
@@ -679,7 +679,7 @@
     "kind": "product",
     "name": "product-35c7a3c8501f7c1de79efead746bb366",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/35c7a3c8501f7c1de79efead746bb366.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-35c7a3c8501f7c1de79efead746bb366.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-35c7a3c8501f7c1de79efead746bb366.webp",
     "text": "Mistral Gran Nobel Brinda un tono oscuro intenso, con aroma a té negro y clavo de olor, y un sabor suave. Incluye bebida 220cc. $8.300",
     "product_name": "Mistral Gran Nobel",
     "category_id": "VAB.110"
@@ -688,7 +688,7 @@
     "kind": "product",
     "name": "product-46a3da89808f8717234207f81f73894c",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/46a3da89808f8717234207f81f73894c.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-46a3da89808f8717234207f81f73894c.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-46a3da89808f8717234207f81f73894c.webp",
     "text": "Mistral Nobel Aroma a clavo de olor y damasco seco, su sabor dulce y fuerte hacen de este un producto único y especial. Incluye bebida 220cc. $6.300",
     "product_name": "Mistral Nobel",
     "category_id": "VAB.110"
@@ -697,7 +697,7 @@
     "kind": "product",
     "name": "product-896c7d76a7a9ff55a7dc62228a3467d6",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/896c7d76a7a9ff55a7dc62228a3467d6.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-896c7d76a7a9ff55a7dc62228a3467d6.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-896c7d76a7a9ff55a7dc62228a3467d6.webp",
     "text": "Mistral Nobel Apple Un Blend de Mistral añejado en barricas de roble con toques refrescantes de manzana verde. Incluye bebida 220cc $6.300",
     "product_name": "Mistral Nobel Apple",
     "category_id": "VAB.110"
@@ -706,7 +706,7 @@
     "kind": "product",
     "name": "product-7bee1a81f44e8b425d6282eaa985749b",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/7bee1a81f44e8b425d6282eaa985749b.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-7bee1a81f44e8b425d6282eaa985749b.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-7bee1a81f44e8b425d6282eaa985749b.webp",
     "text": "Mistral Nobel Barrica Tostada Aroma y sabor a vainilla, caramelo, frutos secos y un toque ahumado. Incluye bebida 220cc. $6.300",
     "product_name": "Mistral Nobel Barrica Tostada",
     "category_id": "VAB.110"
@@ -715,7 +715,7 @@
     "kind": "product",
     "name": "product-fc0a6aa59778767bf46db6a49bd40a65",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/fc0a6aa59778767bf46db6a49bd40a65.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-fc0a6aa59778767bf46db6a49bd40a65.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-fc0a6aa59778767bf46db6a49bd40a65.webp",
     "text": "Mistral Nobel Fire Aroma intenso con dejos de canela y caramelo, y un sabor dulce seguido de una leve sensación picante, que permanece en el paladar por unos segundos. Incluye bebida 220cc. $6.300",
     "product_name": "Mistral Nobel Fire",
     "category_id": "VAB.110"
@@ -724,7 +724,7 @@
     "kind": "product",
     "name": "product-d40e8b854a480e081a2c35ef52c469e2",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/d40e8b854a480e081a2c35ef52c469e2.jpeg",
-    "local_path": "/public/assets/bdm-lounge/product-d40e8b854a480e081a2c35ef52c469e2.jpeg",
+    "local_path": "/public/assets/bdm-lounge/product-d40e8b854a480e081a2c35ef52c469e2.webp",
     "text": "Mistral Nobel berries Un Blend de Mistral añejado en barricas de roble , con toques dulces y frutales (Berries). Incluye bebida 220cc. $6.300",
     "product_name": "Mistral Nobel berries",
     "category_id": "VAB.110"
@@ -733,7 +733,7 @@
     "kind": "product",
     "name": "product-e67a521917d1a96960d564bf5e4c73b6",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/e67a521917d1a96960d564bf5e4c73b6.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-e67a521917d1a96960d564bf5e4c73b6.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-e67a521917d1a96960d564bf5e4c73b6.webp",
     "text": "Alto del Carmen 35º Color amarillo dorado y brillante. Sabor dulce, redondo y suave. Incluye bebida 220cc. $5.000",
     "product_name": "Alto del Carmen 35º",
     "category_id": "VAB.110"
@@ -742,7 +742,7 @@
     "kind": "product",
     "name": "product-2d0dede9352cc80658da5e695696f5d9",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/2d0dede9352cc80658da5e695696f5d9.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-2d0dede9352cc80658da5e695696f5d9.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-2d0dede9352cc80658da5e695696f5d9.webp",
     "text": "Alto del Carmen Etiqueta Negra 40° Un pisco evolucionado y elegante, con más de 2 años de guarda en barricas de roble americano. Sabor dulce, suave, redondo y evolucionado. De gran persistencia. Incluye bebida 220cc $6.500",
     "product_name": "Alto del Carmen Etiqueta Negra 40°",
     "category_id": "VAB.110"
@@ -751,7 +751,7 @@
     "kind": "product",
     "name": "product-078a3469227a83547cf494a34405f98a",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/078a3469227a83547cf494a34405f98a.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-078a3469227a83547cf494a34405f98a.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-078a3469227a83547cf494a34405f98a.webp",
     "text": "Alto del Carmen Transparente 40° Transparente y brillante. Sabordulce, fresco y untuoso. Incluye bebida 220cc. $6.000",
     "product_name": "Alto del Carmen Transparente 40°",
     "category_id": "VAB.110"
@@ -760,7 +760,7 @@
     "kind": "product",
     "name": "product-03793565aee0f6c1a6e145a897ccec75",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/03793565aee0f6c1a6e145a897ccec75.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-03793565aee0f6c1a6e145a897ccec75.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-03793565aee0f6c1a6e145a897ccec75.webp",
     "text": "Beefeater London Dry Expresión clásica de Londres, con enebro definido, elegantes aceites cítricos de limón y naranja y un fondo de especias finas y raíces aromáticas. Incluye bebida 220cc. $7.500",
     "product_name": "Beefeater London Dry",
     "category_id": "VAB.120"
@@ -769,7 +769,7 @@
     "kind": "product",
     "name": "product-18e18a09bdc85be2e63e729f2733c479",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/18e18a09bdc85be2e63e729f2733c479.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-18e18a09bdc85be2e63e729f2733c479.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-18e18a09bdc85be2e63e729f2733c479.webp",
     "text": "Gin Bombay Sapphire Ginebra de estilo refinado y aromático, destilada por infusión de diez botánicos exóticos. Enebro equilibrado, notas florales y cítricas y un fondo especiado sutil. Perfil fresco, sedoso y de final limpio.Incluye bebida 220cc. $7.000",
     "product_name": "Gin Bombay Sapphire",
     "category_id": "VAB.120"
@@ -778,7 +778,7 @@
     "kind": "product",
     "name": "product-e236a093be0c1173a2d0ada04fa4911c",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/e236a093be0c1173a2d0ada04fa4911c.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-e236a093be0c1173a2d0ada04fa4911c.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-e236a093be0c1173a2d0ada04fa4911c.webp",
     "text": "Gin Hendricks Ginebra singular y sofisticada, elaborada con infusión de rosa búlgara y pepino fresco. Enebro delicado, perfil floral y herbal, con una textura suave y un final fresco, largo y refinado. Incluye bebida 220cc. $8.300",
     "product_name": "Gin Hendricks",
     "category_id": "VAB.120"
@@ -787,7 +787,7 @@
     "kind": "product",
     "name": "product-124028371983a3c19e21889fb44b0165",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/124028371983a3c19e21889fb44b0165.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-124028371983a3c19e21889fb44b0165.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-124028371983a3c19e21889fb44b0165.webp",
     "text": "Gin Pueblo Ginebra artesanal seca, de enebro nítido, notas herbales sutiles y un leve toque cítrico. Final limpio y preciso. Incluye bebida 220cc. $7.000",
     "product_name": "Gin Pueblo",
     "category_id": "VAB.120"
@@ -796,7 +796,7 @@
     "kind": "product",
     "name": "product-6d0b7eb78e1a60337ff2627ac35448e6",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/6d0b7eb78e1a60337ff2627ac35448e6.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-6d0b7eb78e1a60337ff2627ac35448e6.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-6d0b7eb78e1a60337ff2627ac35448e6.webp",
     "text": "Gin Tanqueray Sevilla Ginebra de carácter cítrico, donde el enebro clásico se integra con naranja de Sevilla. Perfil vibrante, equilibrado y de final fresco. Incluye bebida 220cc. $7.300",
     "product_name": "Gin Tanqueray Sevilla",
     "category_id": "VAB.120"
@@ -805,7 +805,7 @@
     "kind": "product",
     "name": "product-0ab1cce2f72e4d69b005d20089e4ae59",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/0ab1cce2f72e4d69b005d20089e4ae59.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-0ab1cce2f72e4d69b005d20089e4ae59.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-0ab1cce2f72e4d69b005d20089e4ae59.webp",
     "text": "Ballantines Wild Whisky de perfil suave y expresivo, con notas dulces y frutales, matices de vainilla y miel, y un fondo ligeramente ahumado. Final redondo y accesible. Incluye bebida 220cc. $6.800",
     "product_name": "Ballantines Wild",
     "category_id": "VAB.130"
@@ -814,7 +814,7 @@
     "kind": "product",
     "name": "product-03a868af60b608812fd73327fa63cea7",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/03a868af60b608812fd73327fa63cea7.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-03a868af60b608812fd73327fa63cea7.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-03a868af60b608812fd73327fa63cea7.webp",
     "text": "Ballantines Finest Whisky escocés equilibrado y suave, con notas dulces de miel y vainilla, matices frutales y un fondo ligeramente especiado. Final redondo y armonioso. Incluye bebida 220cc. $6.300",
     "product_name": "Ballantines Finest",
     "category_id": "VAB.130"
@@ -823,7 +823,7 @@
     "kind": "product",
     "name": "product-2419bca908827eb8ba59a9df438a0e3d",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/2419bca908827eb8ba59a9df438a0e3d.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-2419bca908827eb8ba59a9df438a0e3d.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-2419bca908827eb8ba59a9df438a0e3d.webp",
     "text": "Chivas Regal 12 Años Whisky escocés elegante y equilibrado, con notas de miel, manzana madura y vainilla, y un sutil fondo especiado. Final suave y persistente. Incluye bebida 220cc. $8.000",
     "product_name": "Chivas Regal 12 Años",
     "category_id": "VAB.130"
@@ -832,7 +832,7 @@
     "kind": "product",
     "name": "product-8d544d8d30007d9a26ed973a9b98218d",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/8d544d8d30007d9a26ed973a9b98218d.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-8d544d8d30007d9a26ed973a9b98218d.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-8d544d8d30007d9a26ed973a9b98218d.webp",
     "text": "Ballantines 7 AÑOS Whisky escocés equilibrado y suave, con notas dulces de miel y vainilla, matices frutales y un fondo ligeramente especiado. Final redondo y armonioso. Incluye bebida 220cc. $7.300",
     "product_name": "Ballantines 7 AÑOS",
     "category_id": "VAB.130"
@@ -841,7 +841,7 @@
     "kind": "product",
     "name": "product-79a872641091d7ebd08c01cf214eb41c",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/79a872641091d7ebd08c01cf214eb41c.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-79a872641091d7ebd08c01cf214eb41c.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-79a872641091d7ebd08c01cf214eb41c.webp",
     "text": "Fireball Whisky especiado de perfil intenso, con canela dominante, notas dulces y cálidas y un final ardiente y persistente. Incluye bebida 220cc. $6.300",
     "product_name": "Fireball",
     "category_id": "VAB.130"
@@ -850,7 +850,7 @@
     "kind": "product",
     "name": "product-2a9f17ff6a9abc0b29ff9d360b8498e4",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/2a9f17ff6a9abc0b29ff9d360b8498e4.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-2a9f17ff6a9abc0b29ff9d360b8498e4.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-2a9f17ff6a9abc0b29ff9d360b8498e4.webp",
     "text": "Jack Daniels Apple Whisky aromatizado de perfil fresco, con manzana verde crujiente, notas dulces equilibradas y un fondo suave de roble. Final ligero y refrescante. Incluye Bebida 220cc. $8.000",
     "product_name": "Jack Daniels Apple",
     "category_id": "VAB.130"
@@ -859,7 +859,7 @@
     "kind": "product",
     "name": "product-ef453999ade3b9aa14a303d2c7e829ff",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/ef453999ade3b9aa14a303d2c7e829ff.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-ef453999ade3b9aa14a303d2c7e829ff.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-ef453999ade3b9aa14a303d2c7e829ff.webp",
     "text": "Jack Daniels Fire Whisky aromatizado de carácter intenso, con canela especiada, notas dulces cálidas y un final largo y vibrante. Incluye Bebida 220cc. $8.000",
     "product_name": "Jack Daniels Fire",
     "category_id": "VAB.130"
@@ -868,7 +868,7 @@
     "kind": "product",
     "name": "product-0c54772c8b08140b41a86a623eef816d",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/0c54772c8b08140b41a86a623eef816d.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-0c54772c8b08140b41a86a623eef816d.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-0c54772c8b08140b41a86a623eef816d.webp",
     "text": "Jack Daniels Honey Whisky aromatizado suave y envolvente, con miel natural, notas dulces equilibradas y un fondo sutil de roble. Final redondo y amable. Incluye Bebida 220cc. $8.000",
     "product_name": "Jack Daniels Honey",
     "category_id": "VAB.130"
@@ -877,7 +877,7 @@
     "kind": "product",
     "name": "product-7fc93c61c20d0998981353ef5e9f6abe",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/7fc93c61c20d0998981353ef5e9f6abe.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-7fc93c61c20d0998981353ef5e9f6abe.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-7fc93c61c20d0998981353ef5e9f6abe.webp",
     "text": "Jack Daniels N° 7 Tennessee whisky de perfil suave, con notas de caramelo, vainilla y roble tostado, y un final equilibrado y persistente. Incluye Bebida 220cc. $8.000",
     "product_name": "Jack Daniels N° 7",
     "category_id": "VAB.130"
@@ -886,7 +886,7 @@
     "kind": "product",
     "name": "product-0010e9cb66e7ed0c3a13cce3e329a28c",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/0010e9cb66e7ed0c3a13cce3e329a28c.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-0010e9cb66e7ed0c3a13cce3e329a28c.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-0010e9cb66e7ed0c3a13cce3e329a28c.webp",
     "text": "Jack Daniels Gentleman Tennessee whisky de doble filtrado, con notas de vainilla suave, caramelo y roble pulido. Perfil sedoso, equilibrado y de final elegante. Incluye Bebida 220cc. $11.000",
     "product_name": "Jack Daniels Gentleman",
     "category_id": "VAB.130"
@@ -895,7 +895,7 @@
     "kind": "product",
     "name": "product-917c8ce94d9208e631b8cac0419d5ede",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/917c8ce94d9208e631b8cac0419d5ede.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-917c8ce94d9208e631b8cac0419d5ede.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-917c8ce94d9208e631b8cac0419d5ede.webp",
     "text": "Johnnie Walker Double Black Scotch whisky de carácter intenso y audaz, con notas de fruta seca, vainilla cremosa y especias dulces, envueltas en un profundo y marcado humo . Incluye bebida 220cc. $9.800",
     "product_name": "Johnnie Walker Double Black",
     "category_id": "VAB.130"
@@ -904,7 +904,7 @@
     "kind": "product",
     "name": "product-5d29a1ef8ed76ab91e6817faf6d1e050",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/5d29a1ef8ed76ab91e6817faf6d1e050.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-5d29a1ef8ed76ab91e6817faf6d1e050.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-5d29a1ef8ed76ab91e6817faf6d1e050.webp",
     "text": "Johnnie Walker Red Blended Scotch whisky vibrante, con notas especiadas, toques de fruta fresca y un fondo ahumado ligero. Perfil intenso y directo. Incluye Bebida 220cc. $6.000",
     "product_name": "Johnnie Walker Red",
     "category_id": "VAB.130"
@@ -913,7 +913,7 @@
     "kind": "product",
     "name": "product-eeadc18259bde66c9d769544b6399344",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/eeadc18259bde66c9d769544b6399344.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-eeadc18259bde66c9d769544b6399344.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-eeadc18259bde66c9d769544b6399344.webp",
     "text": "Bacardí Apple Ron aromatizado de perfil fresco, con manzana verde, notas dulces equilibradas y un fondo suave y ligero. Final refrescante. Incluye Bebida 220cc. $5.300",
     "product_name": "Bacardí Apple",
     "category_id": "VAB.140"
@@ -922,7 +922,7 @@
     "kind": "product",
     "name": "product-d22bbc45382475afad8f45658239b01f",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/d22bbc45382475afad8f45658239b01f.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-d22bbc45382475afad8f45658239b01f.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-d22bbc45382475afad8f45658239b01f.webp",
     "text": "Bacardí Carta Blanca Ron blanco limpio y equilibrado, con notas sutiles de vainilla y almendra, perfil seco y ligero y un final fresco. Incluye Bebida 220cc. $5.300",
     "product_name": "Bacardí Carta Blanca",
     "category_id": "VAB.140"
@@ -931,7 +931,7 @@
     "kind": "product",
     "name": "product-eca9e57f8a102a2afd5f920c171a2f45",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/eca9e57f8a102a2afd5f920c171a2f45.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-eca9e57f8a102a2afd5f920c171a2f45.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-eca9e57f8a102a2afd5f920c171a2f45.webp",
     "text": "Bacardí Raspberry Ron aromatizado de perfil vibrante, con frambuesa fresca, notas dulces equilibradas y un final ligero y refrescante. Incluye Bebida 220cc. $5.300",
     "product_name": "Bacardí Raspberry",
     "category_id": "VAB.140"
@@ -940,7 +940,7 @@
     "kind": "product",
     "name": "product-4f0e465608d618fe8b4863feef57a217",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/4f0e465608d618fe8b4863feef57a217.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-4f0e465608d618fe8b4863feef57a217.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-4f0e465608d618fe8b4863feef57a217.webp",
     "text": "Havana 7 Años Ron Cubano Añejado 7 años. Con notas de vainilla, tabaco dulce y un toue sutíil de frutos secos. Incluye bebida 220cc. $7.000",
     "product_name": "Havana 7 Años",
     "category_id": "VAB.140"
@@ -949,7 +949,7 @@
     "kind": "product",
     "name": "product-e6f0db4dbbe94076110c870d0dc99e61",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/e6f0db4dbbe94076110c870d0dc99e61.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-e6f0db4dbbe94076110c870d0dc99e61.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-e6f0db4dbbe94076110c870d0dc99e61.webp",
     "text": "Havana Especial Ron Dorado Cubano. Es una mezcla de caña de azúcar fresca, notas de miel y coco tostado. Incluye bebida 220cc. $5.000",
     "product_name": "Havana Especial",
     "category_id": "VAB.140"
@@ -958,7 +958,7 @@
     "kind": "product",
     "name": "product-13820926530147cfe48ebc18dec23471",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/13820926530147cfe48ebc18dec23471.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-13820926530147cfe48ebc18dec23471.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-13820926530147cfe48ebc18dec23471.webp",
     "text": "Absolut blue Vodka Sueco. Notas suaves y un sabor neutral, fresco y ligeramente cremoso. Incluye bebida 220cc. $6.500",
     "product_name": "Absolut blue",
     "category_id": "VAB.150"
@@ -967,7 +967,7 @@
     "kind": "product",
     "name": "product-ec23ae08376edb90a97c8bf73cc0c95c",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/ec23ae08376edb90a97c8bf73cc0c95c.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-ec23ae08376edb90a97c8bf73cc0c95c.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-ec23ae08376edb90a97c8bf73cc0c95c.webp",
     "text": "Absolut Pears Vodka Sueco infusionado con peras frescas. Ofrece un aroma sutil y dulce con notas equilibradas de pera madura con un final fresco. Incluye bebida 220cc. $6.500",
     "product_name": "Absolut Pears",
     "category_id": "VAB.150"
@@ -976,7 +976,7 @@
     "kind": "product",
     "name": "product-9e0b20e9b2e9870da2f1e71ef7302863",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/9e0b20e9b2e9870da2f1e71ef7302863.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-9e0b20e9b2e9870da2f1e71ef7302863.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-9e0b20e9b2e9870da2f1e71ef7302863.webp",
     "text": "Absolut Raspberri Vodka Sueco infusionado con frambuesas frescas. Entrega notas vibrantes de frutos rojos y un final dulce. Incluye bebida 220cc. $6.500",
     "product_name": "Absolut Raspberri",
     "category_id": "VAB.150"
@@ -985,7 +985,7 @@
     "kind": "product",
     "name": "product-f058e9b8ae2cf2067f652e70ed8216b7",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/f058e9b8ae2cf2067f652e70ed8216b7.jpg",
-    "local_path": "/public/assets/bdm-lounge/product-f058e9b8ae2cf2067f652e70ed8216b7.jpg",
+    "local_path": "/public/assets/bdm-lounge/product-f058e9b8ae2cf2067f652e70ed8216b7.webp",
     "text": "Stolichnaya Vodka Ruso. Con notas limpias y un sutil toque de cereales. Fresco y muy equilibrado. Incluye bebida 220cc. $5.500",
     "product_name": "Stolichnaya",
     "category_id": "VAB.150"
@@ -994,7 +994,7 @@
     "kind": "product",
     "name": "product-f682c875237a5ae0ab39c53e76591b68",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/f682c875237a5ae0ab39c53e76591b68.jpeg",
-    "local_path": "/public/assets/bdm-lounge/product-f682c875237a5ae0ab39c53e76591b68.jpeg",
+    "local_path": "/public/assets/bdm-lounge/product-f682c875237a5ae0ab39c53e76591b68.webp",
     "text": "Diablo Dark Blend Vino tinto de carácter intenso y equilibrado, con notas de frutos rojos maduros, especias y delicados matices de madera. De cuerpo medio, taninos suaves y un final persistente. $14.500",
     "product_name": "Diablo Dark Blend",
     "category_id": "VAB.200"
@@ -1003,7 +1003,7 @@
     "kind": "product",
     "name": "product-9f1e37250f8f433fe619714e3d1d783a",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/9f1e37250f8f433fe619714e3d1d783a.jpeg",
-    "local_path": "/public/assets/bdm-lounge/product-9f1e37250f8f433fe619714e3d1d783a.jpeg",
+    "local_path": "/public/assets/bdm-lounge/product-9f1e37250f8f433fe619714e3d1d783a.webp",
     "text": "Diablo Deep Carmenere Vino tinto de carácter intenso, con notas de frutos negros, ciruelas maduras, especias y sutiles toques de chocolate. De cuerpo medio, taninos suaves y final persistente. $14.500",
     "product_name": "Diablo Deep Carmenere",
     "category_id": "VAB.200"
@@ -1012,7 +1012,7 @@
     "kind": "product",
     "name": "product-2760ffc272e44890c345c5da6de8ab21",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/2760ffc272e44890c345c5da6de8ab21.jpeg",
-    "local_path": "/public/assets/bdm-lounge/product-2760ffc272e44890c345c5da6de8ab21.jpeg",
+    "local_path": "/public/assets/bdm-lounge/product-2760ffc272e44890c345c5da6de8ab21.webp",
     "text": "Diablo Velvet Merlot Vino tinto de carácter intenso, con notas de frutos negros, ciruelas maduras, especias y sutiles toques de chocolate. De cuerpo medio, taninos suaves y final persistente. $14.500",
     "product_name": "Diablo Velvet Merlot",
     "category_id": "VAB.200"
@@ -1021,7 +1021,7 @@
     "kind": "product",
     "name": "product-36d68ad351b5ebf436804599c6df3cb4",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/36d68ad351b5ebf436804599c6df3cb4.jpeg",
-    "local_path": "/public/assets/bdm-lounge/product-36d68ad351b5ebf436804599c6df3cb4.jpeg",
+    "local_path": "/public/assets/bdm-lounge/product-36d68ad351b5ebf436804599c6df3cb4.webp",
     "text": "La Travesía Carmenere Gran Reserva Orgánico Vino tinto elegante y estructurado, con notas de frutos negros, ciruelas maduras, especias y sutiles toques de madera. De cuerpo medio a intenso, taninos suaves y final persistente. $14.900",
     "product_name": "La Travesía Carmenere Gran Reserva Orgánico",
     "category_id": "VAB.200"
@@ -1030,7 +1030,7 @@
     "kind": "product",
     "name": "product-3d212cfff00d6ffdb4bd5992be26ddbb",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/3d212cfff00d6ffdb4bd5992be26ddbb.jpeg",
-    "local_path": "/public/assets/bdm-lounge/product-3d212cfff00d6ffdb4bd5992be26ddbb.jpeg",
+    "local_path": "/public/assets/bdm-lounge/product-3d212cfff00d6ffdb4bd5992be26ddbb.webp",
     "text": "La Travesía Red Blend Gran Reserva Vino tinto de gran personalidad, con notas de frutos rojos y negros maduros, especias y delicados matices de madera. De cuerpo intenso, taninos equilibrados y final persistente. $14.900",
     "product_name": "La Travesía Red Blend Gran Reserva",
     "category_id": "VAB.200"
@@ -1039,7 +1039,7 @@
     "kind": "product",
     "name": "product-3d6b53b8a9ea2c47753762abe1ec940f",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/1/fprods/3d6b53b8a9ea2c47753762abe1ec940f.jpeg",
-    "local_path": "/public/assets/bdm-lounge/product-3d6b53b8a9ea2c47753762abe1ec940f.jpeg",
+    "local_path": "/public/assets/bdm-lounge/product-3d6b53b8a9ea2c47753762abe1ec940f.webp",
     "text": "Toro de Piedra Carmenere Gran Reserva Vino tinto intenso y elegante, con notas de ciruelas maduras, frutos negros, especias y suaves matices de vainilla. De cuerpo medio a robusto, taninos redondos y final persistente $17.900",
     "product_name": "Toro de Piedra Carmenere Gran Reserva",
     "category_id": "VAB.200"
@@ -1048,7 +1048,7 @@
     "kind": "logo",
     "name": "bdm-lounge-logo",
     "source_url": "https://storage.googleapis.com/idatadev.toteat.com/r/1156986149878341/logo/d7fe702fc3cc7ed98dec67cd3358bfdd.png",
-    "local_path": "/public/assets/bdm-lounge/bdm-lounge-logo.png",
+    "local_path": "/public/assets/bdm-lounge/bdm-lounge-logo.webp",
     "text": null
   }
 ]

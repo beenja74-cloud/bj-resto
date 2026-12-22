@@ -38,7 +38,7 @@ Landing pública web para personas que exploran BDM Lounge antes de una visita. 
 ## Evidence on Hand
 
 - `src/components/public/SucursalLanding.tsx`: flujo de sucursal, copia, productos destacados, teléfono, Instagram, agenda, CTA e iframe de mapa.
-- `public/assets/bdm-lounge/bdm-lounge-cover.jpg` y `bdm-lounge-logo.png`: activos locales de marca.
+- `public/assets/bdm-lounge/bdm-lounge-cover.webp` y `bdm-lounge-logo.png`: activos locales de marca.
 - `public/assets/bdm-lounge/product-*`: fotografía local de productos/bebidas; varias piezas llevan texto integrado.
 - No se encontró fotografía local verificada del interior del establecimiento. No presentar una imagen genérica o generada como una foto factual del local.
 

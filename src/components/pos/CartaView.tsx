@@ -718,7 +718,7 @@ export function CartaView({
           <div className="carta-bdm-hero">
             <div className="carta-bdm-hero-media" aria-hidden="true">
               <img
-                src="/assets/bdm-lounge/bdm-lounge-menu-hero.jpg"
+                src="/assets/bdm-lounge/bdm-lounge-menu-hero.webp"
                 alt=""
                 fetchPriority="high"
                 decoding="async"

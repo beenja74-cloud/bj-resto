@@ -40,21 +40,21 @@ const bdmHighlights = [
     description: "Dos sour para brindar sin apuro.",
     price: "$9.000",
     priceValue: 9000,
-    image: "/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.jpeg",
+    image: "/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.webp",
   },
   {
     name: "Maqui Sour",
     description: "Pisco, limón y maqui: fresco, sedoso y cítrico.",
     price: "$6.000",
     priceValue: 6000,
-    image: "/assets/bdm-lounge/product-93b64132ef37c782b9f0c08c00992d78.jpeg",
+    image: "/assets/bdm-lounge/product-93b64132ef37c782b9f0c08c00992d78.webp",
   },
   {
     name: "Mule Patagónico",
     description: "Gin, limón, ginger beer y syrup de maqui.",
     price: "$8.000",
     priceValue: 8000,
-    image: "/assets/bdm-lounge/product-41f8141e47a0f5f8ac1571db3e9cce91.jpeg",
+    image: "/assets/bdm-lounge/product-41f8141e47a0f5f8ac1571db3e9cce91.webp",
   },
 ];
 
@@ -216,7 +216,7 @@ export function SucursalLanding({ sucursal }: { sucursal: string }) {
     branchCode: local.nombre,
     url: typeof window === "undefined" ? `/restaurante/${sucursal}` : window.location.href,
     image: isBdm
-      ? "https://bjresto.com/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.jpeg"
+      ? "https://bjresto.com/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.webp"
       : local.logo_url || "/marketing/carta-real-demo.webp",
     address: {
       "@type": "PostalAddress",
@@ -323,7 +323,7 @@ export function SucursalLanding({ sucursal }: { sucursal: string }) {
               <img
                 src={
                   isBdm
-                    ? "/assets/bdm-lounge/bdm-lounge-cover.jpg"
+                    ? "/assets/bdm-lounge/bdm-lounge-cover.webp"
                     : local.landing_fondo_url || "/marketing/carta-real-demo.webp"
                 }
                 alt="Ambiente del local"
@@ -564,7 +564,7 @@ function BdmLanding({
       <header className="bdm-header">
         <Link to="/restaurante/$sucursal" params={{ sucursal }} className="bdm-brand">
           <img
-            src="/assets/bdm-lounge/bdm-lounge-logo.png"
+            src="/assets/bdm-lounge/bdm-lounge-logo.webp"
             alt="BDM Lounge"
             className="bdm-brand__logo"
           />
