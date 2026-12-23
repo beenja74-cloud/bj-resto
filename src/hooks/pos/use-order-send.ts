@@ -4,7 +4,8 @@ import { toast } from "sonner";
 
 import { CASH_CLOSED_MSG } from "@/lib/cash-gate";
 import { type OrderLine } from "@/lib/pos-data";
-import { usePos } from "@/store/pos-store";
+import { useGarzonaje } from "@/modules/garzonaje/store";
+import { usePedidos } from "@/modules/pedidos/store";
 
 interface Args {
   tableId: string;
@@ -15,9 +16,9 @@ interface Args {
 /** Envío a cocina, confirmación previa y salto a caja. */
 export function useOrderSend({ tableId, lines, cashOpen }: Args) {
   const navigate = useNavigate();
-  const sendToKitchen = usePos((s) => s.sendToKitchen);
-  const markToPay = usePos((s) => s.markToPay);
-  const setLinePriority = usePos((s) => s.setLinePriority);
+  const sendToKitchen = usePedidos((s) => s.sendToKitchen);
+  const markToPay = useGarzonaje((s) => s.markToPay);
+  const setLinePriority = usePedidos((s) => s.setLinePriority);
   const [confirmSend, setConfirmSend] = useState(false);
 
   const pending = lines.filter((l) => !l.sent);

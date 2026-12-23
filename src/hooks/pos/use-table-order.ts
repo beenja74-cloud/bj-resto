@@ -4,7 +4,9 @@ import { canOperateTable, esMando } from "@/lib/access";
 import { useAuth } from "@/lib/auth-context";
 import { useCashGate } from "@/lib/cash-gate";
 import { claimTable, useTableLock } from "@/lib/table-locks";
-import { usePos } from "@/store/pos-store";
+import { useCocina } from "@/modules/cocina/store";
+import { useGarzonaje } from "@/modules/garzonaje/store";
+import { usePedidos } from "@/modules/pedidos/store";
 
 /**
  * Estado base de la pantalla de pedido: mesa, orden activa, comensales,
@@ -12,11 +14,11 @@ import { usePos } from "@/store/pos-store";
  */
 export function useTableOrder(tableId: string) {
   const { session } = useAuth();
-  const staff = usePos((s) => s.staff);
-  const tables = usePos((s) => s.tables);
-  const orders = usePos((s) => s.orders);
-  const tickets = usePos((s) => s.tickets);
-  const setGuestsStore = usePos((s) => s.setGuests);
+  const staff = usePedidos((s) => s.staff);
+  const tables = useGarzonaje((s) => s.tables);
+  const orders = usePedidos((s) => s.orders);
+  const tickets = useCocina((s) => s.tickets);
+  const setGuestsStore = useGarzonaje((s) => s.setGuests);
   const { cashOpen } = useCashGate();
 
   /** Comensal activo: lo que se agregue queda a su nombre. */

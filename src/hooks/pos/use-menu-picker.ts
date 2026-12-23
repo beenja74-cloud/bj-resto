@@ -3,7 +3,8 @@ import { toast } from "sonner";
 
 import { CASH_CLOSED_MSG } from "@/lib/cash-gate";
 import { lineSignature, type MenuItem, type ModifierOption, type OrderLine } from "@/lib/pos-data";
-import { usePos } from "@/store/pos-store";
+import { useCarta } from "@/modules/carta/store";
+import { usePedidos } from "@/modules/pedidos/store";
 
 interface Args {
   tableId: string;
@@ -17,11 +18,11 @@ interface Args {
  * corrección de líneas aún no enviadas.
  */
 export function useMenuPicker({ tableId, lines, seat, cashOpen }: Args) {
-  const menu = usePos((s) => s.menu);
-  const categories = usePos((s) => s.categories);
-  const addLine = usePos((s) => s.addLine);
-  const changeQty = usePos((s) => s.changeQty);
-  const updateLine = usePos((s) => s.updateLine);
+  const menu = useCarta((s) => s.menu);
+  const categories = useCarta((s) => s.categories);
+  const addLine = usePedidos((s) => s.addLine);
+  const changeQty = usePedidos((s) => s.changeQty);
+  const updateLine = usePedidos((s) => s.updateLine);
 
   const [modalItem, setModalItem] = useState<MenuItem | null>(null);
   const [picked, setPicked] = useState<ModifierOption[]>([]);

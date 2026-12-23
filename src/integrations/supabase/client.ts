@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { getPosToken } from "@/lib/pos-session";
 import { deviceId } from "@/lib/device";
 import { sucursalSlug } from "@/lib/sucursal";
+import { timedFetch } from "@/lib/signal-quality";
 
 // Publishable (anon) credentials — safe to ship in the client bundle.
 const SUPABASE_URL =
@@ -21,6 +22,9 @@ const SUPABASE_PUBLISHABLE_KEY =
  * sucursal de la instalación, así que enviarla es lo que hace real la
  * separación entre locales.
  */
+// Mide tiempos reales de respuesta para avisar "señal lenta" sin pedir nada extra.
+const measuredFetch = timedFetch((input, init) => fetch(input, init));
+
 const fetchWithPosToken: typeof fetch = (input, init) => {
   const headers = new Headers(init?.headers);
   const token = getPosToken();
@@ -38,7 +42,7 @@ const fetchWithPosToken: typeof fetch = (input, init) => {
   } catch {
     /* sin sucursal declarada manda la de la instalación */
   }
-  return fetch(input, { ...init, headers });
+  return measuredFetch(input, { ...init, headers });
 };
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {

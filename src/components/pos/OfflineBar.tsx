@@ -1,5 +1,16 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { CheckCircle2, ChevronDown, CloudOff, RefreshCw, Trash2, WifiOff } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  CloudOff,
+  RefreshCw,
+  Satellite,
+  Snail,
+  Trash2,
+  WifiOff,
+} from "lucide-react";
+import { connectionMessage } from "@/lib/connection-mood";
+import { getSignalQuality, subscribeSignalQuality, type SignalQuality } from "@/lib/signal-quality";
 import {
   discardOp,
   flushQueue,
@@ -12,6 +23,27 @@ import {
 } from "@/lib/offline-queue";
 
 const EMPTY: OfflineQueueState = { ops: [], online: true, syncing: false, lastSyncAt: null };
+const GOOD_SIGNAL: SignalQuality = { slow: false, medianMs: null };
+
+/** Señal percibida (lenta o normal) según tiempos reales de respuesta. */
+export function useSignalQuality(): SignalQuality {
+  return useSyncExternalStore(subscribeSignalQuality, getSignalQuality, () => GOOD_SIGNAL);
+}
+
+function useBrowserOnline(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      window.addEventListener("online", cb);
+      window.addEventListener("offline", cb);
+      return () => {
+        window.removeEventListener("online", cb);
+        window.removeEventListener("offline", cb);
+      };
+    },
+    () => navigator.onLine,
+    () => true,
+  );
+}
 
 /** Estado vivo de la cola offline (comandas y cobros por enviar). */
 export function useOfflineQueue(): OfflineQueueState {
@@ -28,17 +60,23 @@ function opLabel(op: QueuedOp): string {
 }
 
 /**
- * Aviso discreto de conexión del POS.
+ * Aviso discreto y con buen ánimo de la conexión del POS.
  *
- * En vez de una barra que tapa la pantalla, se muestra una pastilla pequeña
- * en la esquina: color y número indican si falta subir algo. Al tocarla se
- * abre el detalle (reintentar, descartar, ver rechazos del servidor). Cuando
- * todo se sube, avisa "todo al día" unos segundos y desaparece sola.
+ * Una pastilla pequeña en la esquina con un titular amable ("buscando el
+ * satélite más cercano", "la antena está dando un internet lento") para que
+ * el personal sienta que la app sigue en pie y sólo falta señal. Al tocarla
+ * se abre la explicación honesta (qué pasa, qué queda guardado) y el detalle
+ * para reintentar o descartar rechazos del servidor. Al perder la señal la
+ * explicación se abre sola unos segundos. Cuando todo se sube, celebra y
+ * desaparece.
  */
 export function OfflineBar() {
   const { ops, online, syncing } = useOfflineQueue();
+  const { slow } = useSignalQuality();
+  const browserOnline = useBrowserOnline();
   const [open, setOpen] = useState(false);
   const [justSynced, setJustSynced] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => startOfflineQueue(), []);
 
@@ -48,52 +86,77 @@ export function OfflineBar() {
   const cambios = pending - comandas - cobros;
   const blocked = ops.filter((o) => o.blocked);
 
-  // Al quedar la cola vacía con internet, se confirma brevemente y se cierra.
+  const msg = connectionMessage(
+    { browserOnline, online, pending, syncing, blocked: blocked.length, slow, justSynced },
+    now,
+  );
+  const visible = msg.mood !== "ok";
+
+  // Rota el titular mientras el aviso está visible (sin re-renders si no).
   useEffect(() => {
-    if (!online || pending > 0) return;
+    if (!visible) return;
+    const t = window.setInterval(() => setNow(Date.now()), 12_000);
+    return () => window.clearInterval(t);
+  }, [visible]);
+
+  // Al quedar la cola vacía con internet, se confirma brevemente y se cierra.
+  const wasTrouble = useRef(false);
+  useEffect(() => {
+    if (!online || pending > 0) {
+      wasTrouble.current = true;
+      return;
+    }
+    if (!wasTrouble.current) return;
+    wasTrouble.current = false;
     setOpen(false);
     setJustSynced(true);
     const t = window.setTimeout(() => setJustSynced(false), 4000);
     return () => window.clearTimeout(t);
   }, [online, pending]);
 
+  // Al cortarse la señal, la explicación se abre sola unos segundos.
+  useEffect(() => {
+    if (online) return;
+    setOpen(true);
+    const t = window.setTimeout(() => setOpen(false), 7000);
+    return () => window.clearTimeout(t);
+  }, [online]);
+
   // Los rechazos del servidor sí piden atención: se abre el detalle.
   useEffect(() => {
     if (blocked.length > 0) setOpen(true);
   }, [blocked.length]);
 
-  if (online && pending === 0 && !justSynced) return null;
+  if (!visible) return null;
 
-  const tone = blocked.length
-    ? "bg-coral text-coral-foreground"
-    : online
-      ? pending > 0
-        ? "bg-butter"
-        : "bg-lime text-lime-foreground"
-      : "bg-card";
+  const tone =
+    msg.mood === "blocked"
+      ? "bg-coral text-coral-foreground"
+      : msg.mood === "back"
+        ? "bg-lime text-lime-foreground"
+        : msg.mood === "syncing" || msg.mood === "slow"
+          ? "bg-butter"
+          : "bg-card";
 
-  const chipText =
-    blocked.length > 0
-      ? `${blocked.length} rechazado${blocked.length === 1 ? "" : "s"}`
-      : online
-        ? pending > 0
-          ? syncing
-            ? `Subiendo ${pending}`
-            : `${pending} por subir`
-          : "Todo al día"
-        : pending > 0
-          ? `Sin internet · ${pending}`
-          : "Sin internet";
+  const Icon =
+    msg.mood === "blocked"
+      ? CloudOff
+      : msg.mood === "back"
+        ? CheckCircle2
+        : msg.mood === "slow"
+          ? Snail
+          : msg.mood === "offline"
+            ? WifiOff
+            : msg.mood === "syncing"
+              ? RefreshCw
+              : Satellite;
 
   return (
     <div className="pointer-events-none fixed bottom-3 left-3 z-40 flex max-w-[min(22rem,calc(100vw-1.5rem))] flex-col items-start gap-1.5">
       {open && (
         <div className="pointer-events-auto pop w-full rounded-2xl border-2 border-ink bg-card p-3 text-xs">
-          <p className="font-semibold">
-            {online
-              ? "Hay trabajo guardado en este equipo por subir."
-              : "Sin internet: sigue tomando comandas y cobrando. Todo queda guardado y se envía solo al volver la conexión."}
-          </p>
+          <p className="font-semibold">{msg.headline}</p>
+          <p className="mt-1 text-ink/75">{msg.detail}</p>
           {pending > 0 && (
             <p className="mt-1 text-ink/65">
               {[
@@ -149,16 +212,20 @@ export function OfflineBar() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-2.5 py-1 text-[11px] font-semibold shadow-sm ${tone}`}
+        aria-live="polite"
+        title={msg.detail}
+        className={`pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border-2 border-ink px-2.5 py-1 text-[11px] font-semibold shadow-sm ${tone}`}
       >
-        {blocked.length > 0 || (online && pending > 0) ? (
-          <CloudOff className="size-3.5 shrink-0" aria-hidden />
-        ) : online ? (
-          <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
-        ) : (
-          <WifiOff className="size-3.5 shrink-0" aria-hidden />
+        <Icon
+          className={`size-3.5 shrink-0 ${msg.mood === "syncing" && syncing ? "animate-spin" : ""} ${msg.mood === "unreachable" || msg.mood === "offline" ? "animate-pulse" : ""}`}
+          aria-hidden
+        />
+        <span className="min-w-0 truncate">{msg.headline}</span>
+        {pending > 0 && msg.mood !== "blocked" && (
+          <span className="shrink-0 rounded-full border border-ink/40 px-1.5 text-[10px]">
+            {pending}
+          </span>
         )}
-        {chipText}
         <ChevronDown
           className={`size-3 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden

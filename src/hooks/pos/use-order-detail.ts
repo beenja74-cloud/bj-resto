@@ -16,7 +16,8 @@ import {
   type StaffMember,
 } from "@/lib/pos-data";
 import { receiptDateLabel } from "@/lib/receipt";
-import { usePos } from "@/store/pos-store";
+import { useCarta } from "@/modules/carta/store";
+import { usePedidos } from "@/modules/pedidos/store";
 
 /** Etiqueta y color del estado en cocina de una línea ya enviada. */
 const KITCHEN_TONE: Record<string, { label: string; cls: string }> = {
@@ -46,10 +47,10 @@ export function useOrderDetail({
   guests,
   staff,
 }: Args) {
-  const menu = usePos((s) => s.menu);
-  const changeQtyStore = usePos((s) => s.changeQty);
-  const removeLineStore = usePos((s) => s.removeLine);
-  const updateLineStore = usePos((s) => s.updateLine);
+  const menu = useCarta((s) => s.menu);
+  const changeQtyStore = usePedidos((s) => s.changeQty);
+  const removeLineStore = usePedidos((s) => s.removeLine);
+  const updateLineStore = usePedidos((s) => s.updateLine);
   const branding = useBranding();
   const [showDetalle, setShowDetalle] = useState(false);
 

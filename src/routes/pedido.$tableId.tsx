@@ -20,7 +20,8 @@ import { useOrderSend } from "@/hooks/pos/use-order-send";
 import { useTableOrder } from "@/hooks/pos/use-table-order";
 import { tableBlockedMessage } from "@/lib/access";
 import { Button } from "@/components/ui/button";
-import { usePos } from "@/store/pos-store";
+import { useCarta } from "@/modules/carta/store";
+import { usePedidos } from "@/modules/pedidos/store";
 
 export const Route = createFileRoute("/pedido/$tableId")({
   // Pantalla de trabajo: depende de la sesión guardada en el equipo, así que
@@ -52,11 +53,11 @@ function PedidoPage() {
   const navigate = useNavigate();
   const [moreActions, setMoreActions] = useState(false);
   const [portalReady, setPortalReady] = useState(false);
-  const posLoaded = usePos((s) => s.loaded);
-  const posLoading = usePos((s) => s.loading);
-  const posError = usePos((s) => s.error);
-  const menu = usePos((s) => s.menu);
-  const addLine = usePos((s) => s.addLine);
+  const posLoaded = usePedidos((s) => s.loaded);
+  const posLoading = usePedidos((s) => s.loading);
+  const posError = usePedidos((s) => s.error);
+  const menu = useCarta((s) => s.menu);
+  const addLine = usePedidos((s) => s.addLine);
 
   useEffect(() => setPortalReady(true), []);
 

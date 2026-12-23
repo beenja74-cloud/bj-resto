@@ -83,7 +83,7 @@ export function describeDbError(error: DbErrorLike | null | undefined): DbErrorI
       tag: "sin_conexion",
       retryable: true,
       message:
-        "Sin conexión con el servidor. Lo que hagas queda guardado en el equipo y se enviará solo al volver la señal.",
+        "Se nos cortó la señal un momento 🛰️. Lo que hagas queda guardado en el equipo y se enviará solo al volver la conexión.",
     };
   }
 
