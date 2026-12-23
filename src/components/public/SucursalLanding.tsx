@@ -217,9 +217,7 @@ export function SucursalLanding({ sucursal }: { sucursal: string }) {
     name: local.restaurante,
     branchCode: local.nombre,
     url: typeof window === "undefined" ? `/restaurante/${sucursal}` : window.location.href,
-    image: isBdm
-      ? "https://bjresto.com/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.webp"
-      : local.logo_url || "/marketing/carta-real-demo.webp",
+    image: local.logo_url || undefined,
     address: {
       "@type": "PostalAddress",
       streetAddress: local.direccion || undefined,
@@ -567,12 +565,12 @@ function BdmLanding({
       <header className="bdm-header">
         <Link to="/restaurante/$sucursal" params={{ sucursal }} className="bdm-brand">
           <img
-            src="/assets/bdm-lounge/bdm-lounge-logo.webp"
-            alt="BDM Lounge"
+            src={local.logo_url || "/icon.svg"}
+            alt={`Logo de ${local.restaurante}`}
             className="bdm-brand__logo"
           />
           <span className="bdm-brand__copy">
-            <strong>BDM Lounge</strong>
+            <strong>{local.restaurante}</strong>
             <small>Bar · Dining · Moments</small>
           </span>
         </Link>

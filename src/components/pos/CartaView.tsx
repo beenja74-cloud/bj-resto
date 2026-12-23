@@ -412,7 +412,11 @@ export function CartaView({
   const brand = brandStyles(theme);
   // El logo del local tiene prioridad; si está vacío, se usa el logo global
   // configurado por el equipo dueño del servicio.
-  const logoUrl = !isBdm && !logoError ? logoDeCarta(theme.logo_url, marca.logoUrl) : "";
+  const logoUrl = !logoError
+    ? isBdm
+      ? logoDeCarta(theme.logo_url, null)
+      : logoDeCarta(theme.logo_url, marca.logoUrl)
+    : "";
 
   // Autoservicio: el comensal elige mesa y pide desde su teléfono.
   const auto = useAutoservicio(theme);

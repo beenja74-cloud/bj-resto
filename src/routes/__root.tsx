@@ -218,23 +218,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       : null;
     const pathname = (loaderData?.pathname ?? "/").replace(/\/+$/, "") || "/";
     const isSaasBrandRoute = SAAS_BRANDED_PATHS.has(pathname);
-    const isBdmLounge =
-      pathname === "/restaurante/bdm-lounge" ||
-      pathname === "/carta/bdm-lounge" ||
-      pathname === "/c/bdm-lounge";
     const saasLogo = BJRESTO_SAAS_ISOTIPO_URL;
     const socialLogo = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
-    const bdmLogo = "/assets/bdm-lounge/bdm-lounge-logo.webp";
-    const logo = branchHead?.iconUrl ?? (isBdmLounge ? bdmLogo : saasLogo);
-    const socialImage =
-      branchHead?.image ?? (isBdmLounge ? `https://bjresto.com${bdmLogo}` : socialLogo);
+    const logo = branchHead?.iconUrl ?? saasLogo;
+    const socialImage = branchHead?.image ?? socialLogo;
     const manifest =
       branchHead?.manifestUrl ??
-      (isBdmLounge
-        ? "/assets/bdm-lounge/manifest.webmanifest"
-        : isSaasBrandRoute
-          ? "/manifest-saas.webmanifest"
-          : "/manifest.webmanifest");
+      (isSaasBrandRoute ? "/manifest-saas.webmanifest" : "/manifest.webmanifest");
     return {
       meta: [
         { charSet: "utf-8" },

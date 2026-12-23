@@ -1595,8 +1595,18 @@ export function PresentacionPage() {
                 {label}
               </Link>
             ))}
+            <div className="presentation-mobile-actions xl:hidden">
+              <EntryAccessLink />
+              <Link
+                to="/demo"
+                onClick={() => setMobileNavOpen(false)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-lime px-3 py-2 text-xs font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)]"
+              >
+                Solicitar demo <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
           </nav>
-          <div className="presentation-header-actions flex shrink-0 flex-wrap justify-end gap-2">
+          <div className="presentation-header-actions hidden shrink-0 flex-wrap justify-end gap-2 xl:flex">
             <EntryAccessLink />
             <Link
               to="/demo"
