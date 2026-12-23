@@ -300,8 +300,8 @@ function RoiTeaser() {
 
 function WindowChrome({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <div className="overflow-hidden rounded-2xl border-2 border-ink/80 bg-card shadow-[4px_4px_0_0_rgba(0,0,0,0.12)]">
-      <div className="flex items-center justify-between gap-3 border-b-2 border-ink bg-canvas px-3.5 py-2 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/55">
+    <div className="flex h-[620px] flex-col overflow-hidden rounded-2xl border-2 border-ink/80 bg-card shadow-[4px_4px_0_0_rgba(0,0,0,0.12)] sm:h-[560px]">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-ink bg-canvas px-3.5 py-2 text-[9px] font-bold uppercase tracking-[0.16em] text-ink/55">
         <span className="flex items-center gap-2">
           <span className="flex gap-1">
             <i className="size-1.5 rounded-full bg-coral" />
@@ -312,7 +312,7 @@ function WindowChrome({ children, label }: { children: React.ReactNode; label: s
         </span>
         <span className="hidden sm:inline">BJresto / demo en vivo</span>
       </div>
-      {children}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
     </div>
   );
 }
