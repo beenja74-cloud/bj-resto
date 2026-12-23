@@ -14,6 +14,7 @@ export const featureCards = [
     eyebrow: "Experiencia",
     title: "Tu carta vende antes de que llegue el garzón",
     text: "QR, fotos, disponibilidad, promociones, eventos y marca del local conectados con la operación real.",
+    info: "El cliente llega a una experiencia propia del restaurante y el equipo recibe una señal útil para operar.",
     tone: "bg-butter/25",
   },
   {
@@ -21,6 +22,7 @@ export const featureCards = [
     eyebrow: "Operación",
     title: "Cada pedido llega donde tiene que llegar",
     text: "Mesas, cocina, caja y equipo trabajando sobre el mismo contexto de sucursal.",
+    info: "Menos mensajes cruzados: cada pedido conserva su mesa, estado y destino desde que nace hasta que se cobra.",
     tone: "bg-lime/20",
   },
   {
@@ -28,6 +30,7 @@ export const featureCards = [
     eyebrow: "Control",
     title: "Crece sin mezclar negocios ni permisos",
     text: "Roles, auditoría, fidelización y aislamiento por sucursal desde el primer día.",
+    info: "Puedes crecer con varias sucursales sin perder permisos, trazabilidad ni la separación de sus datos.",
     tone: "bg-sky/20",
   },
 ];
@@ -114,23 +117,27 @@ export const differentiatorCards = [
     icon: Store,
     label: "Contexto por sucursal",
     description: "La carta, los pedidos y los cierres mantienen el contexto del local.",
+    info: "El equipo trabaja con la sucursal correcta y evita mezclar operación entre locales.",
   },
   {
     icon: Users,
     label: "Roles por responsabilidad",
     description:
       "Cada integrante trabaja con las vistas que corresponden a su rol durante el turno.",
+    info: "Cada persona ve lo necesario para actuar, sin abrir permisos que no corresponden.",
   },
   {
     icon: ShieldCheck,
     label: "Datos aislados",
     description:
       "La información de cada sucursal permanece separada para evitar cruces entre locales.",
+    info: "La separación de datos protege el contexto de cada negocio y facilita una administración ordenada.",
   },
   {
     icon: BarChart3,
     label: "Decisiones con señales",
     description:
       "El encargado consulta el estado de mesas, pedidos y caja desde la misma operación.",
+    info: "Las señales importantes aparecen juntas para decidir antes de que el problema crezca.",
   },
 ];

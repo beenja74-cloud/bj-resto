@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { flushLogs } from "@/lib/logs";
 import { reportViewError, viewLabel } from "@/lib/error-engine";
+import { readLastSafeRoute } from "@/lib/route-memory";
 
 interface Props {
   /** Vista o ruta que se protege; queda en el registro. */
@@ -11,6 +12,7 @@ interface Props {
 interface State {
   error: unknown;
   retries: number;
+  lastRoute: string | null;
 }
 
 const MAX_RETRIES = 2;
@@ -21,7 +23,11 @@ const MAX_RETRIES = 2;
  * (y el servidor agrega sucursal, persona y rol), y se puede reintentar.
  */
 export class ViewErrorBoundary extends Component<Props, State> {
-  override state: State = { error: null, retries: 0 };
+  override state: State = { error: null, retries: 0, lastRoute: null };
+
+  override componentDidMount() {
+    this.setState({ lastRoute: readLastSafeRoute() });
+  }
 
   static getDerivedStateFromError(error: unknown): Partial<State> {
     return { error: error ?? new Error("Error desconocido") };
@@ -35,7 +41,7 @@ export class ViewErrorBoundary extends Component<Props, State> {
   override componentDidUpdate(prev: Props) {
     // Cambiar de sección limpia el error: la vista nueva parte de cero.
     if (prev.view !== this.props.view && this.state.error) {
-      this.setState({ error: null, retries: 0 });
+      this.setState({ error: null, retries: 0, lastRoute: readLastSafeRoute() });
     }
   }
 
@@ -71,6 +77,14 @@ export class ViewErrorBoundary extends Component<Props, State> {
             >
               {canRetry ? "Reintentar" : "Reintentos agotados"}
             </button>
+            {this.state.lastRoute ? (
+              <a
+                href={this.state.lastRoute}
+                className="rounded-xl border-2 border-ink bg-butter px-4 py-2 text-sm font-semibold"
+              >
+                Última sección
+              </a>
+            ) : null}
             <button
               type="button"
               onClick={() => window.location.reload()}

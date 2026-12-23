@@ -57,6 +57,7 @@ import {
 import { useSucursalEnLaUrl } from "@/lib/sucursal-url";
 import appCss from "../styles.css?url";
 import { reportRuntimeError } from "../lib/runtime-error-reporting";
+import { readLastSafeRoute, rememberSafeRoute } from "@/lib/route-memory";
 import { CookieConsent, PublicAnalytics } from "@/components/public/PublicSite";
 import { WhatsAppFlotante } from "@/components/soporte/WhatsAppSoporte";
 import { InstallAppProvider } from "@/components/pos/InstallApp";
@@ -81,6 +82,7 @@ const SAAS_BRANDED_PATHS = new Set([
   "/para-agentes",
   "/preguntasfrecuentes",
   "/privacidad",
+  "/retornodeinversion",
   "/saas",
   "/terminos",
   "/trabaja-con-nosotros",
@@ -88,9 +90,11 @@ const SAAS_BRANDED_PATHS = new Set([
 ]);
 
 function NotFoundComponent() {
+  const [lastRoute, setLastRoute] = useState<string | null>(null);
   useEffect(() => {
     const path = window.location.pathname + window.location.search;
     if (isBaitPath(path)) trapIntruder("ruta_senuelo", { ruta: path.slice(0, 200) });
+    setLastRoute(readLastSafeRoute());
   }, []);
   return (
     <div className="grid min-h-screen place-items-center bg-canvas px-4 text-ink">
@@ -115,9 +119,17 @@ function NotFoundComponent() {
           a un lugar conocido:
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
+          {lastRoute ? (
+            <a
+              href={lastRoute}
+              className="basis-full rounded-xl border-2 border-ink bg-lime px-4 py-2.5 text-sm font-bold shadow-[3px_3px_0_0_var(--color-ink)]"
+            >
+              Volver a donde estabas
+            </a>
+          ) : null}
           <Link
             to="/carta"
-            className="rounded-xl border-2 border-ink bg-lime px-4 py-2.5 text-sm font-bold shadow-[3px_3px_0_0_var(--color-ink)]"
+            className="rounded-xl border-2 border-ink bg-canvas px-4 py-2.5 text-sm font-semibold"
           >
             Ver carta
           </Link>
@@ -137,6 +149,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   const [retryCount, setRetryCount] = useState(0);
+  const [lastRoute, setLastRoute] = useState<string | null>(null);
+  const currentPath = useRouterState({ select: (s) => s.location.pathname });
   const retryAllowed = retryCount < 2;
   useEffect(() => {
     reportRuntimeError(error, { boundary: "tanstack_root_error_component" });
@@ -145,6 +159,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
       void flushLogs();
     });
   }, [error]);
+  useEffect(() => {
+    const route = readLastSafeRoute();
+    setLastRoute(route && route !== currentPath ? route : null);
+  }, [currentPath]);
 
   return (
     <div className="grid min-h-screen place-items-center bg-canvas px-4 text-ink">
@@ -175,6 +193,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               Para evitar un bucle, vuelve al inicio y abre nuevamente la sección.
             </p>
           )}
+          {lastRoute ? (
+            <a
+              href={lastRoute}
+              className="inline-flex items-center justify-center rounded-xl border-2 border-ink bg-butter px-4 py-2.5 text-sm font-semibold"
+            >
+              Volver a la última sección
+            </a>
+          ) : null}
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-xl border-2 border-ink bg-canvas px-4 py-2.5 text-sm font-semibold"
@@ -414,6 +440,10 @@ function StartupStyleProvider({
 function RootContent({ style }: { style: Awaited<ReturnType<typeof getStartupStyle>> }) {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigationStatus = useRouterState({ select: (s) => s.status });
+  useEffect(() => {
+    if (navigationStatus === "idle") rememberSafeRoute(pathname);
+  }, [navigationStatus, pathname]);
   useEffect(() => {
     const revisarContinuidad = async () => {
       const ticket = capturarTicketContinuidad() ?? leerTicketContinuidad();

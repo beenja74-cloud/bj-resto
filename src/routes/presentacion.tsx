@@ -20,7 +20,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BJRESTO_SAAS_ISOTIPO_ON_DARK_URL,
   BJRESTO_SAAS_ISOTIPO_SIZE,
@@ -942,6 +942,30 @@ function RoleFlow() {
   );
 }
 
+function InfoHoverCard({ children, info }: { children: ReactNode; info: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="group relative">
+      {children}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label="Mostrar más información"
+        onClick={() => setOpen((value) => !value)}
+        className="absolute right-2 top-2 grid size-8 place-items-center rounded-full border-2 border-ink bg-card text-sm font-bold shadow-[2px_2px_0_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        i
+      </button>
+      <div
+        role="status"
+        className={`pointer-events-none absolute inset-0 flex items-end rounded-lg bg-ink/90 p-4 text-xs font-semibold leading-relaxed text-canvas transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
+      >
+        {info}
+      </div>
+    </div>
+  );
+}
+
 function RealAppFrame() {
   return (
     <div className="overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[5px_5px_0_0_var(--color-ink)]">
@@ -1180,40 +1204,44 @@ export function PresentacionPage() {
       </div>
       <div className="mt-5 grid gap-2.5 md:grid-cols-3">
         {featureCards.map((item, cardIndex) => (
-          <div
-            key={item.title}
-            className={`overflow-hidden rounded-lg border border-ink/20 ${item.tone}`}
-          >
-            <img
-              src={
-                cardIndex === 0
-                  ? menuPhoto.url
-                  : cardIndex === 1
-                    ? kitchenPhoto.url
-                    : restaurantPhoto.url
-              }
-              alt={
-                cardIndex === 0
-                  ? "Platos y bebidas para una carta atractiva"
-                  : cardIndex === 1
-                    ? "Cocina y encargado coordinando el turno"
-                    : "Un restaurante con atención en salón"
-              }
-              loading="lazy"
-              decoding="async"
-              width={1536}
-              height={1024}
-              className="h-28 w-full object-cover sm:h-32"
-            />
-            <div className="p-3.5">
-              <item.icon className="size-6" />
-              <p className="mt-4 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/55">
-                {item.eyebrow}
-              </p>
-              <h3 className="mt-1.5 font-display text-lg font-bold leading-tight">{item.title}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-ink/65">{item.text}</p>
+          <InfoHoverCard key={item.title} info={item.info}>
+            <div
+              key={item.title}
+              className={`overflow-hidden rounded-lg border border-ink/20 ${item.tone}`}
+            >
+              <img
+                src={
+                  cardIndex === 0
+                    ? menuPhoto.url
+                    : cardIndex === 1
+                      ? kitchenPhoto.url
+                      : restaurantPhoto.url
+                }
+                alt={
+                  cardIndex === 0
+                    ? "Platos y bebidas para una carta atractiva"
+                    : cardIndex === 1
+                      ? "Cocina y encargado coordinando el turno"
+                      : "Un restaurante con atención en salón"
+                }
+                loading="lazy"
+                decoding="async"
+                width={1536}
+                height={1024}
+                className="h-28 w-full object-cover sm:h-32"
+              />
+              <div className="p-3.5">
+                <item.icon className="size-6" />
+                <p className="mt-4 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/55">
+                  {item.eyebrow}
+                </p>
+                <h3 className="mt-1.5 font-display text-lg font-bold leading-tight">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-ink/65">{item.text}</p>
+              </div>
             </div>
-          </div>
+          </InfoHoverCard>
         ))}
       </div>
     </div>,
@@ -1520,11 +1548,13 @@ export function PresentacionPage() {
         />
       </div>
       <div className="mt-7 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-        {differentiatorCards.map(({ icon: Icon, label }) => (
-          <div key={label} className="rounded-xl border-2 border-canvas/20 bg-canvas/5 p-3.5">
-            <Icon className="size-5 text-butter" />
-            <span className="mt-5 block font-display text-base font-bold">{label}</span>
-          </div>
+        {differentiatorCards.map(({ icon: Icon, label, info }) => (
+          <InfoHoverCard key={label} info={info}>
+            <div className="rounded-xl border-2 border-canvas/20 bg-canvas/5 p-3.5">
+              <Icon className="size-5 text-butter" />
+              <span className="mt-5 block font-display text-base font-bold">{label}</span>
+            </div>
+          </InfoHoverCard>
         ))}
       </div>
     </div>,
