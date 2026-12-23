@@ -24,6 +24,8 @@ import {
   type SaasSucursal,
 } from "@/lib/saas";
 import { browserLabel, durationLabel, logDateTime, LOG_KINDS } from "@/lib/logs";
+import { ErrorsPanel } from "@/components/pos/ErrorsPanel";
+import type { ErrorRowInput } from "@/lib/error-summary";
 
 const card = "rounded-2xl border-2 border-ink bg-card p-4";
 const input = "rounded-xl border-2 border-ink bg-canvas px-3 py-2 text-sm";
@@ -37,7 +39,7 @@ const RANGOS = [
   { key: "30d", label: "30 días", horas: 24 * 30 },
 ] as const;
 
-type Vista = "eventos" | "personas" | "equipos";
+type Vista = "eventos" | "errores" | "personas" | "equipos";
 
 function tonoNivel(level: string): string {
   if (level === "error") return "bg-destructive/25";
@@ -78,6 +80,32 @@ export function RegistrosSaas({ sucursales }: { sucursales: SaasSucursal[] }) {
     retry: 2,
   });
 
+  // Motor de errores: todos los errores del período, por sucursal, rol y usuario.
+  const errores = useQuery({
+    queryKey: ["saas-log-errores", sucursalId, horas],
+    queryFn: () => fetchSaasLogs({ ...filtro, kind: "error", limite: 2000 }),
+    enabled: vista === "errores",
+    refetchInterval: 30_000,
+    retry: 2,
+  });
+  const filasErrores = useMemo<ErrorRowInput[]>(
+    () =>
+      (errores.data ?? []).map((l) => ({
+        id: l.id,
+        createdAt: l.created_at,
+        sucursal: l.sucursal,
+        restaurante: l.restaurante,
+        staffName: l.staff_name,
+        staffRole: l.staff_role,
+        action: l.action,
+        level: l.level,
+        message: l.message,
+        path: l.path,
+        meta: l.meta,
+      })),
+    [errores.data],
+  );
+
   const sesiones = useQuery({
     queryKey: ["saas-log-sesiones", sucursalId, horas],
     queryFn: () => fetchSaasLogSesiones(filtro),
@@ -94,7 +122,14 @@ export function RegistrosSaas({ sucursales }: { sucursales: SaasSucursal[] }) {
     retry: 2,
   });
 
-  const activa = vista === "eventos" ? eventos : vista === "personas" ? sesiones : equipos;
+  const activa =
+    vista === "eventos"
+      ? eventos
+      : vista === "errores"
+        ? errores
+        : vista === "personas"
+          ? sesiones
+          : equipos;
 
   const opciones = useMemo(
     () =>
@@ -176,6 +211,11 @@ export function RegistrosSaas({ sucursales }: { sucursales: SaasSucursal[] }) {
         {(
           [
             { id: "eventos", texto: "Qué pasó", icono: <Activity className="size-3.5" /> },
+            {
+              id: "errores",
+              texto: "Errores por rol y usuario",
+              icono: <AlertTriangle className="size-3.5" />,
+            },
             { id: "personas", texto: "Quién estuvo", icono: <Users className="size-3.5" /> },
             { id: "equipos", texto: "Equipos", icono: <MonitorSmartphone className="size-3.5" /> },
           ] as const
@@ -232,6 +272,14 @@ export function RegistrosSaas({ sucursales }: { sucursales: SaasSucursal[] }) {
             Reintentar
           </button>
         </div>
+      )}
+
+      {vista === "errores" && !errores.isLoading && (
+        <ErrorsPanel
+          rows={filasErrores}
+          multiSucursal={!sucursalId}
+          truncated={filasErrores.length >= 2000}
+        />
       )}
 
       {vista === "eventos" && (

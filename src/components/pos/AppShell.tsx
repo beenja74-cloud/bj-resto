@@ -30,6 +30,7 @@ import { useSaasAdmin } from "@/hooks/use-saas-admin";
 import { SkinPicker } from "@/components/pos/SkinPicker";
 import { LogoServicio } from "@/components/pos/LogoServicio";
 import { OfflineBar } from "@/components/pos/OfflineBar";
+import { ViewErrorBoundary } from "@/components/pos/ViewErrorBoundary";
 import { SaasGate } from "@/components/pos/SaasGate";
 import { SuperAdminBar } from "@/components/pos/SuperAdminBar";
 import { greeting } from "@/lib/pos-data";
@@ -491,7 +492,7 @@ export function AppShell({
           ) : (
             /* key por vista: cada cambio de sección entra con una transición suave */
             <div key={view ?? title} className="route-in flex min-h-0 min-w-0 flex-1 flex-col">
-              {children}
+              <ViewErrorBoundary view={view ?? title}>{children}</ViewErrorBoundary>
             </div>
           )}
         </main>

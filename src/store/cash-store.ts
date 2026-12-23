@@ -15,6 +15,7 @@ import { sucursalSlug } from "@/lib/sucursal";
 import { resolvePosScope } from "@/lib/tenant/pos-scope";
 import type { PosActor } from "@/store/pos/types";
 import { supabase } from "@/integrations/supabase/client";
+import { wrapStoreActions } from "@/lib/error-engine";
 
 export interface CashMovementInput {
   kind: CashMovement["kind"];
@@ -160,206 +161,208 @@ export function openSessionOf(sessions: CashSession[]): CashSession | null {
 let cashLoadVersion = 0;
 let cashLoadingScope = "";
 
-export const useCash = create<CashState>((set, get) => ({
-  tenantScope: sucursalSlug() ?? "",
-  loaded: false,
-  loading: false,
-  error: null,
-  syncedAt: 0,
-  sessions: [],
-  movements: [],
-  handovers: [],
-  payments: [],
+export const useCash = create<CashState>((set, get) =>
+  wrapStoreActions("caja", {
+    tenantScope: sucursalSlug() ?? "",
+    loaded: false,
+    loading: false,
+    error: null,
+    syncedAt: 0,
+    sessions: [],
+    movements: [],
+    handovers: [],
+    payments: [],
 
-  async load(days = 30) {
-    const scope = sucursalSlug() ?? "";
-    if (get().tenantScope !== scope) {
-      cashLoadVersion += 1;
-      cashLoadingScope = "";
-      set({
-        tenantScope: scope,
-        loaded: false,
-        loading: false,
-        error: null,
-        syncedAt: 0,
-        sessions: [],
-        movements: [],
-        handovers: [],
-        payments: [],
-      });
-    }
-    if (get().loading && cashLoadingScope === scope) return;
-    const requestVersion = ++cashLoadVersion;
-    cashLoadingScope = scope;
-    set({ loading: true, error: null });
-    try {
-      const posScope = await resolvePosScope();
-      if (requestVersion !== cashLoadVersion || scope !== (sucursalSlug() ?? "")) return;
-      const from = new Date(Date.now() - Math.max(1, days) * 86400000).toISOString();
-      const [sessions, movements, handovers, payments] = await Promise.all([
-        supabase
-          .from("cash_sessions")
-          .select("*")
-          .eq("tenant_id", posScope.tenantId)
-          .eq("sucursal_id", posScope.sucursalId)
-          .order("opened_at", { ascending: false })
-          .limit(200),
-        supabase
-          .from("cash_movements")
-          .select("*")
-          .eq("tenant_id", posScope.tenantId)
-          .eq("sucursal_id", posScope.sucursalId)
-          .gte("created_at", from)
-          .order("created_at", { ascending: false })
-          .limit(1000),
-        supabase
-          .from("shift_handovers")
-          .select("*")
-          .eq("tenant_id", posScope.tenantId)
-          .eq("sucursal_id", posScope.sucursalId)
-          .gte("created_at", from)
-          .order("created_at", { ascending: false })
-          .limit(500),
-        supabase
-          .from("payments")
-          .select("*")
-          .eq("tenant_id", posScope.tenantId)
-          .eq("sucursal_id", posScope.sucursalId)
-          .gte("created_at", from)
-          .order("created_at", { ascending: false })
-          .limit(2000),
-      ]);
-      if (requestVersion !== cashLoadVersion || scope !== (sucursalSlug() ?? "")) return;
-      const firstError = sessions.error ?? movements.error ?? handovers.error ?? payments.error;
-      if (firstError) {
-        set({ loading: false, loaded: true, error: errorMessage(firstError) });
-        return;
+    async load(days = 30) {
+      const scope = sucursalSlug() ?? "";
+      if (get().tenantScope !== scope) {
+        cashLoadVersion += 1;
+        cashLoadingScope = "";
+        set({
+          tenantScope: scope,
+          loaded: false,
+          loading: false,
+          error: null,
+          syncedAt: 0,
+          sessions: [],
+          movements: [],
+          handovers: [],
+          payments: [],
+        });
       }
-      set({
-        sessions: (sessions.data ?? []).map((row) => mapSession(row as DbRow)),
-        movements: (movements.data ?? []).map((row) => mapMovement(row as DbRow)),
-        handovers: (handovers.data ?? []).map((row) => mapHandover(row as DbRow)),
-        payments: (payments.data ?? []).map((row) => mapCashPayment(row as DbRow)),
-        loading: false,
-        loaded: true,
-        error: null,
-        syncedAt: Date.now(),
+      if (get().loading && cashLoadingScope === scope) return;
+      const requestVersion = ++cashLoadVersion;
+      cashLoadingScope = scope;
+      set({ loading: true, error: null });
+      try {
+        const posScope = await resolvePosScope();
+        if (requestVersion !== cashLoadVersion || scope !== (sucursalSlug() ?? "")) return;
+        const from = new Date(Date.now() - Math.max(1, days) * 86400000).toISOString();
+        const [sessions, movements, handovers, payments] = await Promise.all([
+          supabase
+            .from("cash_sessions")
+            .select("*")
+            .eq("tenant_id", posScope.tenantId)
+            .eq("sucursal_id", posScope.sucursalId)
+            .order("opened_at", { ascending: false })
+            .limit(200),
+          supabase
+            .from("cash_movements")
+            .select("*")
+            .eq("tenant_id", posScope.tenantId)
+            .eq("sucursal_id", posScope.sucursalId)
+            .gte("created_at", from)
+            .order("created_at", { ascending: false })
+            .limit(1000),
+          supabase
+            .from("shift_handovers")
+            .select("*")
+            .eq("tenant_id", posScope.tenantId)
+            .eq("sucursal_id", posScope.sucursalId)
+            .gte("created_at", from)
+            .order("created_at", { ascending: false })
+            .limit(500),
+          supabase
+            .from("payments")
+            .select("*")
+            .eq("tenant_id", posScope.tenantId)
+            .eq("sucursal_id", posScope.sucursalId)
+            .gte("created_at", from)
+            .order("created_at", { ascending: false })
+            .limit(2000),
+        ]);
+        if (requestVersion !== cashLoadVersion || scope !== (sucursalSlug() ?? "")) return;
+        const firstError = sessions.error ?? movements.error ?? handovers.error ?? payments.error;
+        if (firstError) {
+          set({ loading: false, loaded: true, error: errorMessage(firstError) });
+          return;
+        }
+        set({
+          sessions: (sessions.data ?? []).map((row) => mapSession(row as DbRow)),
+          movements: (movements.data ?? []).map((row) => mapMovement(row as DbRow)),
+          handovers: (handovers.data ?? []).map((row) => mapHandover(row as DbRow)),
+          payments: (payments.data ?? []).map((row) => mapCashPayment(row as DbRow)),
+          loading: false,
+          loaded: true,
+          error: null,
+          syncedAt: Date.now(),
+        });
+      } catch (e) {
+        if (requestVersion !== cashLoadVersion || scope !== (sucursalSlug() ?? "")) return;
+        set({ loading: false, loaded: true, error: errorMessage(e instanceof Error ? e : null) });
+      } finally {
+        if (requestVersion === cashLoadVersion) cashLoadingScope = "";
+      }
+    },
+
+    subscribe() {
+      const channel = supabase
+        .channel(`cash-store-${Date.now()}`)
+        .on("postgres_changes", { event: "*", schema: "public", table: "cash_sessions" }, () => {
+          void get().load();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "cash_movements" }, () => {
+          void get().load();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "payments" }, () => {
+          void get().load();
+        })
+        .subscribe();
+      return () => {
+        void supabase.removeChannel(channel);
+      };
+    },
+
+    async openSession(actor, openingAmount) {
+      await resolvePosScope();
+      const { error } = await supabase.rpc("pos_open_cash_session", {
+        p_token: token(actor),
+        p_opening_amount: Math.max(0, Math.round(Number(openingAmount) || 0)),
       });
-    } catch (e) {
-      if (requestVersion !== cashLoadVersion || scope !== (sucursalSlug() ?? "")) return;
-      set({ loading: false, loaded: true, error: errorMessage(e instanceof Error ? e : null) });
-    } finally {
-      if (requestVersion === cashLoadVersion) cashLoadingScope = "";
-    }
-  },
+      if (error) throw new Error(errorMessage(error));
+      await get().load();
+    },
 
-  subscribe() {
-    const channel = supabase
-      .channel(`cash-store-${Date.now()}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "cash_sessions" }, () => {
-        void get().load();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "cash_movements" }, () => {
-        void get().load();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "payments" }, () => {
-        void get().load();
-      })
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  },
+    async closeSession(actor, input) {
+      await resolvePosScope();
+      const scope = sucursalSlug() ?? "";
+      if (get().tenantScope !== scope) await get().load();
+      if (get().tenantScope !== scope)
+        throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
+      const active = openSessionOf(get().sessions);
+      if (!active) throw new Error("No hay caja abierta.");
+      const expected = summarize(
+        paymentsOfSession(get().payments, active),
+        movementsOfSession(get().movements, active),
+        active.openingAmount,
+      ).efectivoEsperado;
+      const { error } = await supabase.rpc("pos_close_cash_session", {
+        p_token: token(actor),
+        p_session_id: active.id,
+        p_counted_cash: Math.round(Number(input.cash) || 0),
+        p_counted_card: Math.round(Number(input.card) || 0),
+        p_counted_transfer: Math.round(Number(input.transfer) || 0),
+        p_notes: input.notes ?? null,
+        p_expected_cash: Math.round(expected),
+      });
+      if (error) throw new Error(errorMessage(error));
+      await get().load();
+    },
 
-  async openSession(actor, openingAmount) {
-    await resolvePosScope();
-    const { error } = await supabase.rpc("pos_open_cash_session", {
-      p_token: token(actor),
-      p_opening_amount: Math.max(0, Math.round(Number(openingAmount) || 0)),
-    });
-    if (error) throw new Error(errorMessage(error));
-    await get().load();
-  },
+    async addMovement(actor, input) {
+      await resolvePosScope();
+      const scope = sucursalSlug() ?? "";
+      if (get().tenantScope !== scope) await get().load();
+      if (get().tenantScope !== scope)
+        throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
+      const active = openSessionOf(get().sessions);
+      if (!active) throw new Error("Caja no abierta.");
+      const { error } = await supabase.rpc("pos_cash_movement", {
+        p_token: token(actor),
+        p_session_id: active.id,
+        p_kind: input.kind,
+        p_amount: Math.max(0, Math.round(Number(input.amount) || 0)),
+        p_reason: input.reason ?? null,
+        p_category: input.category ?? null,
+        p_supplier: input.supplier ?? null,
+        p_document: input.document ?? null,
+      });
+      if (error) throw new Error(errorMessage(error));
+      await get().load();
+    },
 
-  async closeSession(actor, input) {
-    await resolvePosScope();
-    const scope = sucursalSlug() ?? "";
-    if (get().tenantScope !== scope) await get().load();
-    if (get().tenantScope !== scope)
-      throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
-    const active = openSessionOf(get().sessions);
-    if (!active) throw new Error("No hay caja abierta.");
-    const expected = summarize(
-      paymentsOfSession(get().payments, active),
-      movementsOfSession(get().movements, active),
-      active.openingAmount,
-    ).efectivoEsperado;
-    const { error } = await supabase.rpc("pos_close_cash_session", {
-      p_token: token(actor),
-      p_session_id: active.id,
-      p_counted_cash: Math.round(Number(input.cash) || 0),
-      p_counted_card: Math.round(Number(input.card) || 0),
-      p_counted_transfer: Math.round(Number(input.transfer) || 0),
-      p_notes: input.notes ?? null,
-      p_expected_cash: Math.round(expected),
-    });
-    if (error) throw new Error(errorMessage(error));
-    await get().load();
-  },
-
-  async addMovement(actor, input) {
-    await resolvePosScope();
-    const scope = sucursalSlug() ?? "";
-    if (get().tenantScope !== scope) await get().load();
-    if (get().tenantScope !== scope)
-      throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
-    const active = openSessionOf(get().sessions);
-    if (!active) throw new Error("Caja no abierta.");
-    const { error } = await supabase.rpc("pos_cash_movement", {
-      p_token: token(actor),
-      p_session_id: active.id,
-      p_kind: input.kind,
-      p_amount: Math.max(0, Math.round(Number(input.amount) || 0)),
-      p_reason: input.reason ?? null,
-      p_category: input.category ?? null,
-      p_supplier: input.supplier ?? null,
-      p_document: input.document ?? null,
-    });
-    if (error) throw new Error(errorMessage(error));
-    await get().load();
-  },
-
-  async handover(actor, input) {
-    const posScope = await resolvePosScope();
-    const scope = sucursalSlug() ?? "";
-    if (get().tenantScope !== scope) await get().load();
-    if (get().tenantScope !== scope)
-      throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
-    const active = openSessionOf(get().sessions);
-    if (!active) throw new Error("Caja no abierta.");
-    const expected = summarize(
-      paymentsOfSession(get().payments, active),
-      movementsOfSession(get().movements, active),
-      active.openingAmount,
-    ).efectivoEsperado;
-    const countedCash = Math.round(Number(input.countedCash) || 0);
-    const { error } = await supabase.from("shift_handovers").insert({
-      tenant_id: posScope.tenantId,
-      sucursal_id: posScope.sucursalId,
-      session_id: active.id,
-      from_staff_id: actor?.id ?? null,
-      from_staff_name: actor?.name ?? null,
-      to_staff_id: input.toStaffId,
-      to_staff_name: input.toStaffName,
-      counted_cash: countedCash,
-      expected_cash: Math.round(expected),
-      difference: countedCash - Math.round(expected),
-      notes: input.notes ?? null,
-    });
-    if (error) throw new Error(errorMessage(error));
-    await get().load();
-  },
-}));
+    async handover(actor, input) {
+      const posScope = await resolvePosScope();
+      const scope = sucursalSlug() ?? "";
+      if (get().tenantScope !== scope) await get().load();
+      if (get().tenantScope !== scope)
+        throw new Error("La sucursal de caja cambió. Actualiza la pantalla e intenta de nuevo.");
+      const active = openSessionOf(get().sessions);
+      if (!active) throw new Error("Caja no abierta.");
+      const expected = summarize(
+        paymentsOfSession(get().payments, active),
+        movementsOfSession(get().movements, active),
+        active.openingAmount,
+      ).efectivoEsperado;
+      const countedCash = Math.round(Number(input.countedCash) || 0);
+      const { error } = await supabase.from("shift_handovers").insert({
+        tenant_id: posScope.tenantId,
+        sucursal_id: posScope.sucursalId,
+        session_id: active.id,
+        from_staff_id: actor?.id ?? null,
+        from_staff_name: actor?.name ?? null,
+        to_staff_id: input.toStaffId,
+        to_staff_name: input.toStaffName,
+        counted_cash: countedCash,
+        expected_cash: Math.round(expected),
+        difference: countedCash - Math.round(expected),
+        notes: input.notes ?? null,
+      });
+      if (error) throw new Error(errorMessage(error));
+      await get().load();
+    },
+  }),
+);
 
 if (typeof window !== "undefined") {
   window.addEventListener("bjresto:tenant-change", () => {

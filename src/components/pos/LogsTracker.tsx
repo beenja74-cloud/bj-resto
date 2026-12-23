@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { logNav, startLogging } from "@/lib/logs";
+import { installToastTrap } from "@/lib/error-engine";
 
 /**
  * Enciende el módulo de registros una sola vez y anota cada cambio de pantalla
@@ -10,7 +11,11 @@ import { logNav, startLogging } from "@/lib/logs";
 export function LogsTracker() {
   const router = useRouter();
 
-  useEffect(() => startLogging(), []);
+  useEffect(() => {
+    // Motor de errores: cada aviso de error que ve el personal queda registrado.
+    installToastTrap();
+    return startLogging();
+  }, []);
 
   useEffect(() => {
     logNav(window.location.pathname + window.location.search);

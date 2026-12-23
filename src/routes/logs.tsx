@@ -19,6 +19,7 @@ import {
   type LogSessionRow,
 } from "@/lib/logs";
 import { ROLE_LABEL } from "@/lib/access";
+import { ErrorsPanel } from "@/components/pos/ErrorsPanel";
 
 export const Route = createFileRoute("/logs")({
   // Pantalla de trabajo: depende de la sesión guardada en el equipo, así que
@@ -51,7 +52,7 @@ const input =
 const chip = "rounded-lg border-2 border-ink px-2.5 py-1 text-[11px] font-semibold";
 const field = "min-w-0";
 
-type Tab = "eventos" | "sesiones" | "dispositivos";
+type Tab = "eventos" | "errores" | "sesiones" | "dispositivos";
 
 const RANGES: { key: string; label: string; hours: number }[] = [
   { key: "1h", label: "Última hora", hours: 1 },
@@ -118,6 +119,22 @@ function LogsPage() {
     const from = new Date(to.getTime() - hours * 3600_000);
     return { from: from.toISOString(), to: to.toISOString() };
   }, [range, minute]);
+
+  // Motor de errores: todos los errores del período, agrupados por rol y usuario.
+  const errorsQuery = useQuery({
+    queryKey: ["logs-errores", window_.from, window_.to, clientId],
+    queryFn: () =>
+      fetchLogs({
+        from: window_.from,
+        to: window_.to,
+        kind: "error",
+        clientId: clientId || null,
+        limit: 2000,
+      }),
+    enabled: tab === "errores",
+    placeholderData: keepPreviousData,
+    refetchInterval: 30_000,
+  });
 
   const query = useQuery({
     queryKey: ["logs", window_.from, window_.to, kind, clientId, search],
@@ -268,6 +285,7 @@ function LogsPage() {
             {(
               [
                 ["eventos", "Eventos"],
+                ["errores", "Errores por rol y usuario"],
                 ["sesiones", "Sesiones y tiempo"],
                 ["dispositivos", "Dispositivos e IP"],
               ] as [Tab, string][]
@@ -460,6 +478,25 @@ function LogsPage() {
               )}
             </div>
           </div>
+        )}
+
+        {tab === "errores" && (
+          <>
+            {errorsQuery.isError && (
+              <p className={`${card} bg-coral/20 text-sm font-semibold`}>
+                No pudimos traer los errores.{" "}
+                {errorsQuery.error instanceof Error ? errorsQuery.error.message : ""}
+              </p>
+            )}
+            {errorsQuery.isLoading ? (
+              <p className="text-sm font-semibold text-ink/60">Cargando errores…</p>
+            ) : (
+              <ErrorsPanel
+                rows={errorsQuery.data ?? []}
+                truncated={(errorsQuery.data?.length ?? 0) >= 2000}
+              />
+            )}
+          </>
         )}
 
         {tab === "sesiones" && (

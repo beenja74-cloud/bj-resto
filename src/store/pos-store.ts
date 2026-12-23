@@ -9,6 +9,7 @@ import { createSyncSlice } from "@/store/pos/slices/sync";
 import { createTablesSlice } from "@/store/pos/slices/tables";
 import type { PosState } from "@/store/pos/types";
 import { sucursalSlug } from "@/lib/sucursal";
+import { wrapStoreActions } from "@/lib/error-engine";
 
 export type { PayDetail, PosActor, PosState } from "@/store/pos/types";
 
@@ -16,15 +17,19 @@ export type { PayDetail, PosActor, PosState } from "@/store/pos/types";
  * Estado global del POS. La implementación vive en `src/store/pos/slices/*`:
  * este archivo sólo compone los dominios en un único store.
  */
-export const usePos = create<PosState>((...a) => ({
-  ...createSyncSlice(...a),
-  ...createTablesSlice(...a),
-  ...createMenuSlice(...a),
-  ...createOrdersSlice(...a),
-  ...createKitchenSlice(...a),
-  ...createPaymentsSlice(...a),
-  ...createInventorySlice(...a),
-}));
+export const usePos = create<PosState>((...a) =>
+  // Motor de errores: cada acción que falla queda registrada como flujo
+  // (`flujo:pos.<accion>`) con su vista; el error sigue su camino igual.
+  wrapStoreActions("pos", {
+    ...createSyncSlice(...a),
+    ...createTablesSlice(...a),
+    ...createMenuSlice(...a),
+    ...createOrdersSlice(...a),
+    ...createKitchenSlice(...a),
+    ...createPaymentsSlice(...a),
+    ...createInventorySlice(...a),
+  }),
+);
 
 if (typeof window !== "undefined") {
   window.addEventListener("bjresto:tenant-change", () => {
