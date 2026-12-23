@@ -195,6 +195,7 @@ const roleSteps: Array<{ icon: LucideIcon; role: string; action: string; tone: s
 ];
 
 export function ProductFaq() {
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   return (
     <div className="grid gap-6 lg:grid-cols-[0.72fr_1.28fr] lg:items-start">
       <div>
@@ -244,9 +245,16 @@ export function ProductFaq() {
         {faqItems.map((item, index) => (
           <details
             key={item.question}
-            className="group rounded-xl border-2 border-ink bg-card p-3.5 open:bg-butter/25"
+            open={openFaq === index}
+            className="faq-accordion group rounded-xl border-2 border-ink bg-card p-3.5 open:bg-butter/25"
           >
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-3 font-display text-sm font-bold leading-tight [&::-webkit-details-marker]:hidden">
+            <summary
+              onClick={(event) => {
+                event.preventDefault();
+                setOpenFaq((current) => (current === index ? null : index));
+              }}
+              className="flex cursor-pointer list-none items-start justify-between gap-3 font-display text-sm font-bold leading-tight [&::-webkit-details-marker]:hidden"
+            >
               <span>
                 <span className="mr-2 text-coral">{String(index + 1).padStart(2, "0")}</span>
                 {item.question}
@@ -1096,8 +1104,9 @@ export function PresentacionPage() {
           Menos piezas sueltas. Más restaurante.
         </p>
         <p className="mt-4 max-w-lg text-sm leading-relaxed text-ink/70 sm:text-base">
-          BJresto conecta carta, mesas, cocina, caja, inventario, reservas y marca para que tu
-          equipo opere con claridad, promociones y eventos, mientras fidelizas clientes.
+          BJresto gestiona tu restaurante, bar o café desde dentro hacia afuera: organización,
+          pedidos, comandas, precios y cuadres de caja en un mismo lugar, con una carta digital y
+          landing page para que tus clientes conozcan tu negocio.
         </p>
         <div className="mt-5 flex flex-wrap gap-2.5">
           <Link
@@ -1684,9 +1693,9 @@ export function PresentacionPage() {
               }}
               data-slide-index={i}
               aria-label={`Presentación: ${slideLabels[i]}`}
-              className={`relative min-h-[calc(100dvh-5.25rem)] scroll-mt-20 overflow-hidden px-4 py-12 sm:px-8 sm:py-16 ${
+              className={`presentation-section relative min-h-[calc(100dvh-5.25rem)] scroll-mt-20 overflow-hidden px-4 py-12 sm:px-8 sm:py-16 ${
                 i === 5 ? "bg-ink text-canvas" : "bg-canvas text-ink"
-              }`}
+              } ${i === index ? "presentation-section-active" : ""}`}
             >
               {i === 0 ? (
                 <div

@@ -21,6 +21,7 @@ import { Route as CocinaRouteImport } from './routes/cocina'
 import { Route as CocinaTvRouteImport } from './routes/cocina-tv'
 import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
 import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as ContinuidadDemoRouteImport } from './routes/continuidad-demo'
 import { Route as CortesRouteImport } from './routes/cortes'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemoRouteImport } from './routes/demo'
@@ -115,6 +116,11 @@ const ComoFuncionaRoute = ComoFuncionaRouteImport.update({
 const ContactoRoute = ContactoRouteImport.update({
   id: '/contacto',
   path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContinuidadDemoRoute = ContinuidadDemoRouteImport.update({
+  id: '/continuidad-demo',
+  path: '/continuidad-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CortesRoute = CortesRouteImport.update({
@@ -308,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/cocina-tv': typeof CocinaTvRoute
   '/como-funciona': typeof ComoFuncionaRoute
   '/contacto': typeof ContactoRoute
+  '/continuidad-demo': typeof ContinuidadDemoRoute
   '/cortes': typeof CortesRoute
   '/dashboard': typeof DashboardRoute
   '/demo': typeof DemoRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/cocina-tv': typeof CocinaTvRoute
   '/como-funciona': typeof ComoFuncionaRoute
   '/contacto': typeof ContactoRoute
+  '/continuidad-demo': typeof ContinuidadDemoRoute
   '/cortes': typeof CortesRoute
   '/dashboard': typeof DashboardRoute
   '/demo': typeof DemoRoute
@@ -407,6 +415,7 @@ export interface FileRoutesById {
   '/cocina-tv': typeof CocinaTvRoute
   '/como-funciona': typeof ComoFuncionaRoute
   '/contacto': typeof ContactoRoute
+  '/continuidad-demo': typeof ContinuidadDemoRoute
   '/cortes': typeof CortesRoute
   '/dashboard': typeof DashboardRoute
   '/demo': typeof DemoRoute
@@ -458,6 +467,7 @@ export interface FileRouteTypes {
     | '/cocina-tv'
     | '/como-funciona'
     | '/contacto'
+    | '/continuidad-demo'
     | '/cortes'
     | '/dashboard'
     | '/demo'
@@ -507,6 +517,7 @@ export interface FileRouteTypes {
     | '/cocina-tv'
     | '/como-funciona'
     | '/contacto'
+    | '/continuidad-demo'
     | '/cortes'
     | '/dashboard'
     | '/demo'
@@ -556,6 +567,7 @@ export interface FileRouteTypes {
     | '/cocina-tv'
     | '/como-funciona'
     | '/contacto'
+    | '/continuidad-demo'
     | '/cortes'
     | '/dashboard'
     | '/demo'
@@ -606,6 +618,7 @@ export interface RootRouteChildren {
   CocinaTvRoute: typeof CocinaTvRoute
   ComoFuncionaRoute: typeof ComoFuncionaRoute
   ContactoRoute: typeof ContactoRoute
+  ContinuidadDemoRoute: typeof ContinuidadDemoRoute
   CortesRoute: typeof CortesRoute
   DashboardRoute: typeof DashboardRoute
   DemoRoute: typeof DemoRoute
@@ -727,6 +740,13 @@ declare module '@tanstack/react-router' {
       path: '/contacto'
       fullPath: '/contacto'
       preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/continuidad-demo': {
+      id: '/continuidad-demo'
+      path: '/continuidad-demo'
+      fullPath: '/continuidad-demo'
+      preLoaderRoute: typeof ContinuidadDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cortes': {
@@ -990,6 +1010,7 @@ const rootRouteChildren: RootRouteChildren = {
   CocinaTvRoute: CocinaTvRoute,
   ComoFuncionaRoute: ComoFuncionaRoute,
   ContactoRoute: ContactoRoute,
+  ContinuidadDemoRoute: ContinuidadDemoRoute,
   CortesRoute: CortesRoute,
   DashboardRoute: DashboardRoute,
   DemoRoute: DemoRoute,

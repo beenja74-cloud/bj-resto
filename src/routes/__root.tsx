@@ -37,6 +37,11 @@ import { getStartupStyle } from "@/lib/startup-style.functions";
 import { StartupStyleContext } from "@/lib/startup-style-context";
 import { getPublicBranchMetadata } from "@/lib/public-branch-meta.functions";
 import { buildPublicBranchHead } from "@/lib/public-branch-meta";
+import {
+  capturarTicketContinuidad,
+  cargarEstadoContinuidad,
+  leerTicketContinuidad,
+} from "@/lib/demo-continuidad";
 
 const startupStyleQuery = queryOptions({
   queryKey: ["startup-style"],
@@ -409,6 +414,27 @@ function StartupStyleProvider({
 function RootContent({ style }: { style: Awaited<ReturnType<typeof getStartupStyle>> }) {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => {
+    const revisarContinuidad = async () => {
+      const ticket = capturarTicketContinuidad() ?? leerTicketContinuidad();
+      if (!ticket) return;
+      try {
+        const estado = await cargarEstadoContinuidad(ticket);
+        if (
+          estado.expirado &&
+          !estado.enviado &&
+          window.location.pathname !== "/continuidad-demo"
+        ) {
+          window.location.replace("/continuidad-demo");
+        }
+      } catch {
+        // Mantener el resto del sitio disponible si el enlace aún no puede validarse.
+      }
+    };
+    void revisarContinuidad();
+    const id = window.setInterval(() => void revisarContinuidad(), 60_000);
+    return () => window.clearInterval(id);
+  }, [pathname]);
   const isCustomerFacing =
     pathname === "/demo" ||
     pathname === "/carta" ||

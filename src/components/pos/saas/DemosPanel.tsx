@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Copy,
+  Download,
   ExternalLink,
   Loader2,
   Mail,
@@ -10,6 +11,7 @@ import {
   MessageCircle,
   Phone,
   RefreshCw,
+  ReceiptText,
   Send,
   ShieldCheck,
   Trash2,
@@ -32,6 +34,15 @@ import {
   type DemoResumen,
   type DemoSolicitud,
 } from "@/lib/demo";
+import {
+  crearTicketContinuidadDemo,
+  fetchComprobanteContinuidad,
+  fetchContinuidadRevisiones,
+  revisarContinuidad,
+  urlAccesoConContinuidad,
+  type ContinuidadDemoRevision,
+} from "@/lib/demo-continuidad";
+import { formatCLP } from "@/lib/pos-data";
 
 const card = "rounded-2xl border-2 border-ink bg-card p-4";
 const input = "rounded-xl border-2 border-ink bg-canvas px-3 py-2 text-sm";
@@ -106,13 +117,21 @@ export function DemosPanel({ onChanged }: { onChanged?: () => void }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [confirmada, setConfirmada] = useState<DemoConfirmada | null>(null);
+  const [continuidadList, setContinuidadList] = useState<ContinuidadDemoRevision[]>([]);
+  const [continuidadBusy, setContinuidadBusy] = useState<string | null>(null);
+  const [emitirBusy, setEmitirBusy] = useState(false);
 
   async function cargar() {
     setLoading(true);
     try {
-      const [items, datosResumen] = await Promise.all([fetchDemoSolicitudes(), fetchDemoResumen()]);
+      const [items, datosResumen, revisiones] = await Promise.all([
+        fetchDemoSolicitudes(),
+        fetchDemoResumen(),
+        fetchContinuidadRevisiones(),
+      ]);
       setSolicitudes(items);
       setResumen(datosResumen);
+      setContinuidadList(revisiones);
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "No pudimos cargar las solicitudes");
@@ -219,6 +238,61 @@ export function DemosPanel({ onChanged }: { onChanged?: () => void }) {
     }
   }
 
+  async function emitirContinuidad(demoId: string) {
+    setEmitirBusy(true);
+    try {
+      const token = await crearTicketContinuidadDemo(demoId);
+      const url = urlAccesoConContinuidad(token);
+      if (!url) throw new Error("No pudimos construir el enlace seguro.");
+      setConfirmada((current) =>
+        current?.id === demoId ? { ...current, continuidadToken: token } : current,
+      );
+      await navigator.clipboard.writeText(url);
+      toast.success(
+        "Enlace de continuidad copiado. Envíalo junto a las credenciales por WhatsApp.",
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No pudimos emitir el enlace de continuidad.");
+    } finally {
+      setEmitirBusy(false);
+    }
+  }
+
+  async function revisarSolicitud(revision: ContinuidadDemoRevision, aprobar: boolean) {
+    const decision = aprobar
+      ? `¿Confirmas que ya verificaste el pago de ${revision.negocio}? Se reactivará el servicio por 30 días con el plan ${revision.plan}.`
+      : `¿Marcar como rechazada la solicitud de ${revision.negocio}? El servicio seguirá pausado.`;
+    if (!window.confirm(decision)) return;
+    setContinuidadBusy(revision.demo_id);
+    try {
+      await revisarContinuidad(revision.demo_id, aprobar);
+      await cargar();
+      onChanged?.();
+      toast.success(
+        aprobar ? "Pago revisado; continuidad activada por 30 días." : "Solicitud rechazada.",
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo revisar la solicitud.");
+    } finally {
+      setContinuidadBusy(null);
+    }
+  }
+
+  async function descargarComprobante(demoId: string) {
+    try {
+      const file = await fetchComprobanteContinuidad(demoId);
+      const bytes = Uint8Array.from(atob(file.contenido_base64), (char) => char.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: file.mime }));
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = file.nombre;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo descargar el comprobante.");
+    }
+  }
+
   async function copiar(texto: string, mensaje = "Copiado") {
     try {
       await navigator.clipboard.writeText(texto);
@@ -233,7 +307,13 @@ export function DemosPanel({ onChanged }: { onChanged?: () => void }) {
   return (
     <section className="space-y-3">
       {confirmada && (
-        <EntregaCredencial demo={confirmada} onClose={() => setConfirmada(null)} onCopy={copiar} />
+        <EntregaCredencial
+          demo={confirmada}
+          onClose={() => setConfirmada(null)}
+          onCopy={copiar}
+          onGenerate={() => void emitirContinuidad(confirmada.id)}
+          generating={emitirBusy}
+        />
       )}
 
       <div className={`${card} flex flex-wrap items-center gap-3`}>
@@ -266,6 +346,91 @@ export function DemosPanel({ onChanged }: { onChanged?: () => void }) {
           enviarla por WhatsApp.
         </p>
       </div>
+
+      <section className={`${card} space-y-3`} aria-labelledby="continuidad-review-title">
+        <div className="flex items-center gap-2">
+          <ReceiptText className="size-5" aria-hidden />
+          <div>
+            <h2 id="continuidad-review-title" className="font-display text-lg font-bold">
+              Continuidad y comprobantes
+            </h2>
+            <p className="text-xs text-ink/60">
+              Privado para el equipo. La carga no reactiva el servicio; aprueba sólo después de
+              verificar la transferencia.
+            </p>
+          </div>
+          <span className="ml-auto rounded-lg border-2 border-ink bg-butter px-2 py-1 text-xs font-bold">
+            {continuidadList.filter((item) => item.revision_estado === "pendiente").length}{" "}
+            pendientes
+          </span>
+        </div>
+        {continuidadList.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-ink/30 p-3 text-xs text-ink/60">
+            Aún no hay encuestas enviadas.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {continuidadList.map((item) => (
+              <details
+                key={item.demo_id}
+                className="rounded-xl border-2 border-ink/20 bg-canvas p-3"
+              >
+                <summary className="cursor-pointer list-none font-semibold">
+                  <span className="inline-flex flex-wrap items-center gap-2">
+                    <span>{item.negocio}</span>
+                    <span className="rounded-md border border-ink/30 px-1.5 py-0.5 text-[10px] uppercase">
+                      {item.revision_estado}
+                    </span>
+                    <span className="text-xs font-normal text-ink/60">
+                      Plan {item.plan ?? "sin definir"} ·{" "}
+                      {item.enviado_at ? fechaHora(item.enviado_at) : "—"}
+                    </span>
+                  </span>
+                </summary>
+                <div className="mt-3 grid gap-3 border-t border-ink/15 pt-3 text-xs sm:grid-cols-2">
+                  <p>
+                    <strong>Disposición mensual:</strong>{" "}
+                    {item.precio_mensual_clp === null ? "—" : formatCLP(item.precio_mensual_clp)}
+                  </p>
+                  <p>
+                    <strong>Recomendación:</strong> {item.recomendacion ?? "—"}/10 ·{" "}
+                    <strong>Facilidad:</strong> {item.facilidad ?? "—"}/5
+                  </p>
+                  <p className="sm:col-span-2">
+                    <strong>Mejoras sugeridas:</strong> {item.mejoras || "Sin comentario"}
+                  </p>
+                  <div className="flex flex-wrap gap-2 sm:col-span-2">
+                    <button
+                      className={btnSoft}
+                      onClick={() => void descargarComprobante(item.demo_id)}
+                    >
+                      <Download className="mr-1 inline size-3.5" /> Descargar comprobante privado
+                    </button>
+                    {item.revision_estado === "pendiente" && (
+                      <>
+                        <button
+                          className={btnAction}
+                          disabled={continuidadBusy === item.demo_id}
+                          onClick={() => void revisarSolicitud(item, true)}
+                        >
+                          Pago verificado · activar 30 días
+                        </button>
+                        <button
+                          className="rounded-xl border-2 border-ink bg-destructive/15 px-3 py-2 text-sm font-semibold"
+                          disabled={continuidadBusy === item.demo_id}
+                          onClick={() => void revisarSolicitud(item, false)}
+                        >
+                          Rechazar
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </details>
+            ))}
+          </div>
+        )}
+      </section>
 
       <div className={`${card} flex flex-wrap items-center gap-2`}>
         <div className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1 pb-1">
@@ -487,10 +652,14 @@ function EntregaCredencial({
   demo,
   onClose,
   onCopy,
+  onGenerate,
+  generating,
 }: {
   demo: DemoConfirmada;
   onClose: () => void;
   onCopy: (texto: string, mensaje?: string) => void;
+  onGenerate: () => void;
+  generating: boolean;
 }) {
   const whatsapp = whatsappConfirmacionUrl(demo);
   return (
@@ -532,6 +701,11 @@ function EntregaCredencial({
           <a href={whatsapp} target="_blank" rel="noreferrer" className={btnAction}>
             <Send className="mr-1 inline size-3.5" /> Enviar por WhatsApp
           </a>
+        )}
+        {!demo.continuidadToken && (
+          <button className={btnSoft} disabled={generating} onClick={onGenerate}>
+            {generating ? "Creando enlace…" : "Crear enlace de continuidad"}
+          </button>
         )}
       </div>
     </div>

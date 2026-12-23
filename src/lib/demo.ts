@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { normalizeDemoInput } from "@/lib/demo-validation";
+import { crearTicketContinuidadDemo, urlAccesoConContinuidad } from "@/lib/demo-continuidad";
 
 export type DemoEstado =
   | "pendiente"
@@ -58,6 +59,7 @@ export interface DemoConfirmada {
   demo_desde: string;
   demo_hasta: string;
   estado: "confirmado";
+  continuidadToken?: string;
 }
 
 export interface DemoResumen {
@@ -152,13 +154,24 @@ export async function confirmarDemo(id: string, dias = 7): Promise<DemoConfirmad
   if (error) throw new Error(error.message);
   const fila = (data as DemoConfirmada[] | null)?.[0];
   if (!fila) throw new Error("No pudimos confirmar la demo.");
+  try {
+    fila.continuidadToken = await crearTicketContinuidadDemo(id);
+  } catch {
+    // La clave de demo sólo se devuelve una vez; no perderla por un fallo
+    // secundario al emitir el enlace de continuidad.
+  }
   return fila;
 }
 
 export function demoAccesoUrl(): string | null {
   if (typeof window === "undefined") return null;
-  // Nunca poner correo, clave ni tokens en la URL, historial, referer o logs.
+  // La clave nunca va en URL. El token de continuidad usa un fragmento y se
+  // elimina del historial al capturarse en el navegador.
   return `${window.location.origin}/acceso`;
+}
+
+export function demoContinuidadUrl(demo: Pick<DemoConfirmada, "continuidadToken">): string | null {
+  return demo.continuidadToken ? urlAccesoConContinuidad(demo.continuidadToken) : null;
 }
 
 export function demoCartaUrl(
@@ -186,6 +199,7 @@ export function whatsappSolicitudUrl(
 export function whatsappConfirmacionUrl(demo: DemoConfirmada): string | null {
   const telefono = telefonoWhatsApp(demo.telefono);
   const acceso = demoAccesoUrl();
+  const continuidad = demoContinuidadUrl(demo);
   if (telefono.length < 8 || !acceso) return null;
   const desde = new Date(`${demo.demo_desde}T12:00:00`).toLocaleDateString("es-CL");
   const hasta = new Date(`${demo.demo_hasta}T12:00:00`).toLocaleDateString("es-CL");
@@ -195,6 +209,12 @@ export function whatsappConfirmacionUrl(demo: DemoConfirmada): string | null {
     "Accede con este enlace (se limpia automáticamente al abrirlo):",
     acceso,
     "Por seguridad, el correo y la clave se entregan por un canal separado; no se incluyen en este enlace.",
+    ...(continuidad
+      ? [
+          "Guarda este enlace: al terminar la prueba podrás responder una breve encuesta, revisar los planes y enviar el comprobante de transferencia para solicitar continuidad.",
+          continuidad,
+        ]
+      : []),
     "Si necesitas accesos para garzones, cocina, caja o encargados, responde a este WhatsApp y te ayudamos.",
   ].join("\n\n");
   return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
@@ -202,11 +222,13 @@ export function whatsappConfirmacionUrl(demo: DemoConfirmada): string | null {
 
 export function textoCredencialesDemo(demo: DemoConfirmada): string {
   const acceso = demoAccesoUrl() ?? "";
+  const continuidad = demoContinuidadUrl(demo);
   return [
     `Demo BJresto confirmada · ${demo.negocio}`,
     `Correo: ${demo.correo}`,
     `Clave: ${demo.clave}`,
     `Acceso: ${acceso}`,
     `Prueba: ${demo.demo_desde} al ${demo.demo_hasta}`,
+    ...(continuidad ? [`Encuesta y continuidad al finalizar los 7 días: ${continuidad}`] : []),
   ].join("\n");
 }

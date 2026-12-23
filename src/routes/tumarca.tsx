@@ -60,13 +60,14 @@ function BrandPage() {
             Carta digital QR con la identidad de tu restaurante.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink/70 sm:text-lg">
-            Cada local puede tener su identidad, su carta, sus reglas y su ritmo. BJresto adapta la
-            tecnología al negocio, no al revés.
+            Tu negocio tendrá una vitrina digital propia y una carta con tu logo, colores y fotos.
+            BJresto gestiona tu restaurante, bar o café desde dentro hacia afuera: organización,
+            pedidos, comandas, precios y caja conectados con lo que tus clientes ven en línea.
           </p>
         </header>
         <section
           className="mt-10 grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr]"
-          aria-labelledby="marca-identidad"
+          aria-label="Personalización de la carta y la marca del restaurante"
         >
           <div>
             <SlideHeading
@@ -92,6 +93,97 @@ function BrandPage() {
             </Link>
           </div>
           <BrandScreen />
+        </section>
+        <section className="mt-14" aria-label="Ejemplos de carta digital y landing personalizada">
+          <SlideHeading
+            eyebrow="La vitrina digital de tu negocio"
+            title="Tu landing y tu carta, con el sello de tu local."
+            text="Muestra quién eres, qué ofreces y qué está pasando: una landing para conocer tu negocio y una carta digital personalizada que se actualiza junto con tu operación."
+          />
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {[
+              {
+                src: "/marketing/presentacion-marca.webp",
+                alt: "Presentación visual de platos y bebidas con identidad de restaurante",
+                title: "Una carta que se reconoce como tuya",
+                text: "Logo, portada, fotos, categorías, precios y promociones con una identidad coherente.",
+              },
+              {
+                src: "/marketing/presentacion-marca-detalle.webp",
+                alt: "Detalle de una carta digital personalizada para restaurante",
+                title: "Productos listos para descubrir",
+                text: "Una experiencia clara desde el QR, pensada para que tus clientes exploren la oferta.",
+              },
+              {
+                src: "/marketing/tumarca-ramen-bambu.webp",
+                alt: "Ejemplo de página y carta para un restaurante de ramen",
+                title: "Tu negocio también tiene una landing",
+                text: "Comparte tu propuesta, novedades y datos para que nuevos clientes conozcan el local.",
+              },
+            ].map((item) => (
+              <figure
+                key={item.title}
+                className="overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-[4px_4px_0_0_var(--color-ink)]"
+              >
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                <figcaption className="p-4">
+                  <h3 className="font-display text-lg font-bold">{item.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-ink/65">{item.text}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+        <section className="mt-16" aria-label="Planes y precios de BJresto">
+          <SlideHeading
+            eyebrow="Precios transparentes"
+            title="Elige cómo quieres mostrar tu negocio."
+            text="Valores mensuales en pesos chilenos. Se emite factura electrónica y se agrega IVA."
+          />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <article className="rounded-2xl border-2 border-ink bg-card p-6 shadow-[4px_4px_0_0_var(--color-ink)]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink/55">
+                Plan Básico
+              </p>
+              <p className="mt-2 font-display text-4xl font-bold">
+                $12.766 <span className="text-sm font-semibold">+ IVA / mes</span>
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/65">
+                Para partir con carta digital y landing de tu negocio.
+              </p>
+              <ul className="mt-5 space-y-2 text-sm font-semibold">
+                <li>✓ Carta digital y vitrina web</li>
+                <li>✓ Identidad personalizada del local</li>
+              </ul>
+            </article>
+            <article className="rounded-2xl border-2 border-ink bg-lime/30 p-6 shadow-[4px_4px_0_0_var(--color-ink)]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink/65">Plan Full</p>
+              <p className="mt-2 font-display text-4xl font-bold">
+                $34.660 <span className="text-sm font-semibold">+ IVA / mes</span>
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/70">
+                Gestión integral de la operación y la vitrina digital.
+              </p>
+              <ul className="mt-5 space-y-2 text-sm font-semibold">
+                <li>✓ Landing y carta personalizada con tu marca</li>
+                <li>✓ Garzones ilimitados</li>
+                <li>✓ Mejoras continuas del software</li>
+              </ul>
+            </article>
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-ink/55">
+            Pago mediante transferencia a Mercado Pago. Se emite factura electrónica más IVA. La
+            continuidad del servicio se confirma una vez revisado el pago.
+          </p>
+          <p className="mt-2 inline-flex rounded-full border border-ink/15 bg-card px-3 py-1.5 text-xs font-semibold text-ink/65">
+            Próximamente aceptaremos pagos en línea mediante pasarelas de pago.
+          </p>
         </section>
       </article>
     </MarketingPage>

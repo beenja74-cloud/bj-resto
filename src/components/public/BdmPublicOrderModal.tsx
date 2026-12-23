@@ -39,6 +39,9 @@ export function BdmPublicOrderModal({
   const [adultConfirmed, setAdultConfirmed] = useState(false);
   const [privacyConfirmed, setPrivacyConfirmed] = useState(false);
   const [status, setStatus] = useState("");
+  const [personaAbierta, setPersonaAbierta] = useState(false);
+  const [pedidoAbierto, setPedidoAbierto] = useState(true);
+  const [consentimientoAbierto, setConsentimientoAbierto] = useState(false);
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -61,7 +64,7 @@ export function BdmPublicOrderModal({
       if (event.key === "Escape") closeRef.current();
     };
     window.addEventListener("keydown", handleKeyDown);
-    dialogRef.current?.querySelector<HTMLInputElement>('input[name="customer-name"]')?.focus();
+    dialogRef.current?.querySelector<HTMLElement>(".bdm-public-order-heading h2")?.focus();
 
     return () => {
       document.body.style.overflow = previousOverflow;
@@ -79,15 +82,32 @@ export function BdmPublicOrderModal({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (incomplete || lines.length === 0) {
+      setPedidoAbierto(true);
       setStatus(
         "Revisa que todos los productos estén disponibles y tengan precio antes de continuar.",
       );
       return;
     }
-    if (!adultConfirmed || !privacyConfirmed) {
-      setStatus(
-        "Confirma que eres mayor de 18 años y acepta la política de privacidad para continuar.",
+    if (customerName.trim().length < 2 || !customerPhone.trim()) {
+      setPersonaAbierta(true);
+      setStatus("Completa tu nombre y teléfono para coordinar el pedido.");
+      window.setTimeout(
+        () =>
+          dialogRef.current
+            ?.querySelector<HTMLInputElement>('input[name="customer-name"]')
+            ?.focus(),
+        0,
       );
+      return;
+    }
+    if (fulfilment === "despacho" && !address.trim()) {
+      setStatus("Indica la dirección y comuna para consultar el despacho.");
+      dialogRef.current?.querySelector<HTMLInputElement>('input[name="bdm-address"]')?.focus();
+      return;
+    }
+    if (!adultConfirmed || !privacyConfirmed) {
+      setConsentimientoAbierto(true);
+      setStatus("Confirma que eres mayor de 18 años y acepta la política de privacidad.");
       return;
     }
     const configuredPhone = whatsapp?.match(/(?:phone=|wa\.me\/)(\+?\d+)/i)?.[1] ?? whatsapp ?? "";
@@ -95,11 +115,11 @@ export function BdmPublicOrderModal({
     const message = formatPublicOrderMessage({
       restaurant,
       branch,
-      customerName,
-      customerPhone,
+      customerName: customerName.trim(),
+      customerPhone: customerPhone.trim(),
       fulfilment,
-      address,
-      note,
+      address: address.trim(),
+      note: note.trim(),
       lines: lines.flatMap((line) =>
         line.unitPrice === null
           ? []
@@ -132,7 +152,9 @@ export function BdmPublicOrderModal({
         <div className="bdm-public-order-heading">
           <div>
             <p>{restaurant} · Av. Alemania 258</p>
-            <h2 id="bdm-public-order-title">Tu carrito</h2>
+            <h2 id="bdm-public-order-title" tabIndex={-1}>
+              Tu pedido
+            </h2>
           </div>
           <button
             type="button"
@@ -150,8 +172,19 @@ export function BdmPublicOrderModal({
             <a href={menuHref}>Seguir viendo la carta</a>
           </div>
         ) : (
-          <>
-            <ul className="bdm-public-order-lines" aria-label="Productos del carrito">
+          <details
+            className="bdm-public-order-section"
+            open={pedidoAbierto}
+            onToggle={(event) => setPedidoAbierto(event.currentTarget.open)}
+          >
+            <summary>
+              <span>
+                <strong>Pedido</strong>
+                <small>{lines.reduce((sum, line) => sum + line.qty, 0)} productos</small>
+              </span>
+              <strong>{formatCLP(total)}</strong>
+            </summary>
+            <ul className="bdm-public-order-lines" aria-label="Productos del pedido">
               {lines.map((line) => (
                 <li key={line.productId || line.name}>
                   <div>
@@ -190,7 +223,7 @@ export function BdmPublicOrderModal({
               <span>Total estimado</span>
               <strong>{formatCLP(total)}</strong>
             </div>
-          </>
+          </details>
         )}
 
         {incomplete && (
@@ -199,111 +232,158 @@ export function BdmPublicOrderModal({
           </p>
         )}
 
-        <form className="bdm-public-order-form" onSubmit={submit}>
-          <label>
-            Tu nombre *
-            <input
-              required
-              minLength={2}
-              maxLength={40}
-              autoComplete="name"
-              name="customer-name"
-              value={customerName}
-              onChange={(event) => setCustomerName(event.target.value)}
-              placeholder="Ej.: Camila"
-            />
-          </label>
-          <label>
-            Teléfono de contacto *
-            <input
-              required
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              maxLength={20}
-              value={customerPhone}
-              onChange={(event) => setCustomerPhone(event.target.value)}
-              placeholder="+56 9 1234 5678"
-            />
-          </label>
-          <fieldset>
-            <legend>¿Cómo quieres recibirlo?</legend>
-            <label>
-              <input
-                type="radio"
-                name="bdm-order-fulfilment"
-                value="retiro"
-                checked={fulfilment === "retiro"}
-                onChange={() => setFulfilment("retiro")}
-              />
-              Retiro en el local
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="bdm-order-fulfilment"
-                value="despacho"
-                checked={fulfilment === "despacho"}
-                onChange={() => setFulfilment("despacho")}
-              />
-              Consultar despacho
-            </label>
-          </fieldset>
-          {fulfilment === "despacho" && (
-            <label className="bdm-public-order-full-row">
-              Dirección y comuna *
-              <input
-                required
-                autoComplete="street-address"
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder="Calle, número y comuna"
-              />
-              <small>El local confirmará cobertura y disponibilidad de despacho.</small>
-            </label>
-          )}
-          <label className="bdm-public-order-full-row">
-            Nota para el local (opcional)
-            <textarea
-              rows={2}
-              maxLength={300}
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              placeholder="Indicaciones o preferencias"
-            />
-          </label>
-          <p className="bdm-public-order-privacy">
-            <strong>+18:</strong> BDM Lounge es un espacio para mayores de 18 años. El local puede
-            solicitar validación de edad.
-          </p>
-          <label className="bdm-public-order-consent">
-            <input
-              type="checkbox"
-              required
-              checked={adultConfirmed}
-              onChange={(event) => setAdultConfirmed(event.target.checked)}
-            />
-            Confirmo que soy mayor de 18 años.
-          </label>
-          <label className="bdm-public-order-consent">
-            <input
-              type="checkbox"
-              required
-              checked={privacyConfirmed}
-              onChange={(event) => setPrivacyConfirmed(event.target.checked)}
-            />
-            <span>
-              Acepto el tratamiento de mis datos para gestionar este pedido. Consulta la{" "}
-              <a href="/privacidad" target="_blank" rel="noreferrer">
-                Política de privacidad
-              </a>
-              .
-            </span>
-          </label>
-          <p className="bdm-public-order-privacy">
-            Tus datos y el detalle se cargarán en WhatsApp para {restaurant}. El pedido no se envía
-            hasta que confirmes el mensaje en WhatsApp.
-          </p>
+        <form className="bdm-public-order-form" onSubmit={submit} noValidate>
+          <details
+            className="bdm-public-order-section bdm-public-order-section--form"
+            open={personaAbierta}
+            onToggle={(event) => setPersonaAbierta(event.currentTarget.open)}
+          >
+            <summary>
+              <span>
+                <strong>Persona</strong>
+                <small>{customerName.trim() || "Nombre y contacto"}</small>
+              </span>
+              <span aria-hidden="true" className="bdm-public-order-chevron" />
+            </summary>
+            <div className="bdm-public-order-section-content">
+              <label>
+                Tu nombre *
+                <input
+                  required
+                  minLength={2}
+                  maxLength={40}
+                  autoComplete="name"
+                  name="customer-name"
+                  value={customerName}
+                  onChange={(event) => setCustomerName(event.target.value)}
+                  placeholder="Ej.: Camila"
+                />
+              </label>
+              <label>
+                Teléfono de contacto *
+                <input
+                  required
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={20}
+                  value={customerPhone}
+                  onChange={(event) => setCustomerPhone(event.target.value)}
+                  placeholder="+56 9 1234 5678"
+                />
+              </label>
+            </div>
+          </details>
+
+          <details className="bdm-public-order-section bdm-public-order-section--form" open>
+            <summary>
+              <span>
+                <strong>Entrega</strong>
+                <small>
+                  {fulfilment === "retiro" ? "Retiro en el local" : "Consultar despacho"}
+                </small>
+              </span>
+              <span aria-hidden="true" className="bdm-public-order-chevron" />
+            </summary>
+            <div className="bdm-public-order-section-content">
+              <fieldset>
+                <legend>¿Cómo quieres recibirlo?</legend>
+                <label>
+                  <input
+                    type="radio"
+                    name="bdm-order-fulfilment"
+                    value="retiro"
+                    checked={fulfilment === "retiro"}
+                    onChange={() => setFulfilment("retiro")}
+                  />
+                  Retiro en el local
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="bdm-order-fulfilment"
+                    value="despacho"
+                    checked={fulfilment === "despacho"}
+                    onChange={() => setFulfilment("despacho")}
+                  />
+                  Consultar despacho
+                </label>
+              </fieldset>
+              {fulfilment === "despacho" && (
+                <label className="bdm-public-order-full-row">
+                  Dirección y comuna *
+                  <input
+                    required
+                    name="bdm-address"
+                    autoComplete="street-address"
+                    value={address}
+                    onChange={(event) => setAddress(event.target.value)}
+                    placeholder="Calle, número y comuna"
+                  />
+                  <small>El local confirmará cobertura y disponibilidad de despacho.</small>
+                </label>
+              )}
+              <label className="bdm-public-order-full-row">
+                Nota para el local (opcional)
+                <textarea
+                  rows={2}
+                  maxLength={300}
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                  placeholder="Indicaciones o preferencias"
+                />
+              </label>
+            </div>
+          </details>
+
+          <details
+            className="bdm-public-order-section bdm-public-order-section--form"
+            open={consentimientoAbierto}
+            onToggle={(event) => setConsentimientoAbierto(event.currentTarget.open)}
+          >
+            <summary>
+              <span>
+                <strong>Consentimiento</strong>
+                <small>Edad y privacidad</small>
+              </span>
+              <span aria-hidden="true" className="bdm-public-order-chevron" />
+            </summary>
+            <div className="bdm-public-order-section-content">
+              <p className="bdm-public-order-privacy">
+                <strong>+18:</strong> BDM Lounge es un espacio para mayores de 18 años. El local
+                puede solicitar validación de edad.
+              </p>
+              <label className="bdm-public-order-consent">
+                <input
+                  type="checkbox"
+                  required
+                  checked={adultConfirmed}
+                  onChange={(event) => setAdultConfirmed(event.target.checked)}
+                />
+                Confirmo que soy mayor de 18 años.
+              </label>
+              <label className="bdm-public-order-consent">
+                <input
+                  type="checkbox"
+                  required
+                  checked={privacyConfirmed}
+                  onChange={(event) => setPrivacyConfirmed(event.target.checked)}
+                />
+                <span>
+                  Acepto el tratamiento de mis datos para gestionar este pedido. Consulta la{" "}
+                  <a href="/privacidad" target="_blank" rel="noreferrer">
+                    Política de privacidad
+                  </a>
+                  .
+                </span>
+              </label>
+              <p className="bdm-public-order-privacy">
+                Tus datos y el detalle se cargarán en WhatsApp para {restaurant}. El pedido no se
+                envía hasta que confirmes el mensaje en WhatsApp.
+              </p>
+            </div>
+          </details>
+
           <div className="bdm-public-order-actions">
             <a href={menuHref} className="bdm-public-order-continue">
               Seguir viendo la carta
