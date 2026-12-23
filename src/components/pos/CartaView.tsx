@@ -518,7 +518,6 @@ export function CartaView({
     setPedidoPublico(next);
     setPedidoPublicoListo(true);
     writePublicOrderCart(sucursal, next);
-    setPedidoFormularioAbierto(true);
   };
 
   const quitarDelPedidoPublico = (line: Pick<PublicOrderCartLine, "productId" | "name">) => {
@@ -1373,9 +1372,10 @@ export function CartaView({
             <button
               type="button"
               onClick={() => setPedidoFormularioAbierto(true)}
+              aria-label={`Pagar pedido de ${unidadesPedidoPublico} ${unidadesPedidoPublico === 1 ? "producto" : "productos"}`}
               className="bdm-public-order-checkout"
             >
-              Revisar pedido <ArrowRight aria-hidden className="size-4" />
+              Pagar <ArrowRight aria-hidden className="size-4" />
             </button>
           </div>
         )}
