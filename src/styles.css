@@ -4176,12 +4176,17 @@ main > :not(.landing-backdrop):not(.absolute) {
 }
 
 .presentation-mobile-actions {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.5rem;
   padding-top: 0.75rem;
   border-top: 1px solid rgb(31 35 34 / 10%);
+}
+
+.presentation-section-nav > a {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 @media (max-width: 1279px) {
@@ -4194,6 +4199,10 @@ main > :not(.landing-backdrop):not(.absolute) {
     max-height: calc(100vh - 4.5rem);
     overflow-y: auto;
     background: var(--card);
+  }
+
+  .presentation-mobile-actions {
+    display: flex;
   }
 }
 
