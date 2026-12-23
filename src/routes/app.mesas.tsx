@@ -13,7 +13,11 @@ import {
   tableColorStyle,
   type RestaurantTable,
 } from "@/lib/pos-data";
-import { usePos } from "@/store/pos-store";
+import { useAdministracion } from "@/modules/administracion/store";
+import { useCarta } from "@/modules/carta/store";
+import { useCocina } from "@/modules/cocina/store";
+import { useGarzonaje } from "@/modules/garzonaje/store";
+import { usePedidos } from "@/modules/pedidos/store";
 import { useMesasSelfservice } from "@/hooks/pos/use-mesas-selfservice";
 import { useAuth } from "@/lib/auth-context";
 import { can, canOperateTable, tableBlockedMessage, esJefe } from "@/lib/access";
@@ -159,12 +163,7 @@ function MesasPage() {
   const {
     sections,
     tables,
-    orders,
-    tickets,
-    staff,
-    menu,
     loading,
-    error,
     openTable,
     markToPay,
     createSectionWithTables,
@@ -175,7 +174,12 @@ function MesasPage() {
     autoBalance,
     setGuests,
     freeTable,
-  } = usePos();
+  } = useGarzonaje();
+  const orders = usePedidos((s) => s.orders);
+  const error = usePedidos((s) => s.error);
+  const tickets = useCocina((s) => s.tickets);
+  const staff = useAdministracion((s) => s.staff);
+  const menu = useCarta((s) => s.menu);
 
   const garzones = staff.filter((s) => ["garzon", "admin", "encargado", "caja"].includes(s.role));
   const waiterName = (id: string | null) => garzones.find((g) => g.id === id)?.name ?? null;

@@ -34,23 +34,23 @@ La unidad de operación es la **sucursal**. Carta, branding, mesas, autoservicio
 
 ## Avance del escalamiento modular por módulo y motor
 
-Instantánea al 22-12-2026 (motor `usePedidos`, sobre `7ff86ca` en `main`). Estos porcentajes miden **código local con tests**, no avance de producción: ningún motor se declara cerrado sin E2E en staging, RLS negativo y paridad verificada. La fuente canónica, con evidencia y bloqueos por entrega, es [`docs/PLAN-ESCALAMIENTO-MODULAR.md`](docs/PLAN-ESCALAMIENTO-MODULAR.md); al avanzar una fase hay que actualizar ambas tablas en el mismo cambio.
+Instantánea al 23-12-2026 (proveedores, `useAdministracion` y retiro de `usePos` en pantallas, sobre `a0ab117` en `main`). Estos porcentajes miden **código local con tests**, no avance de producción: ningún motor se declara cerrado sin E2E en staging, RLS negativo y paridad verificada. La fuente canónica, con evidencia y bloqueos por entrega, es [`docs/PLAN-ESCALAMIENTO-MODULAR.md`](docs/PLAN-ESCALAMIENTO-MODULAR.md); al avanzar una fase hay que actualizar ambas tablas en el mismo cambio.
 
-**Avance global de código: ~66 %**
+**Avance global de código: ~70 %**
 
-| Módulo / motor                      | Avance | Estado resumido                                                                                                                                                                              |
-| ----------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plataforma SaaS / kernel            | 55 %   | Contratos de identidad/capacidades, puertos, fronteras ESLint y guarda de scope A→B                                                                                                          |
-| Garzonaje / salón                   | 75 %   | `useGarzonaje` y consumidores de salón migrados; faltan rutas completas y paridad E2E                                                                                                        |
-| Pedidos                             | 35 %   | `usePedidos` (fachada sin reglas de dinero) + `pedido-service`; flujos de toma de pedido migrados; faltan eventos y rutas `app.mesas`/`garzon`/`menu`                                        |
-| Cocina                              | 45 %   | `useCocina` en `cocina`/`cocina-tv`; faltan `DeliveryBoard`, resto de consumidores y eventos                                                                                                 |
-| Carta / catálogo                    | 45 %   | `useCarta` en import admin y toma de pedido (`/pedido`); faltan ruta `menu` y escrituras administrativas                                                                                     |
-| Inventario                          | 40 %   | `useInventario` y ruta `/inventario` migradas; diseño listo para ejecutar de proveedores/compras y RPC atómico de ajuste en el plan (Fase 5); falta implementarlo y verificar RLS en staging |
-| Administración                      | 10 %   | Lazy-loading por pestaña en `equipo`; falta separación de dominios y kernel de tenant/capacidades                                                                                            |
-| Caja / finanzas                     | 25 %   | Fachada `useCaja` y consumidores de caja/pagos migrados (slice de dinero intacto); faltan SQL/staging verificados                                                                            |
-| Offline / coordinador (transversal) | 90 %   | Coordinador único de la cola real y lease Web Locks; falta E2E dos pestañas/dispositivos en staging                                                                                          |
+| Módulo / motor                      | Avance | Estado resumido                                                                                                                                                                   |
+| ----------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plataforma SaaS / kernel            | 60 %   | Contratos de identidad/capacidades, puertos, fronteras ESLint por motor (incl. inventario/administración), `usePosSync` para el shell y prohibición lint de `usePos` en pantallas |
+| Garzonaje / salón                   | 80 %   | `useGarzonaje` en salón, `app.mesas` y `AppShell`; falta paridad E2E                                                                                                              |
+| Pedidos                             | 40 %   | `usePedidos` + `pedido-service`; toma de pedido, `app.mesas` y `garzon` migrados; faltan eventos de pedido                                                                        |
+| Cocina                              | 50 %   | `useCocina` en `cocina`/`cocina-tv`/`DeliveryBoard`, `app.mesas` y `garzon`; faltan eventos                                                                                       |
+| Carta / catálogo                    | 50 %   | `useCarta` en import admin, `/pedido`, ruta `menu` y avisos operativos; faltan eventos y servicio de escrituras                                                                   |
+| Inventario                          | 50 %   | `useInventario` + `useProveedores` (proveedores/compras sobre RPC existentes, guarda A→B, Zod) y panel migrado; falta RPC atómico de ajuste en staging                            |
+| Administración                      | 20 %   | Fachada `useAdministracion` (equipo, actor, avisos) en turnos, propinas, caja, garzón y shell; lazy por pestaña en `equipo`; falta kernel de capacidades                          |
+| Caja / finanzas                     | 25 %   | Fachada `useCaja` y consumidores de caja/pagos migrados (slice de dinero intacto); faltan SQL/staging verificados                                                                 |
+| Offline / coordinador (transversal) | 90 %   | Coordinador único de la cola real y lease Web Locks; falta E2E dos pestañas/dispositivos en staging                                                                               |
 
-Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 90 % · Fase 2 UI por motor 75 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 75 % · Fase 5 Pedidos/carta/inventario 40 % · Fase 6 Administración 0 % · Fase 7 Caja/pagos 25 % (solo fachada UI) · Fase 8 Retiro del monolito 0 %.
+Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 92 % · Fase 2 UI por motor 85 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 80 % · Fase 5 Pedidos/carta/inventario 48 % · Fase 6 Administración 10 % · Fase 7 Caja/pagos 25 % (solo fachada UI) · Fase 8 Retiro del monolito 10 %.
 
 ## Modelo de acceso
 

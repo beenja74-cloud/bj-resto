@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, Copy, Plus, Trash2 } from "lucide-react";
-import { usePos } from "@/store/pos-store";
+import { useAdministracion } from "@/modules/administracion/store";
 import { sucursalSlug } from "@/lib/sucursal";
 import {
   addWeeks,
@@ -21,7 +21,7 @@ const timeText = (value: string) => value.slice(0, 5);
 
 export function TurnosAdmin() {
   const slug = sucursalSlug() ?? "";
-  const staff = usePos((s) => s.staff).filter((s) => s.role === "garzon");
+  const staff = useAdministracion((s) => s.staff).filter((s) => s.role === "garzon");
   const [week, setWeek] = useState(() => mondayOf(new Date()));
   const [turnos, setTurnos] = useState<StaffShift[]>([]);
   const [staffId, setStaffId] = useState("");

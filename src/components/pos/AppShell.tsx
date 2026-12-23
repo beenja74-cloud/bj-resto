@@ -20,7 +20,9 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { usePos } from "@/store/pos-store";
+import { usePosSync } from "@/platform/sync/pos-sync";
+import { useAdministracion } from "@/modules/administracion/store";
+import { useGarzonaje } from "@/modules/garzonaje/store";
 import { useAuth } from "@/lib/auth-context";
 import { ROLE_LABEL, VIEWS, canView, esJefe, explicarBloqueo, type ViewKey } from "@/lib/access";
 import { applyOrder, useNavOrder } from "@/lib/nav-order";
@@ -151,11 +153,11 @@ export function AppShell({
   useEffect(() => {
     setLocal(sucursalActiva()?.nombre ?? null);
   }, []);
-  const tables = usePos((s) => s.tables);
-  const loadPos = usePos((s) => s.load);
-  const posLoaded = usePos((s) => s.loaded);
-  const posLoading = usePos((s) => s.loading);
-  const subscribeLive = usePos((s) => s.subscribeLive);
+  const tables = useGarzonaje((s) => s.tables);
+  const loadPos = usePosSync((s) => s.load);
+  const posLoaded = usePosSync((s) => s.loaded);
+  const posLoading = usePosSync((s) => s.loading);
+  const subscribeLive = usePosSync((s) => s.subscribeLive);
 
   const { session, loading } = useAuth();
   const liveCleanup = useRef<(() => void) | null>(null);
@@ -167,7 +169,7 @@ export function AppShell({
     const activa = sucursalActiva();
     setPublicCartaHref(activa?.slug ? `/carta/${encodeURIComponent(activa.slug)}` : null);
   }, []);
-  const setActor = usePos((s) => s.setActor);
+  const setActor = useAdministracion((s) => s.setActor);
   const ocupadas = tables.filter((t) => t.status !== "libre").length;
   const porPagar = tables.filter((t) => t.status === "por_pagar").length;
 

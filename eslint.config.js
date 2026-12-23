@@ -91,8 +91,11 @@ export default tseslint.config(
     files: [
       "src/components/**/*.{ts,tsx}",
       "src/routes/**/*.{ts,tsx}",
+      "src/hooks/**/*.{ts,tsx}",
       "src/modules/**/ui/**/*.{ts,tsx}",
     ],
+    // Las rutas `api/**` son handlers de servidor: sí pueden importar `*.server.*`.
+    ignores: ["src/routes/api/**"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -101,6 +104,15 @@ export default tseslint.config(
             {
               name: "@/integrations/supabase/client.server",
               message: "UI no importa el cliente Supabase server-only (service-role).",
+            },
+            {
+              // Fase 2/8: ya no quedan pantallas sobre el store global. Lee
+              // cada dominio desde su motor (`@/modules/<motor>/store`) o la
+              // sincronización desde `@/platform/sync/pos-sync`.
+              name: "@/store/pos-store",
+              importNames: ["usePos"],
+              message:
+                "UI no usa `usePos`; usa la fachada del motor (useGarzonaje, usePedidos, useCocina, useCarta, useCaja, useInventario, useAdministracion) o usePosSync.",
             },
           ],
           patterns: [
@@ -202,6 +214,54 @@ export default tseslint.config(
               ],
               message:
                 "Caja no importa internals de otro motor; coordina por fachadas/eventos tipados.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/modules/inventario/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/modules/garzonaje/**",
+                "@/modules/pedidos/**",
+                "@/modules/cocina/**",
+                "@/modules/carta/**",
+                "@/modules/caja/**",
+                "@/modules/administracion/**",
+              ],
+              message:
+                "Inventario no importa internals de otro motor; coordina por fachadas/eventos tipados.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/modules/administracion/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/modules/garzonaje/**",
+                "@/modules/pedidos/**",
+                "@/modules/cocina/**",
+                "@/modules/carta/**",
+                "@/modules/caja/**",
+                "@/modules/inventario/**",
+              ],
+              message:
+                "Administración no importa internals de otro motor; coordina por fachadas/eventos tipados.",
             },
           ],
         },

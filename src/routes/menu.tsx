@@ -8,7 +8,7 @@ import { BusyButton } from "@/components/pos/Loaders";
 import { formatCLP, type MenuItem, type MenuVariant, type Station } from "@/lib/pos-data";
 import { BADGES } from "@/lib/carta-theme";
 import { STOCK_PHOTOS } from "@/lib/stock-photos";
-import { usePos } from "@/store/pos-store";
+import { useCarta } from "@/modules/carta/store";
 
 export const Route = createFileRoute("/menu")({
   // Pantalla de trabajo: depende de la sesión guardada en el equipo, así que
@@ -48,7 +48,7 @@ function MenuPage() {
     createMenuItem,
     updateMenuItem,
     deleteMenuItem,
-  } = usePos();
+  } = useCarta();
 
   const [catName, setCatName] = useState("");
   const [name, setName] = useState("");

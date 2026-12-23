@@ -15,14 +15,14 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import { needsManualReview } from "@/lib/pos-data";
 import { openSessionOf, useCash } from "@/store/cash-store";
-import { usePos } from "@/store/pos-store";
+import { useAdministracion } from "@/modules/administracion/store";
 import { useGarzonaje } from "@/modules/garzonaje/store";
 
 /** Carga de cortes, turno seleccionado y todos los derivados de ese turno. */
 export function useCashSessions() {
   const { session } = useAuth();
-  const staff = usePos((s) => s.staff);
-  const actor = usePos((s) => s.actor);
+  const staff = useAdministracion((s) => s.staff);
+  const actor = useAdministracion((s) => s.actor);
   const tables = useGarzonaje((s) => s.tables);
   const { sessions, movements, handovers, payments, loading, error, load, subscribe } = useCash();
 

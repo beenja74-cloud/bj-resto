@@ -9,7 +9,7 @@ import {
   saveTipSettings,
   type TipSettings,
 } from "@/lib/staff-features";
-import { usePos } from "@/store/pos-store";
+import { useAdministracion } from "@/modules/administracion/store";
 
 const field = "min-h-11 w-full rounded-xl border-2 border-ink/25 bg-canvas px-3 py-2 text-sm";
 const button =
@@ -38,7 +38,7 @@ function currentPeriod(settings: TipSettings) {
 export function StaffTipsHistory({ isAdmin, staffId }: { isAdmin: boolean; staffId: string }) {
   const slug = sucursalSlug() ?? "";
   const client = useQueryClient();
-  const staff = usePos((s) => s.staff).filter((person) => person.role === "garzon");
+  const staff = useAdministracion((s) => s.staff).filter((person) => person.role === "garzon");
   const [range, setRange] = useState<{ from: string; to: string } | null>(null);
   const [selectedStaff, setSelectedStaff] = useState(isAdmin ? "todos" : staffId);
   const [settingsForm, setSettingsForm] = useState<TipSettings>({

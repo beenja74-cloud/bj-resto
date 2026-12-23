@@ -8,7 +8,9 @@ import { StaffTipsHistory } from "@/components/pos/StaffTipsHistory";
 import { CookingLoader } from "@/components/pos/Loaders";
 import { useAuth } from "@/lib/auth-context";
 import { formatCLP, metricsByWaiter, tipsByDay, type WaiterMetrics } from "@/lib/pos-data";
-import { usePos } from "@/store/pos-store";
+import { useAdministracion } from "@/modules/administracion/store";
+import { useCocina } from "@/modules/cocina/store";
+import { usePedidos } from "@/modules/pedidos/store";
 import { useCaja } from "@/modules/caja/store";
 import { useGarzonaje } from "@/modules/garzonaje/store";
 
@@ -72,10 +74,10 @@ function GarzonPage() {
   const history = useCaja((s) => s.history);
   const historyLoading = useCaja((s) => s.historyLoading);
   const loadHistory = useCaja((s) => s.loadHistory);
-  const staff = usePos((s) => s.staff);
+  const staff = useAdministracion((s) => s.staff);
   const tables = useGarzonaje((s) => s.tables);
-  const orders = usePos((s) => s.orders);
-  const tickets = usePos((s) => s.tickets);
+  const orders = usePedidos((s) => s.orders);
+  const tickets = useCocina((s) => s.tickets);
   const payments = useCaja((s) => s.payments);
   const staffStats = useCaja((s) => s.staffStats);
   const loadStaffStats = useCaja((s) => s.loadStaffStats);

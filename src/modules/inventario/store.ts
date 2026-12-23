@@ -27,15 +27,14 @@ import type { PosState } from "@/store/pos/types";
  * índice único por comanda en `inventory_movements`. Un comando offline de
  * inventario requiere antes RPC atómico + idempotencia en servidor.
  *
- * Proveedores/compras (decisión Fase 5): fuera de este lote. Las tablas
- * `inventory_suppliers`/`inventory_purchases`/entregas y sus RPC ya existen
- * en migraciones, pero `InventorySuppliersPanel` consulta Supabase directo.
- * Este hook no expone proveedores ni compras; incorporarlos exige superficie
- * propia y su ruta de migración separada, sin mezclarlos con insumos/recetas.
+ * Proveedores/compras (Fase 5, Trabajo 1 — hecho): superficie propia en
+ * `src/modules/inventario/proveedores-store.ts` (`useProveedores`) sobre los
+ * RPC existentes vía `createInventarioService`, con guarda de scope A→B.
+ * Este hook sigue sin exponer proveedores ni compras: mismo motor, store
+ * separado.
  *
- * Diseño de ejecución detallado (proveedores/compras sobre los RPC
- * existentes sin SQL nuevo + RPC atómico `inventory_adjust_stock` con
- * `idempotency_key`): ver «Diseño listo para ejecutar» en la Fase 5 de
+ * Pendiente (sólo staging): RPC atómico `inventory_adjust_stock` con
+ * `idempotency_key`; diseño en «Diseño listo para ejecutar» en la Fase 5 de
  * `docs/PLAN-ESCALAMIENTO-MODULAR.md`.
  */
 export type InventarioState = Pick<

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, Bell, Check, ChevronDown, PackageX, X } from "lucide-react";
-import { usePos } from "@/store/pos-store";
+import { useAdministracion } from "@/modules/administracion/store";
+import { useCarta } from "@/modules/carta/store";
 import {
   closeOperationalNotice,
   saveOperationalNotice,
@@ -12,7 +13,9 @@ import {
 const button = "rounded-lg border-2 border-ink px-3 py-2 text-xs font-bold disabled:opacity-50";
 
 export function OperationalNoticePanel() {
-  const { operationalNotices, menu, load } = usePos();
+  const operationalNotices = useAdministracion((s) => s.operationalNotices);
+  const load = useAdministracion((s) => s.load);
+  const menu = useCarta((s) => s.menu);
   const [station, setStation] = useState<OperationalStation>("cocina");
   const [kind, setKind] = useState<OperationalNoticeKind>("cierre");
   const [message, setMessage] = useState("");

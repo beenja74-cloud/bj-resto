@@ -2,7 +2,7 @@ import { Check, CheckCircle2, Clock, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { BusyButton } from "@/components/pos/Loaders";
 import { agoLabel, clockLabel, minutesSince, type KitchenTicket } from "@/lib/pos-data";
-import { usePos } from "@/store/pos-store";
+import { useCocina } from "@/modules/cocina/store";
 
 /**
  * Tablero de entregas del garzón.
@@ -30,8 +30,8 @@ function ToneCard({ ticket, children }: { ticket: KitchenTicket; children: React
 }
 
 export function DeliveryTicketCard({ ticket }: { ticket: KitchenTicket }) {
-  const setTicketStatus = usePos((s) => s.setTicketStatus);
-  const setTicketLineDelivered = usePos((s) => s.setTicketLineDelivered);
+  const setTicketStatus = useCocina((s) => s.setTicketStatus);
+  const setTicketLineDelivered = useCocina((s) => s.setTicketLineDelivered);
   const entregado = ticket.status === "entregado";
   const espera = deliveryMinutes(ticket);
   const puestos = ticket.lines.filter((l) => l.deliveredAt).length;

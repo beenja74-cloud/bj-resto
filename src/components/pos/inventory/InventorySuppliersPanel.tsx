@@ -3,28 +3,8 @@ import { Truck, Plus, Trash2, ClipboardList, PackageCheck } from "lucide-react";
 import { toast } from "sonner";
 import { BusyButton } from "@/components/pos/Loaders";
 import type { InventoryItem } from "@/lib/pos-data";
-import { supabase } from "@/integrations/supabase/client";
-
-type Supplier = {
-  id: string;
-  name: string;
-  tax_id: string | null;
-  contact_name: string | null;
-  phone: string | null;
-  email: string | null;
-  address: string | null;
-  payment_terms: string | null;
-  notes: string | null;
-  active: boolean;
-};
-type Purchase = {
-  id: string;
-  status: string;
-  invoice_number: string | null;
-  total: number;
-  ordered_at: string;
-  supplier_name: string | null;
-};
+import type { Supplier } from "@/lib/services/inventario-service";
+import { useProveedores } from "@/modules/inventario/proveedores-store";
 
 const emptySupplier = {
   name: "",
@@ -37,12 +17,21 @@ const emptySupplier = {
   notes: "",
 };
 
-async function resolveActiveBranchId(): Promise<string> {
-  const { data, error } = await supabase.rpc("pos_sucursal_actual");
-  if (error || !data) throw new Error("No pudimos resolver la sucursal activa");
-  return String(data);
+function errorMessage(error: unknown, fallback: string): string {
+  if (error && typeof error === "object" && "issues" in error) {
+    const issues = (error as { issues?: Array<{ message?: string }> }).issues;
+    if (issues?.[0]?.message) return issues[0].message;
+  }
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
+/**
+ * Proveedores, compras y entregas de la sucursal activa.
+ * Datos y acciones vienen del motor inventario (`useProveedores`), que
+ * resuelve la sucursal en servidor en cada llamada; este panel sólo guarda
+ * borradores de formulario. `readOnly` oculta acciones, pero la autorización
+ * real la dan RLS y los RPC.
+ */
 export function InventorySuppliersPanel({
   items,
   readOnly,
@@ -50,8 +39,16 @@ export function InventorySuppliersPanel({
   items: InventoryItem[];
   readOnly: boolean;
 }) {
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [purchases, setPurchases] = useState<Purchase[]>([]);
+  const suppliers = useProveedores((s) => s.suppliers);
+  const purchases = useProveedores((s) => s.purchases);
+  const loaded = useProveedores((s) => s.loaded);
+  const storeLoading = useProveedores((s) => s.loading);
+  const loadStore = useProveedores((s) => s.load);
+  const saveSupplierAction = useProveedores((s) => s.saveSupplier);
+  const removeSupplierAction = useProveedores((s) => s.removeSupplier);
+  const createPurchaseAction = useProveedores((s) => s.createPurchase);
+  const receivePurchaseAction = useProveedores((s) => s.receivePurchase);
+  const loading = storeLoading && !loaded;
   const [supplier, setSupplier] = useState(emptySupplier);
   const [editing, setEditing] = useState<string | null>(null);
   const [purchaseSupplier, setPurchaseSupplier] = useState("");
@@ -59,33 +56,19 @@ export function InventorySuppliersPanel({
   const [purchaseQty, setPurchaseQty] = useState(1);
   const [purchaseCost, setPurchaseCost] = useState(0);
   const [invoice, setInvoice] = useState("");
-  const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
-  const [branchId, setBranchId] = useState("");
 
   async function load() {
-    setLoading(true);
     try {
-      // No usamos saas_panel_json()[0]: devuelve la primera sucursal del
-      // administrador, que puede no ser el local abierto en esta pestaña.
-      const activeBranch = await resolveActiveBranchId();
-      setBranchId(activeBranch);
-      const [s, p] = await Promise.all([
-        supabase.rpc("inventory_suppliers_list", { p_sucursal: activeBranch }),
-        supabase.rpc("inventory_purchases_list", { p_sucursal: activeBranch }),
-      ]);
-      if (s.error) toast.error(s.error.message);
-      if (p.error) toast.error(p.error.message);
-      setSuppliers((s.data ?? []) as Supplier[]);
-      setPurchases((p.data ?? []) as Purchase[]);
+      await loadStore();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No pudimos cargar el inventario");
+      toast.error(errorMessage(error, "No pudimos cargar el inventario"));
     }
-    setLoading(false);
   }
 
   useEffect(() => {
     void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const selectedSupplier = useMemo(
@@ -102,71 +85,59 @@ export function InventorySuppliersPanel({
       toast.error("Escribe el nombre del proveedor");
       return;
     }
-    const { error } = await supabase.rpc("inventory_supplier_save", {
-      p_id: editing,
-      p_sucursal: branchId || null,
-      p_name: supplier.name.trim(),
-      p_tax_id: supplier.taxId || null,
-      p_contact_name: supplier.contact || null,
-      p_phone: supplier.phone || null,
-      p_email: supplier.email || null,
-      p_address: supplier.address || null,
-      p_payment_terms: supplier.terms || null,
-      p_notes: supplier.notes || null,
-      p_active: true,
-    });
-    if (error) {
-      toast.error(error.message);
+    try {
+      await saveSupplierAction({
+        id: editing,
+        name: supplier.name,
+        taxId: supplier.taxId,
+        contactName: supplier.contact,
+        phone: supplier.phone,
+        email: supplier.email,
+        address: supplier.address,
+        paymentTerms: supplier.terms,
+        notes: supplier.notes,
+        active: true,
+      });
+    } catch (error) {
+      toast.error(errorMessage(error, "No pudimos guardar el proveedor"));
       return;
     }
     toast.success(editing ? "Proveedor actualizado" : "Proveedor guardado");
     setSupplier(emptySupplier);
     setEditing(null);
-    await load();
   }
 
   async function removeSupplier(id: string): Promise<void> {
-    const { error } = await supabase.rpc("inventory_supplier_delete", {
-      p_id: id,
-      p_sucursal: branchId || null,
-    });
-    if (error) {
-      toast.error(error.message);
+    try {
+      await removeSupplierAction(id);
+    } catch (error) {
+      toast.error(errorMessage(error, "No pudimos eliminar el proveedor"));
       return;
     }
     toast.success("Proveedor eliminado");
-    await load();
   }
 
   async function createPurchase(): Promise<void> {
-    if (!selectedSupplier || !selectedItem || purchaseQty <= 0 || !branchId) {
+    if (!selectedSupplier || !selectedItem || purchaseQty <= 0) {
       toast.error("Elige proveedor, insumo y cantidad");
       return;
     }
-    const activeBranch = await resolveActiveBranchId().catch((error) => {
-      toast.error(
-        error instanceof Error ? error.message : "No pudimos resolver la sucursal activa",
-      );
-      return null;
-    });
-    if (!activeBranch) return;
-    const { error } = await supabase.rpc("inventory_purchase_create", {
-      p_sucursal: activeBranch,
-      p_supplier: selectedSupplier.id,
-      p_lines: [
-        {
-          inventory_item_id: selectedItem.id,
-          qty: purchaseQty,
-          unit_cost: purchaseCost,
-          description: selectedItem.name,
-        },
-      ],
-      p_invoice: invoice || null,
-      p_notes: null,
-      p_created_by: "inventario",
-    });
-    if (error) {
-      toast.error(error.message);
+    try {
+      await createPurchaseAction({
+        supplierId: selectedSupplier.id,
+        lines: [
+          {
+            inventoryItemId: selectedItem.id,
+            qty: purchaseQty,
+            unitCost: purchaseCost,
+            description: selectedItem.name,
+          },
+        ],
+        invoice,
+        createdBy: "inventario",
+      });
+    } catch (error) {
+      toast.error(errorMessage(error, "No pudimos registrar la compra"));
       return;
     }
     toast.success("Compra registrada");
@@ -174,28 +145,16 @@ export function InventorySuppliersPanel({
     setPurchaseQty(1);
     setPurchaseCost(0);
     setInvoice("");
-    await load();
   }
 
   async function receive(purchaseId: string): Promise<void> {
-    const activeBranch = await resolveActiveBranchId().catch((error) => {
-      toast.error(
-        error instanceof Error ? error.message : "No pudimos resolver la sucursal activa",
-      );
-      return null;
-    });
-    if (!activeBranch) return;
-    const { error } = await supabase.rpc("inventory_purchase_receive", {
-      p_purchase: purchaseId,
-      p_sucursal: activeBranch,
-      p_received_by: "inventario",
-    });
-    if (error) {
-      toast.error(error.message);
+    try {
+      await receivePurchaseAction(purchaseId, { receivedBy: "inventario" });
+    } catch (error) {
+      toast.error(errorMessage(error, "No pudimos recibir la entrega"));
       return;
     }
     toast.success("Entrega recibida y stock actualizado");
-    await load();
   }
 
   function editSupplier(s: Supplier) {
