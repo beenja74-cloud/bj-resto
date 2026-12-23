@@ -176,4 +176,4 @@ El cliente no es autoridad de precios. Para crear líneas se usa `pos_order_line
 
 ## 10. Reglas de seguridad para el colaborador
 
-No subir `.env`, `service_role`, tokens, PINs, contraseñas, datos de tarjetas o credenciales. No usar datos demo en producción. No borrar migraciones aplicadas. No ejecutar bootstrap, seeds o legacy como actualización. No cambiar la regla de activación comercial manual. No introducir réplicas, microservicios o colas externas antes de medir la necesidad.
+No subir `.env`, `service_role`, tokens, PINs, contraseñas, datos de tarjetas o credenciales. No usar datos demo en producción. No borrar migraciones aplicadas. No ejecutar bootstrap, seeds o legacy como actualización. No cambiar la regla de activación comercial manual. La arquitectura objetivo usa servicios ligeros e independientemente desplegables; toda réplica, broker o proveedor nuevo requiere límites de dominio, ownership de datos, controles de seguridad, estrategia de fallos, observabilidad y ADR antes de habilitarlo.

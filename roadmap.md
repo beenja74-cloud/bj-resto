@@ -7,6 +7,51 @@
 - [ ] Recibir solicitudes de reserva pendientes y permitir confirmación o rechazo desde el portal.
 - [ ] Verificar validación, aislamiento y recorrido público; activar persistencia real requiere acceso SQL administrativo a la base externa.
 
+## Plataforma multi-tenant, eventos y conectores · próximas iteraciones
+
+**Estado:** planificado; esta actualización no implementa migraciones, servicios ni credenciales externas. La arquitectura objetivo es horizontal, ligera y granular: dominios con límites claros, despliegue independiente, propiedad explícita de datos y contratos versionados. El monorepo puede mantenerse como formato de código, sin acoplar ciclos de despliegue.
+
+### Base de datos y aislamiento
+
+- [ ] Antes de diseñar DDL, inventariar y reutilizar el modelo canónico existente: `saas_restaurantes` → `saas_sucursales`, `tenant_id`, `sucursal_id`, RLS, claves foráneas compuestas, clientes, recompensas, reservas y `pos_command_outbox`. No crear un segundo modelo de tenants, clientes o fidelización si ya existe uno equivalente.
+- [ ] Registrar un ADR de límites de servicio y propiedad de datos. Definir qué servicio es dueño de cada tabla/API, cómo se despliega y cómo se migra desde el runtime actual; mantener contratos explícitos y prohibir escrituras cruzadas entre servicios.
+- [ ] Diseñar, antes de implementar, las entidades tenant-scoped necesarias para eventos, inscripciones, asistencias, perfil y consentimientos de cliente, cuenta/reglas de fidelización, libro append-only de puntos, recompensas y canjes. Reutilizar o extender las tablas actuales cuando correspondan.
+- [ ] En todo nuevo dato de negocio, exigir `tenant_id`; exigir `sucursal_id` cuando el dato pertenece a un local. Permitir `sucursal_id` nulo sólo para información realmente compartida por el Tenant. Definir FK compuestas contra la relación sucursal/tenant, RLS, triggers de derivación/validación, índices tenant-first y pruebas negativas cross-tenant.
+- [ ] Mantener identidades e historiales de clientes separados por tenant. No fusionar compras, reservas ni puntos entre restaurantes por coincidencia de email, teléfono o nombre. Documentar propósito, consentimiento, retención, exportación y eliminación antes de almacenar nuevos datos personales.
+
+### Modelo lógico a validar en ADR
+
+Los nombres siguientes describen responsabilidades y no son instrucciones para crear tablas a ciegas. En la próxima iteración, verificar el esquema vigente y mapear cada entidad a una tabla existente o a una migración nueva.
+
+- **Eventos:** `events` guarda `id`, `tenant_id`, `sucursal_id` opcional, slug público, estado, título/contenido, zona horaria, fechas y CTA. `event_registrations` guarda inscripción, cliente opcional, estado y clave idempotente. `event_attendance` guarda check-in verificado, fuente, actor y hora; una misma inscripción no genera asistencias duplicadas.
+- **Clientes:** perfil y consentimiento quedan dentro del Tenant. Separar identidad/contacto verificado de inscripciones, compras y actividad; cada consentimiento conserva propósito, canal, fuente, versión del texto y fechas. No crear una identidad global que comparta datos entre restaurantes.
+- **Fidelización:** `loyalty_accounts` relaciona Tenant/cliente/programa; `loyalty_rules` conserva regla y versión aplicada; `loyalty_ledger` es append-only y registra delta, origen, regla y clave idempotente. Recompensas y canjes deben conservar estado, vigencia y referencia al movimiento; el saldo visible se deriva o se mantiene como proyección reconciliable.
+- **Relaciones:** usar claves compuestas tenant-aware para evento/inscripción/asistencia/cliente/cuenta/canje y para `sucursal_id`/`tenant_id`. Probar aislamiento también en lecturas públicas, workers, exports, cachés y reportes.
+
+### Contrato de eventos y outbox
+
+- [ ] Evolucionar el outbox duradero ya existente (`pos_command_outbox`, RPC `pos_outbox_*` y worker) en vez de crear una segunda cola sin necesidad. Revisar consumidores, grants, RLS, leases e idempotencia antes de proponer cambios compatibles.
+- [ ] Definir un envelope versionado con `event_id`, `event_type`, `schema_version`, `occurred_at`, `tenant_id`, `sucursal_id` cuando aplique, `aggregate_type/id`, `idempotency_key`, `correlation_id`, `causation_id` y `payload` mínimo sin PII ni secretos.
+- [ ] Asegurar escritura atómica de negocio + outbox. Definir entrega al menos una vez, `inbox`/deduplicación por consumidor, reintentos con backoff, DLQ/replay seguro y compatibilidad de versiones. Usar un broker externo sólo tras documentar el contrato de transporte y operación; el outbox actual no debe confundirse con la cola offline del navegador.
+- [ ] Publicar contratos para `event.published`, `event.registration_created`, `attendance.confirmed`, `purchase.recorded/reversed`, `loyalty.points_awarded/reversed` y `loyalty.reward_redeemed`. Fidelización consume compra/asistencia verificadas; reintentar un evento no duplica puntos.
+
+### Adaptador Meta/Instagram
+
+- [ ] Después de aprobar tenancy, secretos y contratos, diseñar un adaptador de proveedor independiente del dominio de eventos. Modelo lógico: `integration_connections` (`tenant_id`, `sucursal_id` opcional, provider, external account ID, scopes, status, quién conectó, fechas de conexión/sync/expiración y `token_secret_ref`); `social_assets` (`tenant_id`, connection ID, external media ID, tipo, permalink, metadatos permitidos, fecha de publicación/expiración y estado de sync); `event_social_links` (`tenant_id`, event ID, asset ID opcional, URL externa, tipo de vínculo y creador). La clave única del activo se define por conexión + ID externo.
+- [ ] Usar OAuth y APIs oficiales con scopes mínimos, revocación/desconexión, manejo de expiración y límites de tasa. Nunca persistir tokens en texto plano ni enviarlos al navegador, outbox o logs.
+- [ ] Conservar imágenes permanentes en almacenamiento controlado por BJresto; usar Instagram como referencia o fuente autorizada de metadatos. No guardar URLs de medios temporales como única imagen de Landing. Tratar Stories como temporales con fallback de imagen propia y enlace externo. No hacer scraping ni dejar una Landing permanente dependiendo de una Story.
+- [ ] Mantener creación y optimización de anuncios Meta/Google fuera de esta épica; requieren backlog, permisos, consentimiento y autorización comercial separados.
+
+### Orden y gates del backlog
+
+1. ADR de servicios desplegables, propiedad de datos, onboarding de Tenant/local y contratos.
+2. Diseño/migraciones de datos de eventos, clientes y fidelización; pruebas RLS y cross-tenant.
+3. Contrato de eventos versionado y evolución compatible del outbox existente; pruebas de fallos, deduplicación y replay.
+4. Flujo vertical de evento → inscripción → asistencia verificada/compra → libro de puntos → portal del cliente.
+5. Adaptador Meta/Instagram y vinculación de publicaciones bajo autorización, con mocks y estado de conexión visible.
+
+**Gate de salida:** incorporar un Tenant/local estándar sin código condicional por marca; probar que Tenant A no puede leer ni mutar datos de B; demostrar atomicidad del outbox e idempotencia de consumidores; demostrar que la Landing funciona aunque Meta esté caído o una Story haya expirado. Consultar [`docs/ARQUITECTURA-SAAS.md`](docs/ARQUITECTURA-SAAS.md), [`docs/MAPA-USUARIOS-ROLES-Y-TENANTS.md`](docs/MAPA-USUARIOS-ROLES-Y-TENANTS.md), [`docs/PLAN-ESCALAMIENTO-MODULAR.md`](docs/PLAN-ESCALAMIENTO-MODULAR.md) y `AGENTS.md` antes de iniciar la implementación.
+
 ## Registro en Google · diciembre de 2026
 
 - [x] Incorporar el archivo HTML y la etiqueta de verificación suministrados; corregir el mapa y su referencia al dominio publicado.

@@ -53,9 +53,9 @@
 
 ## Plan de escalamiento modular
 
-- Antes de trabajar en la eliminación del monolito, separación de motores, estado global, sincronización offline o cuellos de botella, lee `docs/PLAN-ESCALAMIENTO-MODULAR.md`.
+- Antes de trabajar en separación de dominios, despliegues independientes, estado global, sincronización offline o cuellos de botella, lee `docs/PLAN-ESCALAMIENTO-MODULAR.md`.
 - Continúa la primera fase pendiente y no bloqueada que corresponda al alcance solicitado. Trabaja por fase o flujo vertical; actualiza allí el estado, pruebas, métricas, commit/PR, riesgos y bloqueos de cada entrega.
-- Mantén inicialmente un monorepo y un runtime modular. No propongas microservicios ni bases por tenant sin métricas y límites de dominio que lo justifiquen.
+- La arquitectura objetivo es horizontal, liviana y granular: los dominios deben tener límites claros, ownership de datos, contratos explícitos y despliegues independientes. Se permite un monorepo; no acoples todos los servicios a un único runtime ni a ciclos de release compartidos. No fragmentes por tabla ni crees una base física por tenant por defecto.
 - Nunca uses IDs o scope del cliente como autorización. Mantén verificación tenant/sucursal/rol en servidor y la caja/pagos para una fase posterior con contratos SQL reales, idempotencia y QA autorizado.
 - Para orientarte sobre módulos, rutas, flujos SaaS y trabajo pendiente, consulta `docs/MAPA-CONTEXTO-PROGRESO-APP.md`; sus estados de producción son una instantánea fechada y deben volver a verificarse antes de actuar.
 
@@ -76,8 +76,429 @@
 | Caja / finanzas                     | 25 %   | Verificar contratos SQL/QA en staging antes de tocar el slice; pagos externos como máquina de estados              |
 | Offline / coordinador (transversal) | 90 %   | E2E real dos pestañas/dispositivos y reinicio en staging                                                           |
 
-- Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 92 % · Fase 2 UI por motor 85 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 80 % · Fase 5 Pedidos/carta/inventario 48 % · Fase 6 Administración 10 % · Fase 7 Caja/pagos 25 % (solo fachada UI `useCaja`, slice de dinero intacto) · Fase 8 Retiro del monolito 10 %.
+- Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 92 % · Fase 2 UI por motor 85 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 80 % · Fase 5 Pedidos/carta/inventario 48 % · Fase 6 Administración 10 % · Fase 7 Caja/pagos 25 % (solo fachada UI `useCaja`, slice de dinero intacto) · Fase 8 Servicios independientes y escalamiento horizontal 10 %.
 - Orden de continuación recomendado: eventos tipados pedidos→cocina/inventario → servicios de escritura de carta/administración → retirar `usePos` del todo (Fase 8) → inventario/caja SQL sólo con staging autorizado. Ya no quedan pantallas sobre `usePos`: ESLint lo prohíbe en `components`/`routes`/`hooks`. Ningún motor se declara cerrado sin E2E en staging, RLS negativo y paridad verificada.
+
+### Futura implementación de tenancy, mensajería e Instagram
+
+- Esta sección guía iteraciones futuras. Si el alcance de una tarea es documental, no crear migraciones, servicios, credenciales ni integraciones.
+- Antes de implementar, inspecciona `roadmap.md`, `docs/ARQUITECTURA-SAAS.md`, `docs/MAPA-USUARIOS-ROLES-Y-TENANTS.md`, `docs/PLAN-ESCALAMIENTO-MODULAR.md`, las migraciones, `pos_command_outbox`, RPC `pos_outbox_*` y `supabase/functions/bjresto-outbox-worker/README.md`. Reutiliza las entidades y garantías que ya existen; no dupliques kernel, clientes, rewards ni colas.
+- El modelo canónico relaciona `saas_restaurantes` con `saas_sucursales`. `tenant_id` identifica el restaurante; `sucursal_id`, el alcance operativo. Cada nuevo dato tenant-scoped debe validar ambos en servidor, aplicar RLS e impedir relaciones cruzadas con constraints y pruebas negativas. El `tenant_id` enviado por el navegador nunca autoriza.
+- Define servicios con ownership de datos y despliegues independientes. Un servicio no lee ni escribe tablas privadas de otro. Antes de extraer un dominio, documenta en ADR su responsabilidad, datos, contrato, seguridad servicio-a-servicio, despliegue, observabilidad, fallos y ruta de migración. Un clúster gestionado común sólo es válido con propiedad explícita y acceso por contrato.
+- Al diseñar la base de eventos, clientes y fidelización, inspecciona lo existente antes de proponer tablas. El modelo lógico contempla eventos con `tenant_id`, local opcional, estado y fechas; inscripciones con cliente opcional y clave idempotente; asistencias verificadas únicas por inscripción; perfiles/contactos y consentimientos por Tenant; compras referenciadas; cuentas/reglas de fidelización; ledger append-only; recompensas y canjes. Los nombres físicos se deciden en ADR tras revisar tablas/RPC existentes.
+- Las relaciones entre esos datos usan claves tenant-aware. Mantén `sucursal_id` nullable sólo en registros realmente compartidos por todo el Tenant, valida FK compuestas `(sucursal_id, tenant_id)` donde aplique y añade `tenant_id` a contratos/eventos. No fusiones perfiles, reservas, compras ni puntos entre tenants por coincidencia de email, teléfono o nombre.
+- Evoluciona el outbox durable existente de forma compatible; no agregues otra cola sin ADR. Escribe el cambio de negocio y el outbox en la misma transacción. Versiona `event_id`, `event_type`, `schema_version`, `occurred_at`, tenant/local, agregado, idempotency key y correlation/causation IDs. Mantén el payload mínimo, sin PII, tokens ni secretos.
+- Asume entrega al menos una vez. Implementa deduplicación/inbox por consumidor, reintentos con backoff, DLQ y replay seguro. Prueba caída tras commit, duplicados, claves conflictivas, tenant incorrecto y evolución de esquema. La cola offline del navegador es distinta del outbox del servidor.
+- Implementa Meta/Instagram sólo detrás de un adaptador. El modelo lógico contempla `integration_connections` (Tenant/local opcional, proveedor, ID de cuenta externa, scopes, estado, fechas y `token_secret_ref`), `social_assets` (conexión, ID externo, tipo, permalink, metadatos permitidos, publicación/expiración y estado de sync) y `event_social_links` (evento, asset opcional, permalink externo, tipo y creador). La clave de activo es conexión + ID externo; todas las relaciones validan tenant.
+- Usa OAuth y permisos mínimos; almacena tokens en el gestor de secretos aprobado, maneja expiración/revocación/rate limits y nunca hagas scraping. Mantén imágenes duraderas en almacenamiento BJresto y no dependas de una URL de medio que pueda expirar.
+- Mantén imágenes duraderas en almacenamiento BJresto. Las Stories son temporales y necesitan fallback propio para la Landing. Separar la publicación orgánica de la compra/gestión de anuncios Meta/Google; esta última requiere backlog y permisos propios.
+- Gate de salida: alta de Tenant/local por configuración sin código por marca, pruebas cross-tenant, contratos e idempotencia del outbox, y Landing operativa cuando Meta no responde o una Story expira. No declarar integración real disponible sin scopes y aprobaciones vigentes.
+
+### Motor de fidelización: contratos y plantillas reusables
+
+- Antes de diseñar o implementar, lee `docs/PLAN-ESCALAMIENTO-MODULAR.md` y vuelve a inspeccionar migraciones, RPC, consumidores, reglas RLS y esquema vivo autorizado. El modelo siguiente es una **plantilla conceptual**, no DDL ni una promesa de que los eventos/tablas ya existan. Ajusta nombres y campos al contrato confirmado; usa Zod para validar payloads en runtime además de los tipos TS.
+- Mantén ownership: clientes/consentimiento pertenecen al dominio de clientes; compras y pagos, al productor de pedidos/caja; reglas, cuentas de fidelización, ledger y canjes, al motor de fidelización. No leer tablas privadas de otro servicio. `tenantId`/`sucursalId` del browser no autorizan: derivar scope y actor desde la sesión/RPC canónica en servidor.
+- No fusiones historiales de sucursales ni tenants por teléfono/email/nombre. La cuenta compartida por sucursales requiere programa tenant-wide y vínculo explícito de identidad verificada. No propagues contacto, nombre, items completos, notas, tokens ni secretos en eventos/logs.
+- Reutiliza `pos_command_outbox` y su worker; no crees otra cola. Evento de negocio + fila outbox deben persistirse en la misma transacción. El consumidor asume entrega al menos una vez y hace efecto idempotente con inbox durable. Nunca prometas “exactly once”.
+- Plantilla de contratos de dominio (renombra sólo después de comprobar las convenciones existentes):
+
+```ts
+type UUID = string;
+type IsoDateTime = string;
+type IdempotencyKey = string;
+
+export interface VerifiedTenantScope {
+  readonly tenantId: UUID;
+  readonly sucursalId: UUID;
+  readonly actorId: UUID;
+}
+
+export interface EventEnvelope<TType extends string, TPayload> {
+  readonly eventId: UUID;
+  readonly eventType: TType;
+  readonly schemaVersion: number;
+  readonly occurredAt: IsoDateTime;
+  readonly tenantId: UUID;
+  readonly branchId: UUID | null;
+  readonly aggregate: { readonly type: string; readonly id: UUID };
+  readonly idempotencyKey: IdempotencyKey;
+  readonly correlationId: UUID;
+  readonly causationId: UUID | null;
+  readonly payload: TPayload;
+}
+
+export interface PaidOrderFacts {
+  readonly orderId: UUID;
+  readonly customerId: UUID | null;
+  readonly currency: string;
+  /** Importe menor elegible calculado por el productor autorizado, no por UI. */
+  readonly eligibleTotalMinor: number;
+}
+
+export interface LoyaltyAccount {
+  readonly id: UUID;
+  readonly tenantId: UUID;
+  readonly customerId: UUID;
+  readonly programId: UUID;
+  readonly status: "active" | "paused" | "closed";
+}
+
+export interface LoyaltyRuleSnapshot {
+  readonly programId: UUID;
+  readonly version: number;
+  readonly unit: "stamp" | "point";
+  readonly effectiveAt: IsoDateTime;
+  readonly ruleCode: string;
+}
+
+export type LedgerEntryKind =
+  | "earn"
+  | "redeem"
+  | "expire"
+  | "adjustment"
+  | "reversal"
+  | "opening_balance"
+  | "redemption_reserve"
+  | "redemption_capture"
+  | "redemption_release";
+
+export interface LoyaltyLedgerEntry {
+  readonly id: UUID;
+  readonly tenantId: UUID;
+  readonly accountId: UUID;
+  readonly branchId: UUID | null;
+  readonly kind: LedgerEntryKind;
+  /** Cambio en puntos/sellos disponibles; positivo acredita y negativo debita. */
+  readonly delta: number;
+  /** Cambio en unidades reservadas; no se confunde con el saldo disponible. */
+  readonly reservedDelta: number;
+  readonly sourceEventId: UUID | null;
+  readonly idempotencyKey: IdempotencyKey;
+  readonly rule: LoyaltyRuleSnapshot | null;
+  readonly reversesEntryId: UUID | null;
+  readonly expiresAt: IsoDateTime | null;
+  readonly occurredAt: IsoDateTime;
+}
+
+export interface RewardDefinition {
+  readonly id: UUID;
+  readonly tenantId: UUID;
+  readonly version: number;
+  readonly cost: number;
+  readonly unit: "stamp" | "point";
+  readonly eligibleBranchIds: readonly UUID[];
+  readonly active: boolean;
+}
+
+export interface RewardRedemption {
+  readonly id: UUID;
+  readonly tenantId: UUID;
+  readonly accountId: UUID;
+  readonly rewardId: UUID;
+  readonly rewardVersion: number;
+  readonly status: "reserved" | "issued" | "consumed" | "cancelled" | "expired";
+  readonly idempotencyKey: IdempotencyKey;
+  readonly expiresAt: IsoDateTime | null;
+}
+```
+
+- Los IDs anteriores son aliases de ejemplo: al implementar, importar branded IDs/contracts canónicos del repo si existen. No usar `number` para dinero sin fijar unidad; `eligibleTotalMinor` debe significar unidad menor de moneda y ser calculado en el servicio dueño del cobro. Puntos/sellos deben ser enteros y cada asiento debe identificar programa/unidad.
+- Plantilla de puertos/aplicación. `transaction` representa la frontera transaccional del adaptador server-side, no una transacción distribuida entre servicios:
+
+```ts
+export interface LoyaltyTransaction {
+  claimInboxOnce(input: {
+    tenantId: UUID;
+    consumer: string;
+    eventId: UUID;
+    idempotencyKey: IdempotencyKey;
+  }): Promise<"claimed" | "duplicate">;
+  appendLedgerOnce(entry: LoyaltyLedgerEntry): Promise<"inserted" | "duplicate">;
+  refreshBalanceProjection(accountId: UUID): Promise<void>;
+  enqueueDomainEvent<T extends string, P>(event: EventEnvelope<T, P>): Promise<void>;
+}
+
+export interface LoyaltyUnitOfWork {
+  transaction<T>(work: (tx: LoyaltyTransaction) => Promise<T>): Promise<T>;
+}
+
+export interface LoyaltyPolicy {
+  evaluatePaidOrder(input: {
+    account: LoyaltyAccount;
+    facts: PaidOrderFacts;
+    rule: LoyaltyRuleSnapshot;
+    scope: VerifiedTenantScope;
+  }): Promise<{ accountId: UUID; delta: number; reasonCode: string } | null>;
+}
+
+export interface LoyaltyPaidOrderHandler {
+  handle(event: EventEnvelope<"commerce.order.paid", PaidOrderFacts>): Promise<void>;
+}
+```
+
+- Esqueleto de procesamiento idempotente: validar versión y envelope antes de escribir; dentro de una única transacción de fidelización reclamar inbox, resolver cuenta/regla tenant-scoped, insertar ledger con clave estable, actualizar proyección y encolar salida. Si `claimInboxOnce` devuelve `duplicate`, no recalcular ni emitir otro efecto. Reutilizar los puertos existentes del proyecto, no copiar estas firmas sin adaptar:
+
+```ts
+async function handlePaidOrder(
+  event: EventEnvelope<"commerce.order.paid", PaidOrderFacts>,
+  uow: LoyaltyUnitOfWork,
+  policy: LoyaltyPolicy,
+): Promise<void> {
+  assertSupportedEventVersion(event.eventType, event.schemaVersion);
+  assertValidPaidOrderFacts(event.payload);
+
+  await uow.transaction(async (tx) => {
+    const claim = await tx.claimInboxOnce({
+      tenantId: event.tenantId,
+      consumer: "loyalty-paid-order-v1",
+      eventId: event.eventId,
+      idempotencyKey: event.idempotencyKey,
+    });
+    if (claim === "duplicate") return;
+
+    const decision = await evaluateTenantScopedPolicy(event, policy);
+    if (!decision) return;
+
+    const result = await tx.appendLedgerOnce(toLedgerEntry(event, decision));
+    if (result === "inserted") {
+      await tx.refreshBalanceProjection(decision.accountId);
+      await tx.enqueueDomainEvent(toPointsEarnedEvent(event, decision));
+    }
+  });
+}
+```
+
+- `assertSupportedEventVersion`, `assertValidPaidOrderFacts`, `evaluateTenantScopedPolicy`, `toLedgerEntry` y `toPointsEarnedEvent` son placeholders explícitos: reemplázalos con validadores Zod y casos de uso del motor. El repositorio debe hacer cumplir también una clave única de inbox por consumidor/evento y una clave única de ledger por operación de negocio; define índices/filtros exactos en ADR según los datos reales. Una clave repetida con payload diferente es conflicto de integridad, no una repetición válida.
+- Reglas publicadas son snapshots inmutables/versionados; publicar cambios crea versión nueva. No evalúes `eval`, SQL libre ni código arbitrario del Tenant. Reversas, devoluciones parciales, expiración y ajustes agregan nuevos asientos compensatorios; no mutan/eliminan entradas históricas. Determina la política de saldo negativo antes de habilitar canjes.
+- Migración legado: `pos_cliente_visita`/sellos, beneficios otorgados, descuentos, `ecosistema_tokens` y `pos_cliente_canjear` requieren reconciliación y adaptación gradual. No conviertas valores entre programas sin equivalencia aprobada; no hagas doble escritura activa. Inspecciona la firma/cuerpo viva del RPC de canje antes de retirarlo. Mantén un único escritor por Tenant/sucursal durante el corte y usa modo sombra sólo de lectura/comparación.
+- Seguridad del portal: sustituye progresivamente la consulta de tarjeta por teléfono por OTP o magic link de corta duración, con rate limit y respuesta que no revele existencia del cliente. No exponer historial/saldo detallado a una sesión anónima. Mantén consentimientos por finalidad y solicitudes de privacidad en el ownership del perfil.
+- Gate mínimo de pruebas: evento repetido y clave conflictiva; caída tras commit; venta sin cliente/consentimiento; reversa total/parcial; doble canje concurrente; expiración/replay; versión no soportada; sucursal no elegible; A→B tardío; Tenant A intentando leer/modificar cliente, cuenta, recompensa o código de Tenant B; token vencido/reutilizado; rol sin capacidad. Añade pruebas de idempotencia tanto al repositorio como al handler, no sólo mocks de UI.
+- Núcleo local disponible: `src/modules/fidelidad/ledger.ts` contiene planificadores puros para reserva/captura/liberación del canje, lease de checkout, reversas parciales y cálculo de saldo; `src/modules/fidelidad/ledger.test.ts` prueba sus invariantes. Es lógica de dominio, no persistencia ni autorización. No la conectes directamente desde UI a una mutación; implementar primero un adaptador transaccional que derive scope/actor en servidor, haga lock/dedup persistente, inserte ledger + proyección + outbox atómicamente y gestione códigos con vault aprobado. No afirmar que el checkout o las devoluciones ya están integrados.
+
+#### Secuencias de canje, reversa y auditoría
+
+Los diagramas son plantillas de implementación. Antes de usarlos, alinear estados/eventos con los contratos vivos de checkout y fidelización. Todas las mutaciones se autentican y revalidan en servidor; los límites transaccionales locales son explícitos. Entre servicios, coordinar con eventos y saga, nunca asumir una transacción distribuida.
+
+**1. Reclamo, reserva temporal y consumo durante checkout**
+
+El cliente reclama una recompensa con clave idempotente. El servicio reserva unidades del saldo en una transacción, crea un código opaco de un solo uso y registra el ledger. En caja, una reserva con lease impide doble uso; el pago confirmado captura la reserva, mientras un checkout fallido libera el lease y la expiración/cancelación libera puntos con un asiento compensatorio.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Cliente
+  participant Portal as Portal cliente
+  participant Auth as Auth y consentimiento
+  participant API as Loyalty API
+  participant DB as DB de fidelización
+  participant POS as Checkout servidor
+  participant Outbox as Outbox existente
+  participant Worker as Worker/consumidor
+
+  Cliente->>Portal: Reclamar recompensa + idempotencyKey
+  Portal->>API: POST /redemptions (sesión, rewardId, key)
+  API->>Auth: Verificar identidad, consentimiento y tenant
+  Auth-->>API: customerId + scope verificado
+  API->>DB: Iniciar transacción, validar payload y registrar intento idempotente
+  DB->>DB: Bloquear cuenta/programa/recompensa y validar vigencia, saldo y límites
+  alt Misma clave y mismo payload
+    DB-->>API: Devolver la redención ya creada
+  else Clave repetida con payload distinto
+    DB-->>API: IDEMPOTENCY_CONFLICT, sin cambios
+  else Saldo o elegibilidad insuficientes
+    DB-->>API: INSUFFICIENT_BALANCE o REWARD_UNAVAILABLE
+  else Reclamo válido
+    DB->>DB: INSERT redemption status=reserved + hash y ciphertext temporal del código
+    DB->>DB: INSERT ledger redemption_reserve (delta=-cost, reservedDelta=+cost)
+    DB->>DB: Actualizar proyección y encolar loyalty.redemption.reserved
+    DB-->>API: COMMIT y entregar código una sola vez
+  end
+  API-->>Portal: Código opaco + resumen mínimo de recompensa
+  Portal-->>Cliente: Mostrar código sin guardar secreto reusable en logs
+
+  Cliente->>POS: Presentar código en checkout
+  POS->>API: Reservar uso (hash, orderId, branchId, idempotencyKey)
+  API->>Auth: Validar servicio/actor y scope de la sucursal
+  Auth-->>API: Scope autorizado
+  API->>DB: Bloquear redención y validar tenant, sucursal, estado y expiración
+  alt Código inválido, vencido o ya consumido
+    DB-->>POS: TOKEN_INVALID o TOKEN_ALREADY_USED, no continuar cobro
+  else Redención válida
+    DB->>DB: reserved -> issued y asociar orderId y lease de checkout
+    DB-->>POS: reservationId + snapshot firmado de beneficio
+    POS->>POS: Recalcular precio/beneficio en servidor
+    alt Checkout confirma pago
+      POS->>Outbox: Commit pago + commerce.order.paid en la misma transacción
+      Outbox-->>Worker: Entregar evento al menos una vez
+      Worker->>API: Aplicar evento commerce.order.paid
+      API->>DB: Inbox idempotente + lock redención
+      DB->>DB: issued -> consumed y ledger redemption_capture (delta=0, reservedDelta=-cost)
+      DB->>DB: Actualizar proyección y encolar loyalty.redemption.completed
+      DB-->>Worker: Commit y ACK
+    else Checkout no confirma pago
+      POS->>API: Liberar lease con la misma clave lógica
+      API->>DB: issued -> reserved y conservar puntos retenidos hasta cancelar/expirar
+      DB-->>POS: Lease liberado sin captura de saldo
+    end
+  end
+
+  Note over API,DB: Cancelar/expirar una redención aún no consumida agrega redemption_release (delta=+cost, reservedDelta=-cost) sin borrar el asiento de reserva.
+```
+
+Reglas para esta secuencia: persistir el hash del código para validación y, durante una ventana acotada de idempotencia, una copia cifrada recuperable con una clave gestionada (o un token derivable criptográficamente con rotación definida). Una repetición autenticada de la misma cuenta y clave puede reobtener el mismo código si la respuesta inicial se perdió; después de la ventana se purga el ciphertext y se conserva el hash. Nunca persistirlo en claro ni registrarlo en logs. El checkout usa una referencia y snapshot de recompensa validables por servidor, no un porcentaje o precio del navegador. Si el pago se confirmó pero el evento tarda, conservar la reserva, alertar por antigüedad y reconciliar por `orderId`; no liberar puntos sólo por timeout local.
+
+**2. Reversa por devolución, anulación o ajuste del cobro**
+
+La fuente de verdad de la reversa es el dominio que confirmó el pago/devolución. Fidelización nunca recalcula el importe leyendo tablas privadas de pedidos. Cada reembolso parcial tiene ID estable; el acumulado revertido no puede superar el otorgamiento original.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Operador
+  participant Caja as Servicio de caja/pedidos
+  participant Outbox as Outbox existente
+  participant Worker as Worker/consumidor
+  participant Loyalty as Loyalty service
+  participant Inbox as Inbox de fidelización
+  participant Ledger as Ledger + proyección
+  participant Alertas as Observabilidad/DLQ
+
+  Operador->>Caja: Solicitar devolución/anulación autorizada
+  Caja->>Caja: Revalidar pago, monto, rol y estado y confirmar reversa
+  Caja->>Outbox: Commit reversa + evento commerce.order.refunded/voided
+  Note over Caja,Outbox: Incluir refundId, orderId, tenant/sucursal y monto elegible revertido sin PII
+  Outbox-->>Worker: Entregar evento versionado
+  Worker->>Loyalty: Enviar envelope + eventId + correlationId
+  Loyalty->>Inbox: Validar schema/scope e intentar claim único
+  alt Evento duplicado ya aplicado
+    Inbox-->>Worker: ACK idempotente sin duplicar reversa
+  else Tenant, versión o relación inválidos
+    Inbox-->>Alertas: Rechazo de seguridad/contrato con datos sanitizados
+    Alertas-->>Worker: DLQ sin mutar ledger ni saldo
+  else Otorgamiento original todavía no está procesado
+    Loyalty->>Alertas: Marcar ORIGIN_NOT_READY como transitorio
+    Alertas-->>Worker: Reintentar con backoff sin completar inbox como aplicada
+  else Reversa válida
+    Loyalty->>Ledger: Bloquear cuenta y asiento earn original por orderId
+    Ledger->>Ledger: Verificar límite de reversa acumulada y regla aplicada
+    alt Reembolso parcial todavía dentro del límite
+      Ledger->>Ledger: INSERT reversal negativo ligado al asiento original/refundId
+      Ledger->>Ledger: Recalcular proyección y sumar al total ya revertido
+      Ledger-->>Loyalty: Commit + secuencia actualizada
+      Loyalty->>Outbox: Encolar loyalty.entry.reversed con causationId
+      Loyalty-->>Worker: ACK aplicado
+    else Reversa duplicada, excesiva o payload conflictivo
+      Ledger-->>Alertas: REVERSAL_CONFLICT sin asiento adicional
+      Alertas-->>Worker: DLQ/alarma para reconciliación humana
+    end
+  end
+
+  Note over Loyalty,Ledger: Si los puntos ya se gastaron, aplicar la política publicada (saldo negativo, bloqueo o revisión) y nunca borrar canjes ni editar el earn original.
+```
+
+No aplicar una reversa sobre una cuenta distinta ni cruzar Tenant por un `orderId`. Para eventos fuera de orden, conservar la clave original y reintentar/deferir hasta que exista el asiento fuente; tras el límite de intentos, DLQ con causa y referencia mínima. El replay conserva `eventId` e `idempotencyKey` originales: añade sólo metadatos de intento/replay para trazabilidad. Los eventos de reembolso parcial usan `refundId` como clave de operación y validan que la suma de reversas no exceda el earn elegible inicial.
+
+**3. Vistas operativas, consulta del ledger y corrección auditable**
+
+| Vista                     | Puede mostrar                                                                                                                   | No debe permitir                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Portal cliente verificado | saldo disponible/reservado, recompensas vigentes, historial propio paginado, fechas y estados entendibles                       | buscar otros clientes, cambiar saldos, ver nombre/contacto de terceros o leer datos de otra sucursal sin vinculación válida |
+| Caja / checkout           | elegibilidad y código del cliente actual, snapshot del beneficio, reserva/canje asociado a la orden                             | editar reglas/saldos, reutilizar código, escoger un `tenantId` del browser o aplicar descuento sin validar en servidor      |
+| Administración del local  | reglas publicadas/versiones, canjes y agregados permitidos de su scope, ajustes autorizados con motivo                          | editar ledger histórico, operar fuera de sucursal/tenant, borrar evidencia o ver PII no necesaria                           |
+| Auditoría del tenant      | ledger inmutable con cursor, tipo, delta, versión de regla, origen, actor, reversa y correlación; diferencias contra proyección | modificar entradas, consultar otros tenants o exponer códigos/tokens en claro                                               |
+| Soporte de plataforma     | métricas y estados agregados; detalle individual sólo con permiso temporal, motivo y traza auditada                             | acceso persistente amplio a perfiles, canjes o consumo individual                                                           |
+
+La vista de saldo es una proyección derivada y reconstruible; cada pantalla con historial consulta páginas ordenadas por `(occurredAt, id)` o cursor equivalente y scope validado en backend. Los códigos sensibles se muestran redactados salvo el instante autorizado de emisión. Una corrección manual siempre es un comando con capacidad, actor, motivo, referencia y clave idempotente que agrega `adjustment`; no es `UPDATE`/`DELETE` al ledger.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Auditor as Admin/Auditor autorizado
+  participant UI as Consola de auditoría
+  participant API as Loyalty API
+  participant Auth as Policy/RLS
+  participant DB as DB fidelización
+  participant Ledger as Ledger append-only
+  participant Projection as Proyección de saldo
+  participant Outbox as Outbox existente
+
+  Auditor->>UI: Abrir cuenta + filtro/cursor
+  UI->>API: GET /accounts/{id}/ledger?cursor=...
+  API->>Auth: Derivar tenant, sucursal y capability
+  Auth-->>API: Scope verificado o denegación
+  API->>DB: Consultar ledger por accountId + tenantId, paginado
+  DB-->>API: Entradas inmutables + cursor + secuencia
+  API-->>UI: Historial sanitizado + resumen de proyección
+
+  opt Discrepancia de saldo detectada
+    Auditor->>UI: Solicitar reconciliación (sin editar movimientos)
+    UI->>API: POST /accounts/{id}/reconcile (requestId)
+    API->>Auth: Verificar capability de auditoría y scope
+    API->>Ledger: Leer entradas en orden estable hasta snapshot sequence
+    Ledger-->>API: Ledger append-only
+    API->>API: Recalcular available/reserved desde eventos de ledger
+    API->>Projection: Comparar secuencia/hash y valor reconstruido
+    alt Proyección coincide
+      Projection-->>API: Sin reparación necesaria
+      API-->>UI: Resultado de auditoría + correlationId
+    else Proyección diverge
+      API->>Projection: Reemplazar sólo proyección mediante CAS/version
+      API->>Outbox: Emitir loyalty.projection.rebuilt + métricas
+      API-->>UI: Proyección reconstruida y ledger intacto
+    end
+  end
+
+  opt Ajuste manual aprobado
+    Auditor->>UI: Enviar ajuste, motivo y idempotencyKey
+    UI->>API: POST /accounts/{id}/adjustments
+    API->>Auth: Verificar permiso, aprobación y tenant
+    API->>DB: Iniciar transacción, bloquear cuenta y validar clave/motivo/límites
+    DB->>Ledger: INSERT adjustment append-only (actor + referencia)
+    DB->>Projection: Actualizar balance/version en la transacción
+    DB->>Outbox: Encolar loyalty.balance.adjusted
+    DB-->>API: COMMIT o rollback total
+    API-->>UI: ID del asiento + secuencia/correlationId
+  end
+```
+
+El recálculo de una proyección no crea ni corrige asientos del ledger. Captura una secuencia de corte, reconstruye con orden determinista, compara y publica con compare-and-swap para no sobrescribir escrituras concurrentes; si el ledger tiene referencias inválidas, detener la reparación automática y abrir incidente. Toda lectura administrativa es tenant-scoped, auditada y paginada; no enviar exportaciones sin límite.
+
+#### Catálogo de errores, retry y recuperación
+
+Todas las APIs devuelven errores estables y sanitizados con `code`, `message` legible, `retryable`, `correlationId` y `retryAfterSeconds` opcional. No exponer SQLSTATE, SQL, stack traces, códigos completos, PII ni detalles que permitan enumerar clientes. El cliente reintenta una operación sólo con la misma `idempotencyKey` y el mismo payload.
+
+| Código/clase conceptual                                                                                 | Respuesta al llamador                                                | Política de ejecución                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AUTH_REQUIRED`, `SCOPE_FORBIDDEN`, tenant/sucursal cruzados                                            | 401/403 genérico; registrar intento de seguridad                     | No reintentar automáticamente; jamás hacer fallback a otro scope                                                                           |
+| `CONSENT_REQUIRED`, `REWARD_UNAVAILABLE`, `INSUFFICIENT_BALANCE`, `TOKEN_EXPIRED`, `TOKEN_ALREADY_USED` | 409/422 con mensaje de negocio seguro                                | No reintentar sin cambio del usuario/estado; no alterar ledger                                                                             |
+| Misma `idempotencyKey` y mismo fingerprint                                                              | Respuesta original, mismo recurso/resultado                          | ACK idempotente; no repetir side effect                                                                                                    |
+| `IDEMPOTENCY_CONFLICT` (misma clave, payload distinto)                                                  | 409 y correlation ID                                                 | Rechazar, alertar; no probar otra clave para ocultar el conflicto                                                                          |
+| `EVENT_VERSION_UNSUPPORTED`, envelope malformado o firma inválida                                       | Rechazo de contrato; sin datos internos                              | DLQ/alarma; desplegar compatibilidad y replay controlado, no bucle de reintentos                                                           |
+| `ORIGIN_NOT_READY` / evento fuera de orden                                                              | Sin confirmar procesamiento exitoso                                  | Reintento con backoff acotado; tras límite, DLQ pendiente de reconciliación                                                                |
+| `REVERSAL_CONFLICT` o total acumulado mayor al earn original                                            | 409 interno de dominio; detener esa operación y abrir reconciliación | Sin auto-reversa adicional; bloquear nuevos canjes sólo si la política publicada lo define; revisar fuente y resolver con actor autorizado |
+| Timeout, desconexión, `5xx`, deadlock/serialization                                                     | Mensaje temporal genérico + `retryAfterSeconds`                      | Reintento exponencial con jitter y mismo key; límite de intentos y DLQ                                                                     |
+| Desfase entre ledger y proyección                                                                       | No modificar ledger ni aceptar un saldo cacheado como evidencia      | Reconstrucción desde ledger con secuencia/CAS; alerta y auditoría                                                                          |
+| Outbox atascado, consumer sin ACK o lease vencido                                                       | Estado pendiente visible para operación                              | Reclaim seguro por worker; inbox deduplica; no publicar cola paralela                                                                      |
+
+Formato orientativo para contratos runtime (adaptar a `src/contracts` y respuestas API canónicas):
+
+```ts
+export interface LoyaltyApiError {
+  readonly code: string;
+  readonly message: string;
+  readonly retryable: boolean;
+  readonly correlationId: string;
+  readonly retryAfterSeconds?: number;
+}
+```
+
+- Fallo antes de commit: rollback de la transacción completa; no emitir evento de salida ni afirmar canje aplicado.
+- Timeout después de commit y respuesta perdida: repetir con la misma clave y devolver el recurso ya persistido; nunca generar un segundo código o débito.
+- Caída después del commit del ledger y antes del ACK: reentrega normal; inbox/outbox + constraints idempotentes detectan el evento ya aplicado y confirman sin nuevo asiento.
+- Fallo de proveedor/notificación tras canje confirmado: no revertir puntos por una notificación fallida; reintentar la notificación o dejarla en DLQ sin repetir el canje.
+- Error permanente de payload, versión o aislamiento: no reintentar a ciegas; aislar en DLQ, alertar con `eventId`/tenant pseudonimizado y corregir el productor/consumidor antes de replay.
+- Replay manual: exigir operador/capacidad/motivo; conservar `eventId`, `idempotencyKey` y payload original; registrar `replayAttemptId`, actor, fecha y resultado en auditoría; limitar tamaño/alcance y no incluir datos personales en el reporte.
+- Reconciliación periódica: cotejar outbox, inbox, redenciones `issued` antiguas, reservas vencidas y proyecciones contra el ledger; alertar antes de liberar reservas ambiguas. Cada reparación es idempotente y produce evidencia.
 
 ## Identidad por ruta, favicon y previews sociales
 

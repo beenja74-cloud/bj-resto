@@ -50,7 +50,7 @@ Instantánea al 23-12-2026 (proveedores, `useAdministracion` y retiro de `usePos
 | Caja / finanzas                     | 25 %   | Fachada `useCaja` y consumidores de caja/pagos migrados (slice de dinero intacto); faltan SQL/staging verificados                                                                 |
 | Offline / coordinador (transversal) | 90 %   | Coordinador único de la cola real y lease Web Locks; falta E2E dos pestañas/dispositivos en staging                                                                               |
 
-Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 92 % · Fase 2 UI por motor 85 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 80 % · Fase 5 Pedidos/carta/inventario 48 % · Fase 6 Administración 10 % · Fase 7 Caja/pagos 25 % (solo fachada UI) · Fase 8 Retiro del monolito 10 %.
+Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 92 % · Fase 2 UI por motor 85 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 80 % · Fase 5 Pedidos/carta/inventario 48 % · Fase 6 Administración 10 % · Fase 7 Caja/pagos 25 % (solo fachada UI) · Fase 8 Servicios independientes y escalamiento horizontal 10 %.
 
 ## Modelo de acceso
 
