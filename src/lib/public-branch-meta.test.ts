@@ -76,6 +76,28 @@ describe("identidad pública SSR por sucursal", () => {
     ]);
   });
 
+  it("conserva el MIME real del logo WebP en favicon y manifest", () => {
+    const bdm = {
+      ...branch,
+      slug: "bdm-lounge",
+      logoUrl: "/assets/bdm-lounge/bdm-lounge-logo.webp",
+    };
+    const head = buildPublicBranchHead("/carta/bdm-lounge", { status: "found", branch: bdm });
+    const manifest = buildPublicBranchManifest(bdm);
+
+    expect(head?.image).toBe("https://bjresto.com/assets/bdm-lounge/bdm-lounge-logo.webp");
+    expect(head?.iconUrl).toBe(head?.image);
+    expect(head?.iconType).toBe("image/webp");
+    expect(manifest["icons"]).toEqual([
+      {
+        src: head?.image,
+        sizes: "any",
+        type: "image/webp",
+        purpose: "any maskable",
+      },
+    ]);
+  });
+
   it("consulta sólo el RPC público con publishable key y devuelve campos allowlisted", async () => {
     const fetcher = vi.fn<typeof fetch>(
       async () =>

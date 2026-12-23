@@ -7,7 +7,7 @@
 
 Cada sucursal pública debe presentar su propia identidad en la landing, la carta, los enlaces QR, los metadatos sociales, el favicon, el icono de Apple y el manifest PWA. La identidad se resuelve desde datos públicos de la sucursal; una sucursal nueva debe funcionar sin agregar una condición por slug ni desplegar lógica específica para ese cliente.
 
-El piloto de BDM Lounge usa la misma ruta de datos que las demás sucursales. Su logo registrado en base de datos es `https://bjresto.com/assets/bdm-lounge/bdm-lounge-logo.png`; este valor no es una excepción codificada en el renderer de metadata.
+El piloto de BDM Lounge usa la misma ruta de datos que las demás sucursales. Su logo registrado en base de datos es `https://bjresto.com/assets/bdm-lounge/bdm-lounge-logo.webp`; el recurso `.png` no existe y devuelve `404`. Este valor no es una excepción codificada en el renderer de metadata.
 
 ## Rutas cubiertas
 

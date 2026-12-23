@@ -1032,6 +1032,22 @@ export function PresentacionPage() {
     setVisualVariant(Math.floor(Math.random() * 3));
   }, []);
 
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileNavOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileNavOpen]);
+
   const go = useCallback(
     (next: number) => {
       const target = Math.min(total - 1, Math.max(0, next));
@@ -1575,17 +1591,14 @@ export function PresentacionPage() {
             )}
           </button>
           <nav
-            id="presentation-section-nav"
             aria-label="Secciones de la presentación"
-            aria-hidden={!mobileNavOpen}
-            className={`presentation-section-nav${mobileNavOpen ? " is-open" : ""} absolute left-0 right-0 top-full flex-col gap-1 border-b border-ink/10 bg-card/95 p-3 text-[11px] font-bold shadow-lg backdrop-blur xl:static xl:flex xl:flex-row xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
+            className="hidden flex-col gap-1 text-[11px] font-bold xl:flex xl:flex-row"
           >
             {navigationLinks.map(([label, href]) => (
               <Link
                 key={href}
                 to={href as never}
                 activeOptions={{ exact: true }}
-                onClick={() => setMobileNavOpen(false)}
                 className={`rounded-full px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${
                   darkSlide
                     ? "text-canvas/60 hover:text-canvas aria-[current=page]:bg-canvas aria-[current=page]:text-ink"
@@ -1595,16 +1608,6 @@ export function PresentacionPage() {
                 {label}
               </Link>
             ))}
-            <div className="presentation-mobile-actions xl:hidden">
-              <EntryAccessLink />
-              <Link
-                to="/demo"
-                onClick={() => setMobileNavOpen(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-lime px-3 py-2 text-xs font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)]"
-              >
-                Solicitar demo <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
           </nav>
           <div className="presentation-header-actions hidden shrink-0 flex-wrap justify-end gap-2 xl:flex">
             <EntryAccessLink />
@@ -1618,6 +1621,58 @@ export function PresentacionPage() {
             </Link>
           </div>
         </nav>
+
+        {mobileNavOpen ? (
+          <div
+            className="presentation-mobile-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="presentation-mobile-dialog-title"
+          >
+            <button
+              type="button"
+              className="presentation-mobile-backdrop"
+              aria-label="Cerrar navegación"
+              onClick={() => setMobileNavOpen(false)}
+            />
+            <div className="presentation-mobile-panel">
+              <h2 id="presentation-mobile-dialog-title" className="sr-only">
+                Navegación de BJresto
+              </h2>
+              <nav
+                id="presentation-section-nav"
+                aria-label="Secciones de la presentación"
+                className="flex flex-col gap-1 text-sm font-bold"
+              >
+                {navigationLinks.map(([label, href]) => (
+                  <Link
+                    key={href}
+                    to={href as never}
+                    activeOptions={{ exact: true }}
+                    onClick={() => setMobileNavOpen(false)}
+                    className={`rounded-xl px-4 py-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${
+                      darkSlide
+                        ? "text-canvas/75 hover:bg-canvas/10 hover:text-canvas"
+                        : "text-ink/75 hover:bg-ink/5 hover:text-ink"
+                    }`}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="presentation-mobile-actions">
+                <EntryAccessLink />
+                <Link
+                  to="/demo"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-lime px-3 py-2 text-xs font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)]"
+                >
+                  Solicitar demo <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         <div role="region" aria-label="Presentación BJresto">
           {slides.map((slide, i) => (
