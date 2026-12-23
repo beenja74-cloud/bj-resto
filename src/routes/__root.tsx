@@ -55,6 +55,7 @@ import {
   sucursalDeLaUrl,
 } from "@/lib/sucursal";
 import { useSucursalEnLaUrl } from "@/lib/sucursal-url";
+import { isStaffEntryRoute } from "@/lib/sucursal-route";
 import appCss from "../styles.css?url";
 import { reportRuntimeError } from "../lib/runtime-error-reporting";
 import { readLastSafeRoute, rememberSafeRoute } from "@/lib/route-memory";
@@ -493,17 +494,19 @@ function RootContent({ style }: { style: Awaited<ReturnType<typeof getStartupSty
   // Modo offline: guarda la app en el equipo para que abra sin internet.
   useEffect(() => {
     registerOfflineApp();
-    // El local que venía en el enlace manda: queda fijado para las siguientes
-    // pantallas (ingreso del personal, panel del jefe, cocina, caja).
-    fijarSucursalDeLaUrl();
-    // …y en cuanto responde la base se confirma que ese local existe y está
-    // activo; si no, se deshace para no quedar en un estado inconsistente.
-    void fijarSucursalDeLaUrlVerificada().then((ok) => {
-      if (!ok && sucursalDeLaUrl()) {
-        salirDeSucursal();
-        toast.error("Ese local no existe o está desactivado.");
-      }
-    });
+    if (!isStaffEntryRoute(window.location.pathname)) {
+      // El local que venía en el enlace manda: queda fijado para las siguientes
+      // pantallas (panel del jefe, cocina, caja).
+      fijarSucursalDeLaUrl();
+      // …y en cuanto responde la base se confirma que ese local existe y está
+      // activo; si no, se deshace para no quedar en un estado inconsistente.
+      void fijarSucursalDeLaUrlVerificada().then((ok) => {
+        if (!ok && sucursalDeLaUrl()) {
+          salirDeSucursal();
+          toast.error("Ese local no existe o está desactivado.");
+        }
+      });
+    }
     // Cambiar de local limpia también las cachés persistentes, no sólo la
     // memoria de la pestaña.
     (window as unknown as { __queryClient?: unknown }).__queryClient = queryClient;

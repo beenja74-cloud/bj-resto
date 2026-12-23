@@ -18,7 +18,15 @@ const WORK_ROUTES = new Set([
   "/premios",
 ]);
 
+const ENTRY_ROUTES = new Set(["/entrar", "/acceso", "/auth", "/ingreso"]);
+
 export function inheritsStoredBranch(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, "") || "/";
   return WORK_ROUTES.has(path) || /^\/pedido\/[^/]+$/.test(path);
+}
+
+/** Entry URLs may carry a branch hint, but never inherit a previous branch. */
+export function isStaffEntryRoute(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return ENTRY_ROUTES.has(path);
 }

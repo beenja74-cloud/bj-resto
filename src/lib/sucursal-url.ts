@@ -11,7 +11,7 @@
 
 import { useEffect } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { inheritsStoredBranch } from "@/lib/sucursal-route";
+import { inheritsStoredBranch, isStaffEntryRoute } from "@/lib/sucursal-route";
 
 import { clearPosCache } from "@/lib/pos-cache";
 import {
@@ -40,8 +40,13 @@ export function useSucursalEnLaUrl(): void {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const isWorkRoute = inheritsStoredBranch(window.location.pathname);
+    const isEntryRoute = isStaffEntryRoute(window.location.pathname);
     const enUrl = slugDelParametro();
     const activa = sucursalActiva();
+
+    // En ingreso/auth, `sucursal` es sólo una pista. El RUT, PIN o correo
+    // debe confirmar la asignación antes de tocar la sucursal persistida.
+    if (isEntryRoute) return;
 
     // La landing y las páginas informativas no deben activar una sucursal.
     // También limpiamos enlaces antiguos que todavía lleguen con ?sucursal=.

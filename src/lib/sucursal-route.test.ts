@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inheritsStoredBranch } from "./sucursal-route";
+import { inheritsStoredBranch, isStaffEntryRoute } from "./sucursal-route";
 
 describe("branch context in shared URLs", () => {
   it("never appends a previous branch to public destinations", () => {
@@ -38,5 +38,11 @@ describe("branch context in shared URLs", () => {
   it("does not attach branch context to global management screens", () => {
     expect(inheritsStoredBranch("/equipo")).toBe(false);
     expect(inheritsStoredBranch("/saas")).toBe(false);
+  });
+  it("does not apply a stored branch before staff entry validation", () => {
+    for (const path of ["/entrar", "/ingreso", "/auth", "/acceso"]) {
+      expect(isStaffEntryRoute(path), path).toBe(true);
+    }
+    expect(isStaffEntryRoute("/caja")).toBe(false);
   });
 });
