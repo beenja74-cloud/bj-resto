@@ -10,6 +10,15 @@ describe("resolveBdmToteatImageUrl", () => {
     ).toBe("/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.webp");
   });
 
+  it("normaliza rutas locales BDM con extensiones JPEG al WebP existente", () => {
+    expect(
+      resolveBdmToteatImageUrl("/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.jpeg"),
+    ).toBe("/assets/bdm-lounge/product-3d504a6e59e06f54c9e23e8b3838ceb1.webp");
+    expect(
+      resolveBdmToteatImageUrl("/assets/bdm-lounge/product-93b64132ef37c782b9f0c08c00992d78.jpg"),
+    ).toBe("/assets/bdm-lounge/product-93b64132ef37c782b9f0c08c00992d78.webp");
+  });
+
   it("conserva una ruta local o una URL no Toteat", () => {
     expect(resolveBdmToteatImageUrl("/assets/bdm-lounge/product-demo.webp")).toBe(
       "/assets/bdm-lounge/product-demo.webp",

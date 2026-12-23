@@ -1,4 +1,5 @@
-const TOTEAT_PRODUCT_IMAGE_PATTERN = /\/fprods\/([a-f0-9]{32})\.(?:jpe?g|png|webp)(?:[?#].*)?$/i;
+const BDM_PRODUCT_IMAGE_PATTERN =
+  /(?:\/fprods\/|\/assets\/bdm-lounge\/product-)([a-f0-9]{32})\.(?:jpe?g|png|webp)(?:[?#].*)?$/i;
 
 /**
  * BDM tiene una copia local de las imágenes exportadas desde Toteat.
@@ -9,7 +10,7 @@ export function resolveBdmToteatImageUrl(value: string | null | undefined): stri
   const raw = value?.trim();
   if (!raw) return null;
 
-  const match = raw.match(TOTEAT_PRODUCT_IMAGE_PATTERN);
+  const match = raw.match(BDM_PRODUCT_IMAGE_PATTERN);
   if (!match?.[1]) return raw;
 
   return `/assets/bdm-lounge/product-${match[1].toLowerCase()}.webp`;
