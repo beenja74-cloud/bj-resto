@@ -168,7 +168,8 @@ function BrandPage() {
                 $34.660 <span className="text-sm font-semibold">+ IVA / mes</span>
               </p>
               <p className="mt-2 text-sm leading-relaxed text-ink/70">
-                Gestión integral de la operación y la vitrina digital.
+                Desde $34.660 + IVA / mes. Gestión integral de la operación y la vitrina digital; el
+                valor final depende de las vistas y funciones que solicites.
               </p>
               <ul className="mt-5 space-y-2 text-sm font-semibold">
                 <li>✓ Landing y carta personalizada con tu marca</li>
@@ -178,8 +179,9 @@ function BrandPage() {
             </article>
           </div>
           <p className="mt-4 text-xs leading-relaxed text-ink/55">
-            Pago mediante transferencia a Mercado Pago. Se emite factura electrónica más IVA. La
-            continuidad del servicio se confirma una vez revisado el pago.
+            El Plan Full parte en $34.660 + IVA / mes y puede variar según las vistas y funciones
+            solicitadas. Pago mediante transferencia a Mercado Pago. Se emite factura electrónica
+            más IVA. La continuidad del servicio se confirma una vez revisado el pago.
           </p>
           <p className="mt-2 inline-flex rounded-full border border-ink/15 bg-card px-3 py-1.5 text-xs font-semibold text-ink/65">
             Próximamente aceptaremos pagos en línea mediante pasarelas de pago.

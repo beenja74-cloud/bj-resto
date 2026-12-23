@@ -205,7 +205,9 @@ function ContinuidadDemoPage() {
               $34.660 <span className="text-sm">+ IVA/mes</span>
             </p>
             <p className="mt-2 text-sm text-ink/65">
-              Operación, landing, carta personalizada, garzones ilimitados y mejoras continuas.
+              Desde $34.660 + IVA / mes. Operación, landing, carta personalizada, garzones
+              ilimitados y mejoras continuas. El valor final depende de las vistas y funciones
+              solicitadas.
             </p>
           </article>
         </section>

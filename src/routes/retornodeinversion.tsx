@@ -293,6 +293,11 @@ function LayerCard({
     <div className={`rounded-2xl border-2 border-ink p-5 sm:p-6 ${tone}`}>
       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink/55">{eyebrow}</p>
       <h3 className="mt-2 font-display text-3xl font-bold">{title}</h3>
+      {title === "Plan Pro" ? (
+        <p className="mt-2 text-sm font-bold text-ink/70">
+          Desde $34.660 + IVA / mes · valor final según vistas y funciones solicitadas.
+        </p>
+      ) : null}
       <div className="mt-6 space-y-4">
         {items.map(({ icon: Icon, title: itemTitle, text }) => (
           <div key={itemTitle} className="flex gap-3">
