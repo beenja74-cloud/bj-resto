@@ -271,6 +271,33 @@ export function ProductFaq() {
   );
 }
 
+function RoiTeaser() {
+  return (
+    <div className="mb-8 grid gap-4 rounded-2xl border-2 border-ink bg-butter/30 p-5 shadow-[4px_4px_0_0_var(--color-ink)] sm:grid-cols-[1.2fr_0.8fr] sm:items-center sm:p-6">
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-coral">
+          El negocio detrás del software
+        </p>
+        <h2 className="mt-2 font-display text-2xl font-bold leading-tight sm:text-3xl">
+          No pagas por más pantallas. Inviertes en menos fugas.
+        </h2>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/70">
+          Descubre cómo una landing con tu marca, una carta siempre actualizada y la operación Pro
+          pueden convertir más visitas en ventas y más ventas en control.
+        </p>
+      </div>
+      <div className="sm:justify-self-end">
+        <Link
+          to="/retornodeinversion"
+          className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-ink px-4 py-3 text-sm font-bold text-canvas shadow-[3px_3px_0_0_var(--color-coral)] transition-transform hover:-translate-y-0.5"
+        >
+          Ver el retorno de inversión <ArrowRight className="size-4" />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function WindowChrome({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <div className="overflow-hidden rounded-2xl border-2 border-ink/80 bg-card shadow-[4px_4px_0_0_rgba(0,0,0,0.12)]">
@@ -1386,10 +1413,7 @@ export function PresentacionPage() {
     </div>,
 
     // 6 · Tu marca
-    <div
-      key="marca"
-      className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[0.85fr_1.15fr]"
-    >
+    <div key="marca" className="mx-auto w-full max-w-4xl">
       <div>
         <SlideHeading
           eyebrow="Tu marca también opera"
@@ -1427,7 +1451,6 @@ export function PresentacionPage() {
           ))}
         </div>
       </div>
-      <BrandScreen />
     </div>,
 
     // 7 · Cómo funciona
@@ -1464,6 +1487,7 @@ export function PresentacionPage() {
 
     // 8 · FAQ comercial y SEO
     <div key="faq" className="mx-auto w-full max-w-6xl">
+      <RoiTeaser />
       <ProductFaq />
     </div>,
 

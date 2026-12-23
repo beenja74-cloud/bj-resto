@@ -43,6 +43,7 @@ import { Route as PremiosRouteImport } from './routes/premios'
 import { Route as PresentacionRouteImport } from './routes/presentacion'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RetornodeinversionRouteImport } from './routes/retornodeinversion'
 import { Route as SaasRouteImport } from './routes/saas'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as TrabajaConNosotrosRouteImport } from './routes/trabaja-con-nosotros'
@@ -228,6 +229,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RetornodeinversionRoute = RetornodeinversionRouteImport.update({
+  id: '/retornodeinversion',
+  path: '/retornodeinversion',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SaasRoute = SaasRouteImport.update({
   id: '/saas',
   path: '/saas',
@@ -336,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/presentacion': typeof PresentacionRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/retornodeinversion': typeof RetornodeinversionRoute
   '/saas': typeof SaasRoute
   '/terminos': typeof TerminosRoute
   '/trabaja-con-nosotros': typeof TrabajaConNosotrosRoute
@@ -386,6 +393,7 @@ export interface FileRoutesByTo {
   '/presentacion': typeof PresentacionRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/retornodeinversion': typeof RetornodeinversionRoute
   '/saas': typeof SaasRoute
   '/terminos': typeof TerminosRoute
   '/trabaja-con-nosotros': typeof TrabajaConNosotrosRoute
@@ -437,6 +445,7 @@ export interface FileRoutesById {
   '/presentacion': typeof PresentacionRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/retornodeinversion': typeof RetornodeinversionRoute
   '/saas': typeof SaasRoute
   '/terminos': typeof TerminosRoute
   '/trabaja-con-nosotros': typeof TrabajaConNosotrosRoute
@@ -489,6 +498,7 @@ export interface FileRouteTypes {
     | '/presentacion'
     | '/privacidad'
     | '/reset-password'
+    | '/retornodeinversion'
     | '/saas'
     | '/terminos'
     | '/trabaja-con-nosotros'
@@ -539,6 +549,7 @@ export interface FileRouteTypes {
     | '/presentacion'
     | '/privacidad'
     | '/reset-password'
+    | '/retornodeinversion'
     | '/saas'
     | '/terminos'
     | '/trabaja-con-nosotros'
@@ -589,6 +600,7 @@ export interface FileRouteTypes {
     | '/presentacion'
     | '/privacidad'
     | '/reset-password'
+    | '/retornodeinversion'
     | '/saas'
     | '/terminos'
     | '/trabaja-con-nosotros'
@@ -640,6 +652,7 @@ export interface RootRouteChildren {
   PresentacionRoute: typeof PresentacionRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RetornodeinversionRoute: typeof RetornodeinversionRoute
   SaasRoute: typeof SaasRoute
   TerminosRoute: typeof TerminosRoute
   TrabajaConNosotrosRoute: typeof TrabajaConNosotrosRoute
@@ -896,6 +909,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/retornodeinversion': {
+      id: '/retornodeinversion'
+      path: '/retornodeinversion'
+      fullPath: '/retornodeinversion'
+      preLoaderRoute: typeof RetornodeinversionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/saas': {
       id: '/saas'
       path: '/saas'
@@ -1032,6 +1052,7 @@ const rootRouteChildren: RootRouteChildren = {
   PresentacionRoute: PresentacionRoute,
   PrivacidadRoute: PrivacidadRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RetornodeinversionRoute: RetornodeinversionRoute,
   SaasRoute: SaasRoute,
   TerminosRoute: TerminosRoute,
   TrabajaConNosotrosRoute: TrabajaConNosotrosRoute,

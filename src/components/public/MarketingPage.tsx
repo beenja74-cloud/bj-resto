@@ -66,6 +66,13 @@ export function MarketingPage({ children }: { children: ReactNode }) {
               Tu marca
             </Link>
             <Link
+              to="/retornodeinversion"
+              activeProps={{ className: "text-coral" }}
+              className="hover:text-coral"
+            >
+              Retorno de inversión
+            </Link>
+            <Link
               to="/acerca-de"
               activeProps={{ className: "text-coral" }}
               className="hover:text-coral"
