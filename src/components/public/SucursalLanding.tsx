@@ -808,7 +808,7 @@ function BdmLanding({
         </div>
       </section>
 
-      <ClienteClubRegistro slug={sucursal} variant="bdm" showCardLookup requireEmail />
+      <ClienteClubRegistro slug={sucursal} variant="bdm" />
 
       <section className="bdm-instagram" aria-labelledby="bdm-instagram-title">
         <div className="bdm-instagram-copy">

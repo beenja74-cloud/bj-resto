@@ -3,13 +3,11 @@ import { ArrowLeft, Loader2, LogOut, ShieldCheck, UserRound } from "lucide-react
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-  linkVerifiedCustomerToBranch,
+  linkGoogleCustomerToBranch,
   loadBranchCustomerPortal,
   sanitizeCustomerBranchSlug,
   signInCustomerWithGoogle,
   signOutCustomer,
-  startCustomerPhoneVerification,
-  verifyCustomerPhoneOtp,
   type BranchPortalData,
 } from "@/lib/customer-portal";
 
@@ -41,10 +39,6 @@ function CustomerBranchPortalPage() {
     sanitizeCustomerBranchSlug(new URLSearchParams(window.location.search).get("sucursal")),
   );
   const [portal, setPortal] = useState<BranchPortalData | null>(null);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -55,8 +49,6 @@ function CustomerBranchPortalPage() {
     if (!branchSlug) return null;
     const data = await loadBranchCustomerPortal(branchSlug);
     setPortal(data);
-    if (data.user?.displayName && !name) setName(data.user.displayName);
-    if (data.user?.phoneConfirmed && data.user.phone) setPhone(data.user.phone);
     return data;
   }
 
@@ -73,8 +65,6 @@ function CustomerBranchPortalPage() {
       .then((data) => {
         if (active) {
           setPortal(data);
-          if (data.user?.displayName) setName(data.user.displayName);
-          if (data.user?.phoneConfirmed && data.user.phone) setPhone(data.user.phone);
         }
       })
       .catch((failure: unknown) => {
@@ -107,51 +97,17 @@ function CustomerBranchPortalPage() {
     }
   }
 
-  async function handleSendCode() {
-    if (!branchSlug || !acceptedTerms || !name.trim() || busy) return;
+  async function handleLinkGoogleEmail() {
+    if (!branchSlug || !acceptedTerms || busy) return;
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
-      if (portal?.user?.phoneConfirmed) {
-        await linkVerifiedCustomerToBranch(branchSlug, name);
-        await refreshPortal();
-        setNotice("Tu ficha quedó vinculada al Club de este local.");
-      } else {
-        const normalized = await startCustomerPhoneVerification(branchSlug, phone);
-        setPhone(normalized);
-        setOtpSent(true);
-        setNotice(
-          "Te enviamos un código por SMS. Escríbelo aquí para confirmar que este teléfono es tuyo.",
-        );
-      }
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "No se pudo verificar el teléfono.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleVerifyAndLink() {
-    if (!branchSlug || !acceptedTerms || !name.trim() || busy) return;
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    try {
-      await verifyCustomerPhoneOtp(branchSlug, phone, otp);
-      await linkVerifiedCustomerToBranch(branchSlug, name);
+      await linkGoogleCustomerToBranch(branchSlug);
       await refreshPortal();
-      setOtpSent(false);
-      setOtp("");
-      setNotice("Teléfono verificado. Tu perfil e historial ahora están vinculados a este local.");
+      setNotice("Tu ficha quedó vinculada al Club de este local.");
     } catch (failure) {
-      // Si el OTP sí fue aceptado pero falló el enlace, refresca Auth para ofrecer el reintento seguro.
-      try {
-        await refreshPortal();
-      } catch {
-        // Mantén el error original y permite reintentar desde la interfaz.
-      }
-      setError(failure instanceof Error ? failure.message : "No se pudo verificar el teléfono.");
+      setError(failure instanceof Error ? failure.message : "No se pudo validar el correo Google.");
     } finally {
       setBusy(false);
     }
@@ -166,8 +122,6 @@ function CustomerBranchPortalPage() {
       setPortal((current) =>
         current ? { ...current, user: null, profile: null, visits: [] } : current,
       );
-      setOtpSent(false);
-      setOtp("");
       setAcceptedTerms(false);
       setNotice(null);
     } catch (failure) {
@@ -353,73 +307,35 @@ function CustomerBranchPortalPage() {
                 </div>
               ) : (
                 <div className="mt-8 border-t border-ink/10 pt-6">
-                  <h2 className="font-display text-xl font-bold">Vincula tu ficha de este local</h2>
+                  <h2 className="font-display text-xl font-bold">
+                    Vincula tu membresía con Google
+                  </h2>
                   <p className="mt-2 text-sm leading-6 text-ink/65">
-                    Para recuperar una ficha existente, verificaremos tu teléfono con un código SMS.
-                    Nunca vinculamos historiales solo por nombre, correo o un teléfono escrito sin
-                    verificar.
+                    Usaremos únicamente el correo verificado de esta cuenta Google para buscar una
+                    ficha en <strong>{branchTitle}</strong>. Sólo se vincula si hay una coincidencia
+                    única en este local; no buscamos por teléfono ni mezclamos datos de otras
+                    sucursales.
                   </p>
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <label className="text-sm font-semibold">
-                      Nombre
-                      <input
-                        required
-                        autoComplete="name"
-                        value={name}
-                        onChange={(event) => setName(event.currentTarget.value)}
-                        className="mt-1 w-full rounded-lg border border-ink/20 bg-canvas px-3 py-2 font-normal"
-                      />
-                    </label>
-                    <label className="text-sm font-semibold">
-                      Teléfono con código de país
-                      <input
-                        required
-                        inputMode="tel"
-                        autoComplete="tel"
-                        readOnly={portal.user.phoneConfirmed}
-                        value={phone}
-                        onChange={(event) => setPhone(event.currentTarget.value)}
-                        placeholder="+56 9 1234 5678"
-                        className="mt-1 w-full rounded-lg border border-ink/20 bg-canvas px-3 py-2 font-normal read-only:opacity-70"
-                      />
-                    </label>
-                  </div>
-
-                  {!otpSent ? (
-                    <Button
-                      type="button"
-                      className="mt-5 w-full sm:w-auto"
-                      disabled={busy || !acceptedTerms || !name.trim() || !phone.trim()}
-                      onClick={() => void handleSendCode()}
-                    >
-                      {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-                      {portal.user.phoneConfirmed
-                        ? "Vincular teléfono verificado"
-                        : "Enviar código SMS"}
-                    </Button>
-                  ) : (
-                    <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
-                      <label className="text-sm font-semibold">
-                        Código SMS
-                        <input
-                          required
-                          inputMode="numeric"
-                          autoComplete="one-time-code"
-                          value={otp}
-                          onChange={(event) => setOtp(event.currentTarget.value)}
-                          className="mt-1 w-full rounded-lg border border-ink/20 bg-canvas px-3 py-2 font-normal sm:w-48"
-                        />
-                      </label>
-                      <Button
-                        type="button"
-                        disabled={busy || !acceptedTerms || !otp.trim() || !name.trim()}
-                        onClick={() => void handleVerifyAndLink()}
-                      >
-                        {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-                        Verificar y vincular
-                      </Button>
-                    </div>
-                  )}
+                  <p className="mt-4 break-all text-sm font-semibold">{portal.user.email}</p>
+                  <Button
+                    type="button"
+                    className="mt-5 w-full sm:w-auto"
+                    disabled={busy || !acceptedTerms}
+                    onClick={() => void handleLinkGoogleEmail()}
+                  >
+                    {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+                    {busy ? "Validando correo…" : "Vincular mi ficha con este correo"}
+                  </Button>
+                  <p className="mt-4 text-sm leading-6 text-ink/65">
+                    Si todavía no tienes una membresía, regístrate en el Club del local con este
+                    mismo correo y vuelve a ingresar.
+                  </p>
+                  <a
+                    href={`/carta/${encodeURIComponent(branchSlug)}#club`}
+                    className="mt-2 inline-flex font-semibold underline underline-offset-4"
+                  >
+                    Ir al Club de la carta
+                  </a>
 
                   <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-5">
                     <input

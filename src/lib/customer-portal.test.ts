@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   customerAuthStorageKey,
@@ -36,5 +37,30 @@ describe("customer portal OAuth redirect", () => {
     expect(customerOAuthRedirectUrl("https://app.example", "CAFE-CENTRO")).toBe(
       "https://app.example/cliente?sucursal=cafe-centro",
     );
+  });
+
+  it("links only one branch-local profile through a confirmed Google email", () => {
+    const sql = readFileSync(
+      "supabase/migrations/20261224060000_customer_branch_portal.sql",
+      "utf8",
+    );
+    expect(sql).toContain("customer_branch_portal_link_google_email(text, boolean)");
+    expect(sql).toContain("v_user.email_confirmed_at is null");
+    expect(sql).toContain("v_user.raw_app_meta_data->>'provider'");
+    expect(sql).toContain("CUSTOMER_EMAIL_AMBIGUOUS");
+    expect(sql).toContain("CUSTOMER_PROFILE_NOT_FOUND");
+    expect(sql).toContain("lower(btrim(coalesce(c.email, ''))) = v_email");
+    expect(sql).toContain("from public.carta_theme t");
+    expect(sql).toContain("t.sucursal_id = v_sucursal");
+    expect(sql).toContain("from public.pos_cliente_visitas v");
+    expect(sql).toContain("v.cliente_id = v_cliente");
+    expect(sql).toContain("v.sucursal_id = v_sucursal");
+    expect(sql).not.toContain("public.pos_cliente_visitas_listar(");
+    expect(sql).toContain(
+      "revoke all on function public.pos_cliente_tarjeta_publica(text, text) from public, anon, authenticated",
+    );
+    expect(sql).not.toContain("pos_cliente_tel(");
+    expect(sql).not.toContain("VERIFIED_PHONE_REQUIRED");
+    expect(sql).not.toContain("customer_branch_portal_link_verified_phone");
   });
 });

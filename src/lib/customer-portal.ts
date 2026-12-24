@@ -58,9 +58,6 @@ export type BranchPortalVisit = z.infer<typeof visitSchema>;
 
 export interface BranchPortalUser {
   email: string;
-  phone: string;
-  phoneConfirmed: boolean;
-  displayName: string;
 }
 
 export interface BranchPortalData {
@@ -123,11 +120,12 @@ function friendlyRpcError(message: string, fallback: string): Error {
   const known: Record<string, string> = {
     AUTH_REQUIRED: "Vuelve a iniciar sesión con Google.",
     VERIFIED_GOOGLE_EMAIL_REQUIRED: "Confirma tu correo de Google antes de continuar.",
-    VERIFIED_PHONE_REQUIRED: "Primero verifica tu teléfono con el código SMS.",
-    VERIFIED_PHONE_INVALID: "El teléfono verificado no tiene un formato válido.",
+    GOOGLE_PROVIDER_REQUIRED: "Accede con el botón de Google y vuelve a intentarlo.",
+    CUSTOMER_PROFILE_NOT_FOUND:
+      "No encontramos una ficha con tu correo de Google en este local. Regístrate en el Club usando ese mismo correo y vuelve a ingresar.",
+    CUSTOMER_EMAIL_AMBIGUOUS:
+      "Hay varias fichas con este correo en este local. Contacta al equipo para revisarlas antes de vincularlas.",
     CUSTOMER_RECORD_ALREADY_CLAIMED: "Esta ficha ya está vinculada a otra cuenta.",
-    CUSTOMER_ALREADY_LINKED_TO_DIFFERENT_PHONE:
-      "Tu cuenta ya está asociada a otro teléfono en este local.",
     LOYALTY_CONSENT_REQUIRED: "Acepta las condiciones del Club para vincular tu ficha.",
     BRANCH_PORTAL_UNAVAILABLE: "El portal de este local aún no está disponible.",
   };
@@ -171,12 +169,6 @@ export async function loadBranchCustomerPortal(branchSlug: string): Promise<Bran
   const user = userData.user;
   const userView: BranchPortalUser = {
     email: user.email ?? "",
-    phone: user.phone ?? "",
-    phoneConfirmed: Boolean(user.phone_confirmed_at),
-    displayName:
-      (typeof user.user_metadata?.["full_name"] === "string" && user.user_metadata["full_name"]) ||
-      (typeof user.user_metadata?.["name"] === "string" && user.user_metadata["name"]) ||
-      "",
   };
 
   const { data: profileData, error: profileError } = await client.rpc(
@@ -205,61 +197,17 @@ export async function loadBranchCustomerPortal(branchSlug: string): Promise<Bran
   return { branch, user: userView, profile, visits: parsedVisits.data };
 }
 
-function normalizeE164(phone: string): string {
-  const trimmed = phone.trim();
-  const digits = trimmed.replace(/\D/g, "");
-  if (!trimmed.startsWith("+") || digits.length < 8 || digits.length > 15) {
-    throw new Error("Ingresa tu teléfono con código de país, por ejemplo +56 9 1234 5678.");
-  }
-  return `+${digits}`;
-}
-
-export async function startCustomerPhoneVerification(
-  branchSlug: string,
-  phone: string,
-): Promise<string> {
-  const normalizedPhone = normalizeE164(phone);
-  const { error } = await clientForBranch(branchSlug).auth.updateUser({ phone: normalizedPhone });
-  if (error) {
-    throw friendlyRpcError(
-      error.message,
-      "No se pudo enviar el código. Revisa el número e inténtalo otra vez.",
-    );
-  }
-  return normalizedPhone;
-}
-
-export async function verifyCustomerPhoneOtp(
-  branchSlug: string,
-  phone: string,
-  token: string,
-): Promise<void> {
-  const normalizedPhone = normalizeE164(phone);
-  const cleanToken = token.replace(/\s/g, "");
-  if (!/^\d{4,10}$/.test(cleanToken)) throw new Error("Escribe el código SMS recibido.");
-  const { error } = await clientForBranch(branchSlug).auth.verifyOtp({
-    phone: normalizedPhone,
-    token: cleanToken,
-    type: "phone_change",
-  });
-  if (error) throw new Error("El código SMS no es válido o venció. Solicita uno nuevo.");
-}
-
-export async function linkVerifiedCustomerToBranch(
-  branchSlug: string,
-  name: string,
-): Promise<void> {
+export async function linkGoogleCustomerToBranch(branchSlug: string): Promise<void> {
   const safeSlug = sanitizeCustomerBranchSlug(branchSlug);
   if (!safeSlug) throw new Error("El enlace del restaurante no es válido.");
   const { error } = await clientForBranch(safeSlug).rpc(
-    "customer_branch_portal_link_verified_phone",
+    "customer_branch_portal_link_google_email",
     {
       p_sucursal_slug: safeSlug,
-      p_nombre: name.trim(),
       p_accept_loyalty: true,
     },
   );
-  if (error) throw friendlyRpcError(error.message, "No se pudo vincular tu ficha a este local.");
+  if (error) throw friendlyRpcError(error.message, "No se pudo vincular tu ficha de este local.");
 }
 
 export async function signOutCustomer(branchSlug: string): Promise<void> {

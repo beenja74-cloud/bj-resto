@@ -87,7 +87,7 @@ describe("agenda y reservas del local", () => {
   });
   it("migra flyers con bucket público de lectura y escritura limitada por agenda y sucursal", () => {
     const sql = readFileSync(
-      "supabase/migrations/20261224040000_local_evento_flyer_storage.sql",
+      "supabase/migrations/20261224052609_local_evento_flyer_storage.sql",
       "utf8",
     );
     expect(sql).toContain("'landing-flyers'");

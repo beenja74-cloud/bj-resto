@@ -70,38 +70,6 @@ export async function setMenuAvailability(
   return { error: error?.message ?? null };
 }
 
-export interface PublicLoyaltyCard {
-  nameMasked: string;
-  stamps: number;
-  goal: number;
-  reward: string;
-  rewardReady: boolean;
-}
-
-export async function publicLoyaltyCard(
-  slug: string,
-  phone: string,
-): Promise<{ card: PublicLoyaltyCard | null; error: string | null }> {
-  const { data, error } = await supabase.rpc("pos_cliente_tarjeta_publica", {
-    p_slug: slug,
-    p_telefono: phone,
-  });
-  if (error) return { card: null, error: error.message };
-  const row = Array.isArray(data) ? data[0] : data;
-  if (!row) return { card: null, error: null };
-  const value = row as Record<string, unknown>;
-  return {
-    card: {
-      nameMasked: text(value["nombre_mascarado"]) || "Cliente",
-      stamps: Number(value["sellos"]) || 0,
-      goal: Math.max(1, Number(value["meta"]) || 10),
-      reward: text(value["premio"]),
-      rewardReady: value["premio_lista"] === true,
-    },
-    error: null,
-  };
-}
-
 export interface SaasAgendaBooking {
   id: string;
   sucursalId: string;

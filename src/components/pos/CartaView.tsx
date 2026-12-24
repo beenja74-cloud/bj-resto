@@ -999,9 +999,7 @@ export function CartaView({
       <main
         className={`mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10 ${isBdm ? "carta-bdm-main" : ""}`}
       >
-        {!isBdm && sucursal && (
-          <ClienteClubRegistro slug={sucursal} showCardLookup requireEmail={false} />
-        )}
+        {!isBdm && sucursal && <ClienteClubRegistro slug={sucursal} />}
         {!isBdm && retiroPanel}
         {!isBdm && autoservicioPanel}
         {isBdm && state === "cargando" && (
@@ -1242,7 +1240,7 @@ export function CartaView({
         {isBdm && sucursal && (
           <section id="bdm-mi-cuenta" className="carta-bdm-secondary-section">
             <h2>Club BDM</h2>
-            <ClienteClubRegistro slug={sucursal} showCardLookup requireEmail />
+            <ClienteClubRegistro slug={sucursal} />
           </section>
         )}
         {isBdm && retiroPanel}

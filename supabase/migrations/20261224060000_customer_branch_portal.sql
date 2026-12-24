@@ -54,12 +54,11 @@ as $function$
    limit 1
 $function$;
 
--- Alta/vínculo seguro: toma UID, email y teléfono desde Auth. El teléfono debe
--- estar verificado por OTP. Sólo entonces se puede asociar la ficha POS antigua
--- de ese teléfono en esa sucursal o crear una nueva ficha local.
-create or replace function public.customer_branch_portal_link_verified_phone(
+-- Vínculo seguro: exige una sesión Google y correo confirmado por Auth.
+-- La ficha debe existir previamente y coincidir de forma única dentro de ESTE local;
+-- nunca se fusiona por teléfono, nombre ni correo no verificado.
+create or replace function public.customer_branch_portal_link_google_email(
   p_sucursal_slug text,
-  p_nombre text,
   p_accept_loyalty boolean
 )
 returns table (cliente_id uuid, nombre text)
@@ -71,14 +70,11 @@ declare
   v_uid uuid := auth.uid();
   v_user auth.users%rowtype;
   v_slug text := lower(trim(coalesce(p_sucursal_slug, '')));
+  v_email text;
   v_matches integer;
   v_sucursal uuid;
-  v_tenant uuid;
-  v_phone text;
-  v_name text := left(trim(coalesce(p_nombre, '')), 80);
   v_cliente_id uuid;
   v_cliente_nombre text;
-  v_linked_phone text;
   v_linked_auth_user_id uuid;
 begin
   if v_uid is null then
@@ -90,9 +86,6 @@ begin
   if p_accept_loyalty is distinct from true then
     raise exception 'LOYALTY_CONSENT_REQUIRED' using errcode = '42501';
   end if;
-  if v_name = '' then
-    raise exception 'CUSTOMER_NAME_REQUIRED' using errcode = '22023';
-  end if;
 
   select u.* into v_user
     from auth.users u
@@ -100,13 +93,13 @@ begin
   if not found or v_user.email is null or v_user.email_confirmed_at is null then
     raise exception 'VERIFIED_GOOGLE_EMAIL_REQUIRED' using errcode = '42501';
   end if;
-  if v_user.phone is null or v_user.phone_confirmed_at is null then
-    raise exception 'VERIFIED_PHONE_REQUIRED' using errcode = '42501';
+  if not (
+    lower(coalesce(v_user.raw_app_meta_data->>'provider', '')) = 'google'
+    or coalesce(v_user.raw_app_meta_data->'providers', '[]'::jsonb) ? 'google'
+  ) then
+    raise exception 'GOOGLE_PROVIDER_REQUIRED' using errcode = '42501';
   end if;
-  v_phone := public.pos_cliente_tel(v_user.phone);
-  if v_phone is null or length(v_phone) < 8 or length(v_phone) > 15 then
-    raise exception 'VERIFIED_PHONE_INVALID' using errcode = '22023';
-  end if;
+  v_email := lower(btrim(v_user.email));
 
   select count(*)::integer
     into v_matches
@@ -121,8 +114,8 @@ begin
     raise exception 'BRANCH_PORTAL_UNAVAILABLE' using errcode = '22023';
   end if;
 
-  select s.id, s.restaurante_id
-    into v_sucursal, v_tenant
+  select s.id
+    into v_sucursal
     from public.saas_sucursales s
     join public.saas_restaurantes r on r.id = s.restaurante_id
    where lower(s.slug) = v_slug
@@ -132,19 +125,16 @@ begin
      and coalesce(r.archivada, false) is false;
 
   -- Una cuenta Google sólo puede corresponder a una ficha de este local.
-  select c.id, c.telefono
-    into v_cliente_id, v_linked_phone
+  select c.id, c.nombre
+    into v_cliente_id, v_cliente_nombre
     from public.pos_clientes c
    where c.sucursal_id = v_sucursal
      and c.auth_user_id = v_uid
    for update;
   if v_cliente_id is not null then
-    if public.pos_cliente_tel(v_linked_phone) is distinct from v_phone then
-      raise exception 'CUSTOMER_ALREADY_LINKED_TO_DIFFERENT_PHONE' using errcode = '23505';
-    end if;
     update public.pos_clientes c
        set consentimiento_fidelidad = true,
-           consentimiento_version = 'cliente-portal-bdm-v1',
+           consentimiento_version = 'customer-google-email-v1',
            consentimiento_fecha = now(),
            actualizado_en = now()
      where c.id = v_cliente_id
@@ -154,46 +144,40 @@ begin
     return;
   end if;
 
-  -- Vincula la ficha heredada únicamente por teléfono probado mediante OTP.
+  -- El correo debe identificar exactamente una ficha; las colisiones se bloquean.
+  select count(*)::integer
+    into v_matches
+    from public.pos_clientes c
+   where c.sucursal_id = v_sucursal
+     and lower(btrim(coalesce(c.email, ''))) = v_email;
+  if v_matches = 0 then
+    raise exception 'CUSTOMER_PROFILE_NOT_FOUND' using errcode = 'P0002';
+  elsif v_matches > 1 then
+    raise exception 'CUSTOMER_EMAIL_AMBIGUOUS' using errcode = '23505';
+  end if;
+
   select c.id, c.auth_user_id, c.nombre
     into v_cliente_id, v_linked_auth_user_id, v_cliente_nombre
     from public.pos_clientes c
    where c.sucursal_id = v_sucursal
-     and public.pos_cliente_tel(c.telefono) = v_phone
+     and lower(btrim(coalesce(c.email, ''))) = v_email
    for update;
+  if v_linked_auth_user_id is not null and v_linked_auth_user_id <> v_uid then
+    raise exception 'CUSTOMER_RECORD_ALREADY_CLAIMED' using errcode = '23505';
+  end if;
 
-  if v_cliente_id is not null then
-    if v_linked_auth_user_id is not null and v_linked_auth_user_id <> v_uid then
-      raise exception 'CUSTOMER_RECORD_ALREADY_CLAIMED' using errcode = '23505';
-    end if;
-
-    update public.pos_clientes c
-       set auth_user_id = v_uid,
-           email = lower(v_user.email),
-           nombre = case when v_name <> '' then v_name else c.nombre end,
-           consentimiento_fidelidad = true,
-           consentimiento_version = 'cliente-portal-bdm-v1',
-           consentimiento_fecha = now(),
-           actualizado_en = now()
-     where c.id = v_cliente_id
-       and c.sucursal_id = v_sucursal
-       and (c.auth_user_id is null or c.auth_user_id = v_uid)
-     returning c.nombre into v_cliente_nombre;
-    if not found then
-      raise exception 'CUSTOMER_RECORD_ALREADY_CLAIMED' using errcode = '23505';
-    end if;
-  else
-    insert into public.pos_clientes (
-      telefono, nombre, email, consentimiento_fidelidad, consentimiento_concurso,
-      consentimiento_newsletter, consentimiento_eventos, consentimiento_version,
-      consentimiento_fecha, actualizado_en, sucursal_id, tenant_id,
-      ecosistema_tokens, auth_user_id
-    ) values (
-      v_phone, v_name, lower(v_user.email), true, false,
-      false, false, 'cliente-portal-bdm-v1', now(), now(), v_sucursal, v_tenant,
-      0, v_uid
-    )
-    returning id, pos_clientes.nombre into v_cliente_id, v_cliente_nombre;
+  update public.pos_clientes c
+     set auth_user_id = v_uid,
+         consentimiento_fidelidad = true,
+         consentimiento_version = 'customer-google-email-v1',
+         consentimiento_fecha = now(),
+         actualizado_en = now()
+   where c.id = v_cliente_id
+     and c.sucursal_id = v_sucursal
+     and (c.auth_user_id is null or c.auth_user_id = v_uid)
+   returning c.nombre into v_cliente_nombre;
+  if not found then
+    raise exception 'CUSTOMER_RECORD_ALREADY_CLAIMED' using errcode = '23505';
   end if;
 
   return query select v_cliente_id, v_cliente_nombre;
@@ -245,14 +229,10 @@ begin
     raise exception 'BRANCH_PORTAL_UNAVAILABLE' using errcode = '22023';
   end if;
 
-  perform set_config(
-    'request.headers',
-    jsonb_build_object('x-pos-sucursal', v_slug)::text,
-    true
-  );
-  select coalesce(c.meta, 10), coalesce(c.premio, '')
+  select coalesce(t.loyalty_goal, 10), coalesce(t.loyalty_reward, '')
     into v_meta, v_premio
-    from public.pos_fidelidad_config() c
+    from public.carta_theme t
+   where t.sucursal_id = v_sucursal
    limit 1;
 
   return query
@@ -308,12 +288,6 @@ begin
     raise exception 'BRANCH_PORTAL_UNAVAILABLE' using errcode = '22023';
   end if;
 
-  perform set_config(
-    'request.headers',
-    jsonb_build_object('x-pos-sucursal', v_slug)::text,
-    true
-  );
-
   select c.id into v_cliente
     from public.pos_clientes c
    where c.sucursal_id = v_sucursal
@@ -325,10 +299,11 @@ begin
   return query
   select v.id, v.creado_en, coalesce(v.total, 0)::numeric,
          coalesce(v.sellos, 0), coalesce(v.items, '[]'::jsonb)
-    from public.pos_cliente_visitas_listar(
-      v_cliente,
-      greatest(1, least(coalesce(p_limit, 20), 50))
-    ) v;
+    from public.pos_cliente_visitas v
+   where v.cliente_id = v_cliente
+     and v.sucursal_id = v_sucursal
+   order by v.creado_en desc
+   limit greatest(1, least(coalesce(p_limit, 20), 50));
 end;
 $function$;
 
@@ -340,13 +315,14 @@ revoke all on function public.customer_identity_get_or_create() from public, ano
 revoke all on function public.customer_business_membership_join(text, text, boolean) from public, anon, authenticated;
 revoke all on function public.customer_business_memberships_list() from public, anon, authenticated;
 revoke all on function public.customer_business_membership_leave(uuid) from public, anon, authenticated;
+revoke all on function public.pos_cliente_tarjeta_publica(text, text) from public, anon, authenticated;
 
 revoke all on function public.customer_branch_portal_info(text) from public;
-revoke all on function public.customer_branch_portal_link_verified_phone(text, text, boolean) from public, anon;
+revoke all on function public.customer_branch_portal_link_google_email(text, boolean) from public, anon, service_role;
 revoke all on function public.customer_branch_portal_profile(text) from public, anon;
 revoke all on function public.customer_branch_portal_visits(text, integer) from public, anon;
 grant execute on function public.customer_branch_portal_info(text) to anon, authenticated;
-grant execute on function public.customer_branch_portal_link_verified_phone(text, text, boolean) to authenticated;
+grant execute on function public.customer_branch_portal_link_google_email(text, boolean) to authenticated;
 grant execute on function public.customer_branch_portal_profile(text) to authenticated;
 grant execute on function public.customer_branch_portal_visits(text, integer) to authenticated;
 
