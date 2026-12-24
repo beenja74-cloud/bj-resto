@@ -10,7 +10,7 @@ import { hasEmergencyPin } from "@/lib/emergency";
 import { irASucursal } from "@/lib/saas";
 import { sanitizeTransportText, SENSITIVE_INPUT_LIMITS } from "@/lib/input-sanitize";
 import { Store } from "lucide-react";
-import { LogoServicio } from "@/components/pos/LogoServicio";
+import { BJRESTO_SAAS_ISOTIPO_SIZE, BJRESTO_SAAS_ISOTIPO_URL } from "@/components/brand-assets";
 
 export const Route = createFileRoute("/ingreso")({
   // Pantalla de trabajo: depende de la sesión guardada en el equipo, así que
@@ -152,10 +152,18 @@ function IngresoPage() {
     <main className="grid min-h-screen place-items-center bg-canvas px-6 text-ink">
       <div className="w-full max-w-sm rounded-3xl border-2 border-ink bg-card p-7 shadow-[6px_6px_0_0_var(--color-ink)]">
         <div className="mb-6 text-center">
-          <LogoServicio
-            className="mx-auto mb-3 size-12 rounded-xl"
-            alt="BJ Servicios Informáticos SpA"
-          />
+          <div className="mb-3 flex items-center justify-center gap-2.5">
+            <img
+              src={BJRESTO_SAAS_ISOTIPO_URL}
+              {...BJRESTO_SAAS_ISOTIPO_SIZE}
+              decoding="async"
+              fetchPriority="high"
+              alt=""
+              aria-hidden="true"
+              className="size-12 shrink-0 object-contain"
+            />
+            <span className="font-display text-2xl font-bold">BJresto</span>
+          </div>
           <h1 className="font-display text-2xl font-semibold">Ingreso de turno</h1>
           <p className="mt-1 text-sm text-ink/60">
             {emergency
