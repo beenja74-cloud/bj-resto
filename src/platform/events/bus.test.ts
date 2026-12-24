@@ -100,3 +100,26 @@ describe("bus de eventos de dominio", () => {
     expect(got).toHaveBeenCalledTimes(3);
   });
 });
+
+describe("contrato carta.disponibilidad_cambiada", () => {
+  it("valida el payload sin montos", async () => {
+    const { domainEventSchema } = await import("@/contracts/events");
+    const base = {
+      eventId: "e-1",
+      schemaVersion: 1,
+      occurredAt: new Date().toISOString(),
+      tenantId: "t",
+      sucursalId: "s",
+      type: "carta.disponibilidad_cambiada",
+    };
+    expect(
+      domainEventSchema.safeParse({
+        ...base,
+        payload: { itemId: "p1", name: "Latte", available: false },
+      }).success,
+    ).toBe(true);
+    expect(
+      domainEventSchema.safeParse({ ...base, payload: { itemId: "p1", available: false } }).success,
+    ).toBe(false);
+  });
+});

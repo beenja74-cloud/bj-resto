@@ -3,8 +3,8 @@ import { toast } from "sonner";
 import { Download, FileJson, Trash2, Upload } from "lucide-react";
 
 import { BusyButton } from "@/components/pos/Loaders";
-import { supabase } from "@/integrations/supabase/client";
-import { getPosToken } from "@/lib/pos-session";
+import { createCartaService } from "@/lib/services/carta-service";
+import { getTenantContext } from "@/lib/tenant/context";
 import { useCarta } from "@/modules/carta/store";
 
 const EJEMPLO = `{
@@ -122,11 +122,17 @@ export function CartaImportAdmin() {
       toast.error("El JSON tiene un error de formato");
       return;
     }
-    const { data, error } = await supabase.rpc("carta_import", {
-      p_payload: payload,
-      p_token: getPosToken(),
-      p_replace: modo === "reemplazar",
-    });
+    let res: { data: unknown; error: { message: string } | null };
+    try {
+      res = await createCartaService(getTenantContext()).importarCarta(
+        payload,
+        modo === "reemplazar",
+      );
+    } catch (e) {
+      toast.error(mensajeError(e instanceof Error ? e.message : String(e)));
+      return;
+    }
+    const { data, error } = res;
     if (error) {
       toast.error(mensajeError(error.message));
       return;
@@ -141,7 +147,14 @@ export function CartaImportAdmin() {
   }
 
   async function vaciar() {
-    const { data, error } = await supabase.rpc("carta_wipe", { p_token: getPosToken() });
+    let res: { data: unknown; error: { message: string } | null };
+    try {
+      res = await createCartaService(getTenantContext()).vaciarCarta();
+    } catch (e) {
+      toast.error(mensajeError(e instanceof Error ? e.message : String(e)));
+      return;
+    }
+    const { data, error } = res;
     if (error) {
       toast.error(mensajeError(error.message));
       return;

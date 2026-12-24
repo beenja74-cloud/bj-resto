@@ -64,10 +64,22 @@ export const comandaEntregadaSchema = z.object({
   }),
 });
 
+/** La carta marcó un producto como disponible/agotado (sin montos). */
+export const cartaDisponibilidadCambiadaSchema = z.object({
+  ...envelope,
+  type: z.literal("carta.disponibilidad_cambiada"),
+  payload: z.object({
+    itemId: uuidish,
+    name: z.string().min(1).max(200),
+    available: z.boolean(),
+  }),
+});
+
 export const domainEventSchema = z.discriminatedUnion("type", [
   pedidoEnviadoACocinaSchema,
   pedidoLineaAnuladaSchema,
   comandaEntregadaSchema,
+  cartaDisponibilidadCambiadaSchema,
 ]);
 
 export type DomainEvent = z.infer<typeof domainEventSchema>;

@@ -1,3 +1,5 @@
+> **Agentes: empiecen por [`docs/CONTINUIDAD-AGENTES.md`](docs/CONTINUIDAD-AGENTES.md)** — estado actual, historial de iteraciones, qué sigue y checklist de cierre.
+
 - Resolve public startup branding through a root loader and a public server function before SSR, then reuse that snapshot during hydration; this prevents cached/default/global styles from flashing sequentially without touching the external database.
 - Keep branding normalization and CSS calculation browser-safe with lazy browser-client imports; SSR must use the same validated palette and typography as interactive updates.
 - Only operational and staff-entry routes inherit a stored branch into the URL; public and global-management destinations keep their own URLs so shared links cannot carry a previous restaurant's context.
@@ -62,7 +64,7 @@
 ### Avance del escalamiento por módulo y motor (guía permanente para agentes)
 
 - Esta tabla es la guía de continuidad de la refactorización: antes de elegir el siguiente lote, lee el módulo de menor avance no bloqueado y su fila «Qué falta» en `docs/PLAN-ESCALAMIENTO-MODULAR.md`. Al cerrar cada entrega, actualiza en el **mismo commit** esta tabla, la del `README.md` y el registro del plan, con la fecha y el SHA; nunca subas un porcentaje sin evidencia local verificable (tests/build/CI) ni lo presentes como avance de producción.
-- Instantánea al 24-12-2026 (bus de eventos de dominio y cocina→inventario desacoplados, sobre `5e8caaf` en `main`). **Avance global de código: ~72 %** (código local con tests, no producción).
+- Instantánea al 24-12-2026 (carta por `carta-service` + evento de disponibilidad y `src/lib/saas.ts` separado por dominio, sobre `76b7061` en `main`). **Avance global de código: ~74 %** (código local con tests, no producción).
 
 | Módulo / motor                      | Avance | Siguiente paso sugerido                                                                                                 |
 | ----------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------- |
@@ -70,14 +72,14 @@
 | Garzonaje / salón                   | 80 %   | Paridad E2E del salón; comandos offline de mesas sólo con reconciliación definida                                       |
 | Pedidos                             | 45 %   | Consumidores de `pedidos.*` (p. ej. avisos/telemetría); escrituras vía `pedido-service`; precaución reforzada de dinero |
 | Cocina                              | 55 %   | Servicio propio para estados de comanda                                                                                 |
-| Carta / catálogo                    | 50 %   | Escrituras administrativas vía `carta-service`; eventos de disponibilidad                                               |
+| Carta / catálogo                    | 60 %   | Consumidor de `carta.disponibilidad_cambiada` (aviso de agotado)                                                        |
 | Inventario                          | 55 %   | RPC atómico `inventory_adjust_stock` con idempotencia (sólo staging); mover el descuento por comanda a ese RPC          |
-| Administración                      | 20 %   | Separar sucursales/equipo/configuración en servicios; kernel de tenant/capacidades                                      |
+| Administración                      | 30 %   | Paneles `/equipo` y `/saas` sobre servicios de `src/lib/saas/*`; kernel de capacidades                                  |
 | Caja / finanzas                     | 25 %   | Verificar contratos SQL/QA en staging antes de tocar el slice; pagos externos como máquina de estados                   |
 | Offline / coordinador (transversal) | 90 %   | E2E real dos pestañas/dispositivos y reinicio en staging                                                                |
 
-- Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 92 % · Fase 2 UI por motor 85 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 80 % · Fase 5 Pedidos/carta/inventario 55 % · Fase 6 Administración 10 % · Fase 7 Caja/pagos 25 % (solo fachada UI `useCaja`, slice de dinero intacto) · Fase 8 Servicios independientes y escalamiento horizontal 10 %.
-- Orden de continuación recomendado: eventos tipados pedidos→cocina/inventario → servicios de escritura de carta/administración → retirar `usePos` del todo (Fase 8) → inventario/caja SQL sólo con staging autorizado. Ya no quedan pantallas sobre `usePos`: ESLint lo prohíbe en `components`/`routes`/`hooks`. Ningún motor se declara cerrado sin E2E en staging, RLS negativo y paridad verificada.
+- Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 92 % · Fase 2 UI por motor 85 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 80 % · Fase 5 Pedidos/carta/inventario 60 % · Fase 6 Administración 20 % · Fase 7 Caja/pagos 25 % (solo fachada UI `useCaja`, slice de dinero intacto) · Fase 8 Servicios independientes y escalamiento horizontal 10 %.
+- Orden de continuación recomendado (detalle en `docs/CONTINUIDAD-AGENTES.md` §6): administración por dominio → consumidores de `pedidos.*` y `carta.*` → servicio de estados de cocina → retirar `usePos` del todo (Fase 8) → inventario/caja SQL sólo con staging autorizado. Ya no quedan pantallas sobre `usePos`: ESLint lo prohíbe en `components`/`routes`/`hooks`. Ningún motor se declara cerrado sin E2E en staging, RLS negativo y paridad verificada.
 
 ### Futura implementación de tenancy, mensajería e Instagram
 

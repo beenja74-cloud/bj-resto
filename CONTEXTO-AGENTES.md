@@ -1,5 +1,7 @@
 # BJresto · Contexto vigente para agentes
 
+> **Agentes: empiecen por [`docs/CONTINUIDAD-AGENTES.md`](docs/CONTINUIDAD-AGENTES.md)** — estado actual, historial de iteraciones, qué sigue y checklist de cierre.
+
 ## Producto
 
 BJresto es una plataforma SaaS multi-tenant y multi-sucursal para restaurantes, cafés, bares y negocios gastronómicos. La relación principal es `saas_restaurantes → saas_sucursales`. Carta, branding, mesas, inventario, pedidos, caja, personal, cachés, auditoría y automatizaciones pertenecen a un tenant y una sucursal verificables. Para el mapa completo de usuarios, clientes, roles y límites de visibilidad, leer [`docs/MAPA-USUARIOS-ROLES-Y-TENANTS.md`](docs/MAPA-USUARIOS-ROLES-Y-TENANTS.md) antes de modificar identidad o permisos.
