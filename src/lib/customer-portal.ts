@@ -221,7 +221,10 @@ export async function startCustomerPhoneVerification(
   const normalizedPhone = normalizeE164(phone);
   const { error } = await clientForBranch(branchSlug).auth.updateUser({ phone: normalizedPhone });
   if (error) {
-    throw friendlyRpcError(error.message, "No se pudo enviar el código. Revisa el número e inténtalo otra vez.");
+    throw friendlyRpcError(
+      error.message,
+      "No se pudo enviar el código. Revisa el número e inténtalo otra vez.",
+    );
   }
   return normalizedPhone;
 }
@@ -248,11 +251,14 @@ export async function linkVerifiedCustomerToBranch(
 ): Promise<void> {
   const safeSlug = sanitizeCustomerBranchSlug(branchSlug);
   if (!safeSlug) throw new Error("El enlace del restaurante no es válido.");
-  const { error } = await clientForBranch(safeSlug).rpc("customer_branch_portal_link_verified_phone", {
-    p_sucursal_slug: safeSlug,
-    p_nombre: name.trim(),
-    p_accept_loyalty: true,
-  });
+  const { error } = await clientForBranch(safeSlug).rpc(
+    "customer_branch_portal_link_verified_phone",
+    {
+      p_sucursal_slug: safeSlug,
+      p_nombre: name.trim(),
+      p_accept_loyalty: true,
+    },
+  );
   if (error) throw friendlyRpcError(error.message, "No se pudo vincular tu ficha a este local.");
 }
 

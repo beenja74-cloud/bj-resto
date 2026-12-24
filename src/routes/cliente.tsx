@@ -21,7 +21,8 @@ export const Route = createFileRoute("/cliente")({
       { title: "Tu Club · BJresto" },
       {
         name: "description",
-        content: "Consulta tu perfil, sellos y visitas en el Club del local al que estás accediendo.",
+        content:
+          "Consulta tu perfil, sellos y visitas en el Club del local al que estás accediendo.",
       },
     ],
   }),
@@ -92,7 +93,6 @@ function CustomerBranchPortalPage() {
       active = false;
     };
     // El portal se inicializa una vez por slug de la URL.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [branchSlug]);
 
   async function handleGoogleSignIn() {
@@ -121,7 +121,9 @@ function CustomerBranchPortalPage() {
         const normalized = await startCustomerPhoneVerification(branchSlug, phone);
         setPhone(normalized);
         setOtpSent(true);
-        setNotice("Te enviamos un código por SMS. Escríbelo aquí para confirmar que este teléfono es tuyo.");
+        setNotice(
+          "Te enviamos un código por SMS. Escríbelo aquí para confirmar que este teléfono es tuyo.",
+        );
       }
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "No se pudo verificar el teléfono.");
@@ -191,7 +193,10 @@ function CustomerBranchPortalPage() {
 
         <section className="rounded-3xl border border-ink/15 bg-card p-6 shadow-sm sm:p-9">
           {loading ? (
-            <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-ink/65" role="status">
+            <div
+              className="flex min-h-48 items-center justify-center gap-2 text-sm text-ink/65"
+              role="status"
+            >
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
               Cargando el portal de este local…
             </div>
@@ -202,8 +207,8 @@ function CustomerBranchPortalPage() {
               </div>
               <h1 className="font-display text-3xl font-bold">Abre el Club de tu local</h1>
               <p className="mt-3 max-w-prose text-sm leading-6 text-ink/70">
-                Este portal muestra una sucursal a la vez. Entra desde el Club del restaurante, bar o café
-                para consultar solo el saldo y las visitas de ese local.
+                Este portal muestra una sucursal a la vez. Entra desde el Club del restaurante, bar
+                o café para consultar solo el saldo y las visitas de ese local.
               </p>
               <a
                 href="/restaurante/bdm-lounge#club"
@@ -216,8 +221,8 @@ function CustomerBranchPortalPage() {
             <div className="py-5">
               <h1 className="font-display text-3xl font-bold">Este Club no está disponible</h1>
               <p className="mt-3 text-sm leading-6 text-ink/70">
-                El portal de <strong>{branchSlug}</strong> no está habilitado o el enlace ya no es válido.
-                Vuelve a la página del local para consultar las opciones disponibles.
+                El portal de <strong>{branchSlug}</strong> no está habilitado o el enlace ya no es
+                válido. Vuelve a la página del local para consultar las opciones disponibles.
               </p>
               <a
                 href={`/restaurante/${encodeURIComponent(branchSlug)}`}
@@ -232,8 +237,8 @@ function CustomerBranchPortalPage() {
                 <div>
                   <h1 className="font-display text-3xl font-bold">{branchTitle}</h1>
                   <p className="mt-2 max-w-prose text-sm leading-6 text-ink/70">
-                    Tu cuenta de Google solo inicia sesión. Los datos que ves aquí pertenecen al Club de este
-                    local y no se comparten con otros restaurantes.
+                    Tu cuenta de Google solo inicia sesión. Los datos que ves aquí pertenecen al
+                    Club de este local y no se comparten con otros restaurantes.
                   </p>
                 </div>
                 {portal.user ? (
@@ -252,8 +257,8 @@ function CustomerBranchPortalPage() {
                 <div className="mt-8 border-t border-ink/10 pt-6">
                   <h2 className="font-display text-xl font-bold">Continúa con Google</h2>
                   <p className="mt-2 text-sm leading-6 text-ink/65">
-                    Usamos Google para comprobar tu sesión. No crea una ficha global de cliente ni da acceso
-                    a tus compras en otros locales.
+                    Usamos Google para comprobar tu sesión. No crea una ficha global de cliente ni
+                    da acceso a tus compras en otros locales.
                   </p>
                   <Button
                     type="button"
@@ -269,7 +274,9 @@ function CustomerBranchPortalPage() {
                 <div className="mt-8 border-t border-ink/10 pt-6">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="size-5" aria-hidden="true" />
-                    <h2 className="font-display text-xl font-bold">Hola, {portal.profile.nombre}</h2>
+                    <h2 className="font-display text-xl font-bold">
+                      Hola, {portal.profile.nombre}
+                    </h2>
                   </div>
                   <p className="mt-1 break-all text-xs text-ink/55">{portal.user.email}</p>
 
@@ -277,7 +284,8 @@ function CustomerBranchPortalPage() {
                     <div>
                       <dt className="text-xs text-ink/60">Sellos</dt>
                       <dd className="mt-1 font-display text-2xl font-bold tabular-nums">
-                        {portal.profile.sellos} <span className="text-sm font-medium">/ {portal.profile.meta}</span>
+                        {portal.profile.sellos}{" "}
+                        <span className="text-sm font-medium">/ {portal.profile.meta}</span>
                       </dd>
                     </div>
                     <div>
@@ -326,7 +334,10 @@ function CustomerBranchPortalPage() {
                               {visit.sellos} {visit.sellos === 1 ? "sello" : "sellos"} sumados
                               {visit.items.length
                                 ? ` · ${visit.items
-                                    .map((item) => `${item.name || "Producto"}${item.qty ? ` × ${item.qty}` : ""}`)
+                                    .map(
+                                      (item) =>
+                                        `${item.name || "Producto"}${item.qty ? ` × ${item.qty}` : ""}`,
+                                    )
                                     .join(", ")}`
                                 : ""}
                             </p>
@@ -344,8 +355,9 @@ function CustomerBranchPortalPage() {
                 <div className="mt-8 border-t border-ink/10 pt-6">
                   <h2 className="font-display text-xl font-bold">Vincula tu ficha de este local</h2>
                   <p className="mt-2 text-sm leading-6 text-ink/65">
-                    Para recuperar una ficha existente, verificaremos tu teléfono con un código SMS. Nunca
-                    vinculamos historiales solo por nombre, correo o un teléfono escrito sin verificar.
+                    Para recuperar una ficha existente, verificaremos tu teléfono con un código SMS.
+                    Nunca vinculamos historiales solo por nombre, correo o un teléfono escrito sin
+                    verificar.
                   </p>
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <label className="text-sm font-semibold">
@@ -381,7 +393,9 @@ function CustomerBranchPortalPage() {
                       onClick={() => void handleSendCode()}
                     >
                       {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-                      {portal.user.phoneConfirmed ? "Vincular teléfono verificado" : "Enviar código SMS"}
+                      {portal.user.phoneConfirmed
+                        ? "Vincular teléfono verificado"
+                        : "Enviar código SMS"}
                     </Button>
                   ) : (
                     <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -416,9 +430,13 @@ function CustomerBranchPortalPage() {
                       disabled={busy}
                     />
                     <span>
-                      Acepto vincular mi ficha a la fidelización de <strong>{branchTitle}</strong>. Este
-                      permiso cubre solo este local; no activa mensajes promocionales ni acceso para otros
-                      restaurantes. Revisa la página de <Link to="/privacidad" className="underline">privacidad</Link>.
+                      Acepto vincular mi ficha a la fidelización de <strong>{branchTitle}</strong>.
+                      Este permiso cubre solo este local; no activa mensajes promocionales ni acceso
+                      para otros restaurantes. Revisa la página de{" "}
+                      <Link to="/privacidad" className="underline">
+                        privacidad
+                      </Link>
+                      .
                     </span>
                   </label>
                 </div>
@@ -432,7 +450,10 @@ function CustomerBranchPortalPage() {
             </p>
           ) : null}
           {error ? (
-            <p role="alert" className="mt-5 rounded-xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm">
+            <p
+              role="alert"
+              className="mt-5 rounded-xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm"
+            >
               {error}
             </p>
           ) : null}
@@ -440,8 +461,8 @@ function CustomerBranchPortalPage() {
 
         {branchSlug ? (
           <p className="mx-auto mt-5 max-w-xl text-center text-xs leading-5 text-ink/55">
-            Estás consultando únicamente los datos de <strong>{branchTitle || branchSlug}</strong>. Cerrar
-            sesión aquí no cierra el acceso que puedas tener en otro local.
+            Estás consultando únicamente los datos de <strong>{branchTitle || branchSlug}</strong>.
+            Cerrar sesión aquí no cierra el acceso que puedas tener en otro local.
           </p>
         ) : null}
       </div>
