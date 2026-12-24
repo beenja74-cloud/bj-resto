@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Building2, Loader2, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, Loader2, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-  joinCustomerBusiness,
-  loadCustomerPortal,
+  linkVerifiedCustomerToBranch,
+  loadBranchCustomerPortal,
   sanitizeCustomerBranchSlug,
   signInCustomerWithGoogle,
   signOutCustomer,
-  type CustomerPortalData,
+  startCustomerPhoneVerification,
+  verifyCustomerPhoneOtp,
+  type BranchPortalData,
 } from "@/lib/customer-portal";
 
 export const Route = createFileRoute("/cliente")({
@@ -16,45 +18,70 @@ export const Route = createFileRoute("/cliente")({
   head: () => ({
     meta: [
       { name: "robots", content: "noindex, nofollow" },
-      { title: "Portal de clientes · BJresto" },
+      { title: "Tu Club · BJresto" },
       {
         name: "description",
-        content: "Accede con Google a tus restaurantes y programas de fidelización BJresto.",
+        content: "Consulta tu perfil, sellos y visitas en el Club del local al que estás accediendo.",
       },
     ],
   }),
-  component: CustomerPortalPage,
+  component: CustomerBranchPortalPage,
 });
 
-function CustomerPortalPage() {
-  const [portal, setPortal] = useState<CustomerPortalData | null>(null);
-  const [branchSlug, setBranchSlug] = useState<string | null>(null);
+const currency = new Intl.NumberFormat("es-CL", {
+  style: "currency",
+  currency: "CLP",
+  maximumFractionDigits: 0,
+});
+const dateFormat = new Intl.DateTimeFormat("es-CL", { dateStyle: "medium" });
+
+function CustomerBranchPortalPage() {
+  const [branchSlug] = useState(() =>
+    sanitizeCustomerBranchSlug(new URLSearchParams(window.location.search).get("sucursal")),
+  );
+  const [portal, setPortal] = useState<BranchPortalData | null>(null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function refreshPortal() {
-    const data = await loadCustomerPortal();
+    if (!branchSlug) return null;
+    const data = await loadBranchCustomerPortal(branchSlug);
     setPortal(data);
+    if (data.user?.displayName && !name) setName(data.user.displayName);
+    if (data.user?.phoneConfirmed && data.user.phone) setPhone(data.user.phone);
     return data;
   }
 
   useEffect(() => {
-    const querySlug = new URLSearchParams(window.location.search).get("sucursal");
-    setBranchSlug(sanitizeCustomerBranchSlug(querySlug));
     let active = true;
+    if (!branchSlug) {
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
 
-    void loadCustomerPortal()
+    void loadBranchCustomerPortal(branchSlug)
       .then((data) => {
-        if (active) setPortal(data);
+        if (active) {
+          setPortal(data);
+          if (data.user?.displayName) setName(data.user.displayName);
+          if (data.user?.phoneConfirmed && data.user.phone) setPhone(data.user.phone);
+        }
       })
       .catch((failure: unknown) => {
         if (active)
           setError(
             failure instanceof Error
               ? failure.message
-              : "No se pudo cargar el portal. Inténtalo nuevamente.",
+              : "No se pudo cargar el Club de este local. Inténtalo nuevamente.",
           );
       })
       .finally(() => {
@@ -64,49 +91,83 @@ function CustomerPortalPage() {
     return () => {
       active = false;
     };
-  }, []);
+    // El portal se inicializa una vez por slug de la URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [branchSlug]);
 
   async function handleGoogleSignIn() {
+    if (!branchSlug || busy) return;
     setBusy(true);
     setError(null);
     try {
       await signInCustomerWithGoogle(branchSlug);
     } catch (failure) {
-      setError(
-        failure instanceof Error ? failure.message : "No se pudo iniciar el acceso con Google.",
-      );
+      setError(failure instanceof Error ? failure.message : "No se pudo iniciar con Google.");
       setBusy(false);
     }
   }
 
-  async function handleJoinBusiness() {
-    if (!branchSlug || !acceptedTerms || busy) return;
+  async function handleSendCode() {
+    if (!branchSlug || !acceptedTerms || !name.trim() || busy) return;
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
-      await joinCustomerBusiness(branchSlug);
-      await refreshPortal();
-      setAcceptedTerms(false);
-      setBranchSlug(null);
-      window.history.replaceState(window.history.state, "", "/cliente");
+      if (portal?.user?.phoneConfirmed) {
+        await linkVerifiedCustomerToBranch(branchSlug, name);
+        await refreshPortal();
+        setNotice("Tu ficha quedó vinculada al Club de este local.");
+      } else {
+        const normalized = await startCustomerPhoneVerification(branchSlug, phone);
+        setPhone(normalized);
+        setOtpSent(true);
+        setNotice("Te enviamos un código por SMS. Escríbelo aquí para confirmar que este teléfono es tuyo.");
+      }
     } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : "No se pudo completar la inscripción. Inténtalo nuevamente.",
-      );
+      setError(failure instanceof Error ? failure.message : "No se pudo verificar el teléfono.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleVerifyAndLink() {
+    if (!branchSlug || !acceptedTerms || !name.trim() || busy) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await verifyCustomerPhoneOtp(branchSlug, phone, otp);
+      await linkVerifiedCustomerToBranch(branchSlug, name);
+      await refreshPortal();
+      setOtpSent(false);
+      setOtp("");
+      setNotice("Teléfono verificado. Tu perfil e historial ahora están vinculados a este local.");
+    } catch (failure) {
+      // Si el OTP sí fue aceptado pero falló el enlace, refresca Auth para ofrecer el reintento seguro.
+      try {
+        await refreshPortal();
+      } catch {
+        // Mantén el error original y permite reintentar desde la interfaz.
+      }
+      setError(failure instanceof Error ? failure.message : "No se pudo verificar el teléfono.");
     } finally {
       setBusy(false);
     }
   }
 
   async function handleSignOut() {
+    if (!branchSlug || busy) return;
     setBusy(true);
     setError(null);
     try {
-      await signOutCustomer();
-      setPortal(null);
+      await signOutCustomer(branchSlug);
+      setPortal((current) =>
+        current ? { ...current, user: null, profile: null, visits: [] } : current,
+      );
+      setOtpSent(false);
+      setOtp("");
       setAcceptedTerms(false);
+      setNotice(null);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "No se pudo cerrar la sesión.");
     } finally {
@@ -114,8 +175,10 @@ function CustomerPortalPage() {
     }
   }
 
+  const branchTitle = portal?.branch?.sucursal_nombre || portal?.branch?.restaurante_nombre;
+
   return (
-    <main className="min-h-screen bg-canvas px-5 py-10 text-ink sm:px-8">
+    <main className="min-h-screen bg-canvas px-5 py-8 text-ink sm:px-8 sm:py-12">
       <div className="mx-auto w-full max-w-2xl">
         <header className="mb-8 flex items-center justify-between gap-4">
           <Link to="/" className="font-display text-lg font-bold" aria-label="BJresto, inicio">
@@ -126,57 +189,225 @@ function CustomerPortalPage() {
           </Link>
         </header>
 
-        <section className="rounded-3xl border-2 border-ink bg-card p-6 shadow-[6px_6px_0_0_var(--color-ink)] sm:p-9">
-          <div className="mb-6 grid size-12 place-items-center rounded-2xl border-2 border-ink bg-lime">
-            <UserRound className="size-6" aria-hidden="true" />
-          </div>
-          <h1 className="font-display text-3xl font-bold">Tu portal de cliente</h1>
-          <p className="mt-2 max-w-prose text-sm leading-6 text-ink/70">
-            Usa una sola cuenta para participar en restaurantes BJresto. Cada negocio administra su
-            propio programa; tus vínculos no dan acceso a tus datos a otros restaurantes.
-          </p>
-
+        <section className="rounded-3xl border border-ink/15 bg-card p-6 shadow-sm sm:p-9">
           {loading ? (
-            <div className="mt-8 flex items-center gap-2 text-sm text-ink/65" role="status">
+            <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-ink/65" role="status">
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              Verificando tu sesión…
+              Cargando el portal de este local…
             </div>
-          ) : portal ? (
-            <div className="mt-8 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-ink/15 bg-canvas p-4">
+          ) : !branchSlug ? (
+            <div className="py-5">
+              <div className="mb-5 grid size-12 place-items-center rounded-2xl border border-ink/20 bg-lime">
+                <UserRound className="size-6" aria-hidden="true" />
+              </div>
+              <h1 className="font-display text-3xl font-bold">Abre el Club de tu local</h1>
+              <p className="mt-3 max-w-prose text-sm leading-6 text-ink/70">
+                Este portal muestra una sucursal a la vez. Entra desde el Club del restaurante, bar o café
+                para consultar solo el saldo y las visitas de ese local.
+              </p>
+              <a
+                href="/restaurante/bdm-lounge#club"
+                className="mt-6 inline-flex items-center gap-2 font-semibold underline underline-offset-4"
+              >
+                <ArrowLeft className="size-4" aria-hidden="true" /> Ir al Club BDM
+              </a>
+            </div>
+          ) : !portal?.branch ? (
+            <div className="py-5">
+              <h1 className="font-display text-3xl font-bold">Este Club no está disponible</h1>
+              <p className="mt-3 text-sm leading-6 text-ink/70">
+                El portal de <strong>{branchSlug}</strong> no está habilitado o el enlace ya no es válido.
+                Vuelve a la página del local para consultar las opciones disponibles.
+              </p>
+              <a
+                href={`/restaurante/${encodeURIComponent(branchSlug)}`}
+                className="mt-6 inline-flex items-center gap-2 font-semibold underline underline-offset-4"
+              >
+                <ArrowLeft className="size-4" aria-hidden="true" /> Volver al local
+              </a>
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink/55">
-                    Sesión verificada
-                  </p>
-                  <p className="mt-1 break-all text-sm font-semibold">
-                    {portal.email || "Cuenta Google"}
+                  <h1 className="font-display text-3xl font-bold">{branchTitle}</h1>
+                  <p className="mt-2 max-w-prose text-sm leading-6 text-ink/70">
+                    Tu cuenta de Google solo inicia sesión. Los datos que ves aquí pertenecen al Club de este
+                    local y no se comparten con otros restaurantes.
                   </p>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => void handleSignOut()}
-                >
-                  <LogOut className="mr-2 size-4" aria-hidden="true" />
-                  Cerrar sesión
-                </Button>
+                {portal.user ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => void handleSignOut()}
+                  >
+                    <LogOut className="mr-2 size-4" aria-hidden="true" /> Cerrar sesión
+                  </Button>
+                ) : null}
               </div>
 
-              {branchSlug ? (
-                <div className="rounded-2xl border-2 border-ink bg-butter/40 p-4 sm:p-5">
-                  <div className="flex items-start gap-3">
-                    <Building2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-                    <div>
-                      <h2 className="font-display text-lg font-bold">Vincular un restaurante</h2>
-                      <p className="mt-1 text-sm text-ink/70">
-                        El enlace corresponde al local <strong>{branchSlug}</strong>. Al confirmar,
-                        tu cuenta quedará asociada al programa de fidelización de ese negocio. Si ya
-                        participas en él, se conservará una sola membresía.
-                      </p>
-                    </div>
+              {!portal.user ? (
+                <div className="mt-8 border-t border-ink/10 pt-6">
+                  <h2 className="font-display text-xl font-bold">Continúa con Google</h2>
+                  <p className="mt-2 text-sm leading-6 text-ink/65">
+                    Usamos Google para comprobar tu sesión. No crea una ficha global de cliente ni da acceso
+                    a tus compras en otros locales.
+                  </p>
+                  <Button
+                    type="button"
+                    className="mt-5 w-full sm:w-auto"
+                    disabled={busy}
+                    onClick={() => void handleGoogleSignIn()}
+                  >
+                    {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+                    {busy ? "Conectando…" : "Continuar con Google"}
+                  </Button>
+                </div>
+              ) : portal.profile ? (
+                <div className="mt-8 border-t border-ink/10 pt-6">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="size-5" aria-hidden="true" />
+                    <h2 className="font-display text-xl font-bold">Hola, {portal.profile.nombre}</h2>
                   </div>
-                  <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-5">
+                  <p className="mt-1 break-all text-xs text-ink/55">{portal.user.email}</p>
+
+                  <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-ink/10 py-5 sm:grid-cols-4">
+                    <div>
+                      <dt className="text-xs text-ink/60">Sellos</dt>
+                      <dd className="mt-1 font-display text-2xl font-bold tabular-nums">
+                        {portal.profile.sellos} <span className="text-sm font-medium">/ {portal.profile.meta}</span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-ink/60">Tokens</dt>
+                      <dd className="mt-1 font-display text-2xl font-bold tabular-nums">
+                        {portal.profile.ecosistema_tokens}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-ink/60">Visitas</dt>
+                      <dd className="mt-1 font-display text-2xl font-bold tabular-nums">
+                        {portal.profile.visitas}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-ink/60">Total en este local</dt>
+                      <dd className="mt-1 font-display text-lg font-bold tabular-nums">
+                        {currency.format(portal.profile.total_gastado)}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {portal.profile.sellos >= portal.profile.meta ? (
+                    <p className="mt-4 rounded-xl bg-lime/40 px-4 py-3 text-sm font-semibold">
+                      Premio disponible: {portal.profile.premio || "Consulta al equipo del local"}
+                    </p>
+                  ) : null}
+
+                  <div className="mt-7">
+                    <h3 className="font-display text-lg font-bold">Tus visitas</h3>
+                    {portal.visits.length ? (
+                      <ol className="mt-3 divide-y divide-ink/10">
+                        {portal.visits.map((visit) => (
+                          <li key={visit.visita_id} className="py-4 first:pt-2">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                              <time className="text-sm font-semibold">
+                                {visit.creado_en
+                                  ? dateFormat.format(new Date(visit.creado_en))
+                                  : "Visita registrada"}
+                              </time>
+                              <span className="text-sm font-semibold tabular-nums">
+                                {currency.format(visit.total)}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-xs text-ink/60">
+                              {visit.sellos} {visit.sellos === 1 ? "sello" : "sellos"} sumados
+                              {visit.items.length
+                                ? ` · ${visit.items
+                                    .map((item) => `${item.name || "Producto"}${item.qty ? ` × ${item.qty}` : ""}`)
+                                    .join(", ")}`
+                                : ""}
+                            </p>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <p className="mt-2 text-sm text-ink/65">
+                        Todavía no hay visitas registradas en el Club de este local.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-8 border-t border-ink/10 pt-6">
+                  <h2 className="font-display text-xl font-bold">Vincula tu ficha de este local</h2>
+                  <p className="mt-2 text-sm leading-6 text-ink/65">
+                    Para recuperar una ficha existente, verificaremos tu teléfono con un código SMS. Nunca
+                    vinculamos historiales solo por nombre, correo o un teléfono escrito sin verificar.
+                  </p>
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <label className="text-sm font-semibold">
+                      Nombre
+                      <input
+                        required
+                        autoComplete="name"
+                        value={name}
+                        onChange={(event) => setName(event.currentTarget.value)}
+                        className="mt-1 w-full rounded-lg border border-ink/20 bg-canvas px-3 py-2 font-normal"
+                      />
+                    </label>
+                    <label className="text-sm font-semibold">
+                      Teléfono con código de país
+                      <input
+                        required
+                        inputMode="tel"
+                        autoComplete="tel"
+                        readOnly={portal.user.phoneConfirmed}
+                        value={phone}
+                        onChange={(event) => setPhone(event.currentTarget.value)}
+                        placeholder="+56 9 1234 5678"
+                        className="mt-1 w-full rounded-lg border border-ink/20 bg-canvas px-3 py-2 font-normal read-only:opacity-70"
+                      />
+                    </label>
+                  </div>
+
+                  {!otpSent ? (
+                    <Button
+                      type="button"
+                      className="mt-5 w-full sm:w-auto"
+                      disabled={busy || !acceptedTerms || !name.trim() || !phone.trim()}
+                      onClick={() => void handleSendCode()}
+                    >
+                      {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+                      {portal.user.phoneConfirmed ? "Vincular teléfono verificado" : "Enviar código SMS"}
+                    </Button>
+                  ) : (
+                    <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+                      <label className="text-sm font-semibold">
+                        Código SMS
+                        <input
+                          required
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          value={otp}
+                          onChange={(event) => setOtp(event.currentTarget.value)}
+                          className="mt-1 w-full rounded-lg border border-ink/20 bg-canvas px-3 py-2 font-normal sm:w-48"
+                        />
+                      </label>
+                      <Button
+                        type="button"
+                        disabled={busy || !acceptedTerms || !otp.trim() || !name.trim()}
+                        onClick={() => void handleVerifyAndLink()}
+                      >
+                        {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+                        Verificar y vincular
+                      </Button>
+                    </div>
+                  )}
+
+                  <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-5">
                     <input
                       type="checkbox"
                       className="mt-1 size-4 accent-ink"
@@ -185,94 +416,34 @@ function CustomerPortalPage() {
                       disabled={busy}
                     />
                     <span>
-                      Acepto participar en el programa de fidelización de este negocio. La
-                      inscripción no activa por sí sola permisos para publicidad ni autoriza a otros
-                      restaurantes a ver mis compras. Más información en la página de{" "}
-                      <Link to="/privacidad" className="font-semibold underline underline-offset-2">
-                        privacidad
-                      </Link>
-                      .
+                      Acepto vincular mi ficha a la fidelización de <strong>{branchTitle}</strong>. Este
+                      permiso cubre solo este local; no activa mensajes promocionales ni acceso para otros
+                      restaurantes. Revisa la página de <Link to="/privacidad" className="underline">privacidad</Link>.
                     </span>
                   </label>
-                  <Button
-                    type="button"
-                    className="mt-4 w-full sm:w-auto"
-                    disabled={!acceptedTerms || busy}
-                    onClick={() => void handleJoinBusiness()}
-                  >
-                    {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-                    Confirmar inscripción
-                  </Button>
                 </div>
-              ) : null}
-
-              <div>
-                <h2 className="font-display text-xl font-bold">Tus restaurantes</h2>
-                {portal.memberships.length ? (
-                  <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {portal.memberships.map((membership) => (
-                      <li
-                        key={membership.membership_id}
-                        className="rounded-2xl border-2 border-ink/15 bg-canvas p-4"
-                      >
-                        <div className="flex items-start gap-3">
-                          <Building2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-                          <div className="min-w-0">
-                            <p className="break-words font-semibold">{membership.business_name}</p>
-                            <p className="mt-1 text-xs text-ink/60">
-                              Vinculado desde{" "}
-                              {new Date(membership.joined_at).toLocaleDateString("es-CL")}
-                            </p>
-                          </div>
-                          <ShieldCheck
-                            className="ml-auto size-4 shrink-0 text-ink/60"
-                            aria-label="Membresía activa"
-                          />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-2 rounded-2xl border-2 border-dashed border-ink/20 p-4 text-sm text-ink/65">
-                    Aún no tienes restaurantes vinculados. Abre el enlace o QR de un negocio
-                    participante para incorporarte a su programa.
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="mt-8 rounded-2xl border-2 border-ink/15 bg-canvas p-5">
-              <h2 className="font-display text-xl font-bold">Continúa con Google</h2>
-              <p className="mt-1 text-sm text-ink/65">
-                La sesión de cliente usa un espacio separado del acceso de administradores y
-                personal.
-              </p>
-              <Button
-                type="button"
-                className="mt-5 w-full"
-                disabled={busy}
-                onClick={() => void handleGoogleSignIn()}
-              >
-                {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-                {busy ? "Conectando…" : "Continuar con Google"}
-              </Button>
-            </div>
+              )}
+            </>
           )}
 
+          {notice ? (
+            <p role="status" className="mt-5 rounded-xl bg-lime/40 px-4 py-3 text-sm">
+              {notice}
+            </p>
+          ) : null}
           {error ? (
-            <p
-              role="alert"
-              className="mt-5 rounded-xl border-2 border-ink bg-coral/20 px-4 py-3 text-sm"
-            >
+            <p role="alert" className="mt-5 rounded-xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm">
               {error}
             </p>
           ) : null}
         </section>
 
-        <p className="mx-auto mt-6 max-w-xl text-center text-xs leading-5 text-ink/55">
-          La identidad de BJresto no unifica automáticamente fichas POS antiguas. Vincular
-          historiales heredados requiere un proceso de verificación adicional.
-        </p>
+        {branchSlug ? (
+          <p className="mx-auto mt-5 max-w-xl text-center text-xs leading-5 text-ink/55">
+            Estás consultando únicamente los datos de <strong>{branchTitle || branchSlug}</strong>. Cerrar
+            sesión aquí no cierra el acceso que puedas tener en otro local.
+          </p>
+        ) : null}
       </div>
     </main>
   );

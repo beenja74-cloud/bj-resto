@@ -204,6 +204,17 @@ export function ClienteClubRegistro({
           )}
         </div>
 
+        {isBdm ? (
+          <p className="mt-3 text-sm">
+            <a
+              href={`/cliente?sucursal=${encodeURIComponent(slug)}`}
+              className="font-semibold underline underline-offset-4"
+            >
+              Ya soy socio: entrar y ver mi Club con Google
+            </a>
+          </p>
+        ) : null}
+
         {registrationOpen && (
           <form
             id="club-registro-form"
