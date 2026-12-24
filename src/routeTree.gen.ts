@@ -17,6 +17,7 @@ import { Route as AgradecimientosRouteImport } from './routes/agradecimientos'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CajaRouteImport } from './routes/caja'
 import { Route as CartaQrRouteImport } from './routes/carta-qr'
+import { Route as ClienteRouteImport } from './routes/cliente'
 import { Route as CocinaRouteImport } from './routes/cocina'
 import { Route as CocinaTvRouteImport } from './routes/cocina-tv'
 import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
@@ -97,6 +98,11 @@ const CajaRoute = CajaRouteImport.update({
 const CartaQrRoute = CartaQrRouteImport.update({
   id: '/carta-qr',
   path: '/carta-qr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClienteRoute = ClienteRouteImport.update({
+  id: '/cliente',
+  path: '/cliente',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CocinaRoute = CocinaRouteImport.update({
@@ -316,6 +322,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/caja': typeof CajaRoute
   '/carta-qr': typeof CartaQrRoute
+  '/cliente': typeof ClienteRoute
   '/cocina': typeof CocinaRoute
   '/cocina-tv': typeof CocinaTvRoute
   '/como-funciona': typeof ComoFuncionaRoute
@@ -367,6 +374,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/caja': typeof CajaRoute
   '/carta-qr': typeof CartaQrRoute
+  '/cliente': typeof ClienteRoute
   '/cocina': typeof CocinaRoute
   '/cocina-tv': typeof CocinaTvRoute
   '/como-funciona': typeof ComoFuncionaRoute
@@ -419,6 +427,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/caja': typeof CajaRoute
   '/carta-qr': typeof CartaQrRoute
+  '/cliente': typeof ClienteRoute
   '/cocina': typeof CocinaRoute
   '/cocina-tv': typeof CocinaTvRoute
   '/como-funciona': typeof ComoFuncionaRoute
@@ -472,6 +481,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/caja'
     | '/carta-qr'
+    | '/cliente'
     | '/cocina'
     | '/cocina-tv'
     | '/como-funciona'
@@ -523,6 +533,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/caja'
     | '/carta-qr'
+    | '/cliente'
     | '/cocina'
     | '/cocina-tv'
     | '/como-funciona'
@@ -574,6 +585,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/caja'
     | '/carta-qr'
+    | '/cliente'
     | '/cocina'
     | '/cocina-tv'
     | '/como-funciona'
@@ -626,6 +638,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CajaRoute: typeof CajaRoute
   CartaQrRoute: typeof CartaQrRoute
+  ClienteRoute: typeof ClienteRoute
   CocinaRoute: typeof CocinaRoute
   CocinaTvRoute: typeof CocinaTvRoute
   ComoFuncionaRoute: typeof ComoFuncionaRoute
@@ -725,6 +738,13 @@ declare module '@tanstack/react-router' {
       path: '/carta-qr'
       fullPath: '/carta-qr'
       preLoaderRoute: typeof CartaQrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cliente': {
+      id: '/cliente'
+      path: '/cliente'
+      fullPath: '/cliente'
+      preLoaderRoute: typeof ClienteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cocina': {
@@ -1026,6 +1046,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CajaRoute: CajaRoute,
   CartaQrRoute: CartaQrRoute,
+  ClienteRoute: ClienteRoute,
   CocinaRoute: CocinaRoute,
   CocinaTvRoute: CocinaTvRoute,
   ComoFuncionaRoute: ComoFuncionaRoute,

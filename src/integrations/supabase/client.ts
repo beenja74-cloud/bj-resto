@@ -5,9 +5,9 @@ import { sucursalSlug } from "@/lib/sucursal";
 import { timedFetch } from "@/lib/signal-quality";
 
 // Publishable (anon) credentials — safe to ship in the client bundle.
-const SUPABASE_URL =
+export const SUPABASE_URL =
   import.meta.env["VITE_SUPABASE_URL"] ?? "https://nvbrgayfxauqbzwhynmb.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY =
+export const SUPABASE_PUBLISHABLE_KEY =
   import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
   "sb_publishable_x_g828KCHf_AIfKpyM9tWQ_gdtc6Ls7";
 
