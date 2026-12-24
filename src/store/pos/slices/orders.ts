@@ -13,6 +13,7 @@ import { failPos, getPosToken } from "@/lib/pos-session";
 import type { Order, Priority } from "@/lib/pos-data";
 import { buildServerOrderLineRpc } from "@/lib/server-order-line";
 
+import { emitPosEvent } from "../events";
 import type { OrdersSlice, PosGet, PosSet, PosSlice } from "../types";
 
 /**
@@ -234,6 +235,10 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
         o.tableId === tableId ? { ...o, lines: o.lines.filter((l) => l.id !== lineId) } : o,
       ),
     }));
+    await emitPosEvent({
+      type: "pedidos.linea_anulada",
+      payload: { tableId, lineId, reason: motivo },
+    });
   },
 
   updateLine: async (tableId, lineId, patch) => {

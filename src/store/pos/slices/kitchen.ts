@@ -16,11 +16,12 @@ import {
   type Priority,
   type Station,
 } from "@/lib/pos-data";
-import { resolvePosScope } from "@/lib/tenant/pos-scope";
+import { resolvePosScope, type PosScope } from "@/lib/tenant/pos-scope";
 
 import { fail, softUpdate } from "../helpers";
-import { buildConsumptionPlan, groupByStation, nextStock } from "../logic";
-import type { KitchenSlice, PosGet, PosSet, PosSlice } from "../types";
+import { emitPosEvent } from "../events";
+import { groupByStation } from "../logic";
+import type { KitchenSlice, PosSlice } from "../types";
 
 function missingKitchenColumns(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false;
@@ -32,66 +33,27 @@ function missingKitchenColumns(error: { code?: string; message?: string } | null
 }
 
 /**
- * Descuenta del inventario los insumos de una comanda entregada.
- *
- * Cada descuento queda en `inventory_movements`; el índice único por comanda
- * evita descontar dos veces si se vuelve a marcar como entregada.
+ * Avisa que una comanda quedó entregada. Inventario (consumidor en
+ * `src/store/pos/consumers/inventory.ts`) descuenta los insumos; cocina ya
+ * no conoce recetas ni stock. Se espera al bus para conservar el orden de
+ * efectos que tenía el descuento directo.
  */
-async function consumeTicket(set: PosSet, get: PosGet, ticket: KitchenTicket): Promise<void> {
-  const scope = await resolvePosScope();
-  const { recipes, inventory, menu, actor } = get();
-  const plan = buildConsumptionPlan(ticket.lines, { recipes, inventory, menu });
-  if (plan.length === 0) return;
-
-  for (const { inventoryItemId, qty, detail } of plan) {
-    const item = get().inventory.find((i) => i.id === inventoryItemId);
-    if (!item) continue;
-    const stockAfter = nextStock(item.stock, qty);
-
-    // El movimiento se registra primero: si ya existía (comanda repetida) el
-    // índice único falla y no se vuelve a tocar el stock.
-    const ins = await supabase.from("inventory_movements").insert({
-      tenant_id: scope.tenantId,
-      sucursal_id: scope.sucursalId,
-      inventory_item_id: inventoryItemId,
-      delta: -qty,
-      stock_after: stockAfter,
-      reason: "consumo",
-      ticket_id: ticket.id,
-      table_code: ticket.tableCode,
-      detail,
-      actor_name: actor?.name ?? null,
-    });
-    if (ins.error) continue;
-
-    const upd = await supabase
-      .from("inventory_items")
-      .update({ stock: stockAfter })
-      .eq("id", inventoryItemId)
-      .eq("tenant_id", scope.tenantId)
-      .eq("sucursal_id", scope.sucursalId);
-    if (upd.error) continue;
-
-    set({
-      inventory: get().inventory.map((i) =>
-        i.id === inventoryItemId ? { ...i, stock: stockAfter } : i,
-      ),
-      movements: [
-        {
-          id: `local-${ticket.id}-${inventoryItemId}`,
-          inventoryItemId,
-          delta: -qty,
-          stockAfter,
-          reason: "consumo",
-          tableCode: ticket.tableCode,
-          detail,
-          actorName: actor?.name ?? null,
-          createdAt: new Date().toISOString(),
-        },
-        ...get().movements,
-      ].slice(0, 80),
-    });
-  }
+async function announceDelivered(scope: PosScope, ticket: KitchenTicket): Promise<void> {
+  await emitPosEvent(
+    {
+      type: "cocina.comanda_entregada",
+      payload: {
+        ticketId: ticket.id,
+        tableCode: ticket.tableCode,
+        lines: ticket.lines.map((l) => ({
+          name: l.name,
+          qty: Number(l.qty) || 0,
+          itemId: l.itemId ?? null,
+        })),
+      },
+    },
+    { scope },
+  );
 }
 
 /** Cocina: envío de comandas, estados y alertas. */
@@ -192,8 +154,18 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
     };
 
     // Sin internet: no se intenta la red, la comanda queda en cola.
+    const announceSent = (queuedOffline: boolean) =>
+      emitPosEvent(
+        {
+          type: "pedidos.enviado_a_cocina",
+          payload: { tableId, orderId: order.id ?? null, lineIds: ids, queuedOffline },
+        },
+        { scope },
+      );
+
     if (isOffline()) {
       await queueLocally();
+      await announceSent(true);
       return pending.length;
     }
 
@@ -240,9 +212,11 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
       if (!isNetworkFailure(e)) throw e;
       reportNetwork(false);
       await queueLocally();
+      await announceSent(true);
       return pending.length;
     }
     await get().load();
+    await announceSent(false);
     return pending.length;
   },
 
@@ -298,7 +272,7 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
       scope,
     );
 
-    if (todos) await consumeTicket(set, get, { ...ticket, lines });
+    if (todos) await announceDelivered(scope, { ...ticket, lines });
   },
 
   setTicketStatus: async (ticketId, status) => {
@@ -345,7 +319,7 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
     );
 
     // Al entregar se descuentan los insumos: así el stock queda justificado.
-    if (entregado && ticket) await consumeTicket(set, get, ticket);
+    if (entregado && ticket) await announceDelivered(scope, ticket);
   },
 
   /** Alerta de una comanda completa (cocina o garzón). */
