@@ -13,11 +13,12 @@ async function rpc(name: string, args: Record<string, unknown>) {
   if (error)
     throw new Error(
       error.code === "PGRST202"
-        ? "Falta habilitar agenda y reservas en la base externa del local."
+        ? "Falta habilitar la actualización de agenda y flyers en la base del local."
         : "No se pudo completar la acción. Revisa tus permisos y conexión.",
     );
   return data as unknown;
 }
+
 export async function listLocalManagement(slug: string) {
   const data = await rpc("local_agenda_admin", { p_slug: localSlugSchema.parse(slug) });
   return z
@@ -40,7 +41,7 @@ export async function listLocalManagement(slug: string) {
     .parse(data) as { eventos: AgendaEvent[]; reservas: ReservationRow[] };
 }
 export async function saveLocalEvent(slug: string, input: AgendaInput) {
-  return rpc("local_evento_guardar", {
+  return rpc("local_evento_guardar_flyer", {
     p_slug: localSlugSchema.parse(slug),
     p_evento: agendaEventSchema.parse(input),
   });

@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { getLocalAgenda, requestLocalReservation } from "@/lib/local-agenda.functions";
+import { localFlyerPublicUrl } from "@/lib/local-flyers";
 import { agendaGroups, agendaTypeLabels, reservationSchema } from "@/lib/local-agenda";
 
 const button =
@@ -53,6 +54,15 @@ export function LocalAgenda({ slug, compact = false }: { slug: string; compact?:
                     key={event.id}
                     className="min-w-0 space-y-2 rounded-2xl border-2 border-ink bg-card p-4"
                   >
+                    {event.flyer_imagen && (
+                      <img
+                        src={localFlyerPublicUrl(event.flyer_imagen)}
+                        alt={`Flyer de ${event.titulo}`}
+                        loading="lazy"
+                        decoding="async"
+                        className="max-h-[32rem] w-full rounded-xl border border-ink/10 bg-canvas object-contain"
+                      />
+                    )}
                     <span className="inline-flex items-center gap-1 rounded-full bg-butter px-2 py-1 text-xs font-bold">
                       <Music2 className="size-3" />
                       {agendaTypeLabels[event.tipo]}

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   agendaEventSchema,
   agendaGroups,
+  flyerImagePathSchema,
   httpsLinkSchema,
   reservationSchema,
   type AgendaEvent,
@@ -15,6 +16,7 @@ const event: AgendaEvent = {
   inicio: "2099-01-01T20:00:00Z",
   fin: "2099-01-02T02:00:00Z",
   flyer: "https://example.com/flyer",
+  flyer_imagen: "",
   publicado: true,
 };
 const booking = {
@@ -46,6 +48,17 @@ describe("agenda y reservas del local", () => {
     ])
       expect(httpsLinkSchema.safeParse(flyer).success).toBe(false);
   });
+  it("acepta rutas de imágenes por sucursal y rechaza URL, traversal y formatos no permitidos", () => {
+    const path = "cafe-a/00000000-0000-4000-8000-000000000001.webp";
+    expect(flyerImagePathSchema.safeParse(path).success).toBe(true);
+    expect(agendaEventSchema.safeParse({ ...event, flyer_imagen: path }).success).toBe(true);
+    for (const image of [
+      "https://example.com/flyer.webp",
+      "../cafe-a/00000000-0000-4000-8000-000000000001.webp",
+      "cafe-a/00000000-0000-4000-8000-000000000001.svg",
+    ])
+      expect(flyerImagePathSchema.safeParse(image).success).toBe(false);
+  });
   it("agrupa y ordena comidas y eventos en el calendario del local", () => {
     const groups = agendaGroups([event, { ...event, id: "b", inicio: "2099-01-01T18:00:00Z" }]);
     expect(Object.keys(groups)).toHaveLength(1);
@@ -71,5 +84,18 @@ describe("agenda y reservas del local", () => {
     expect(sql).toContain("tenant_rls_can_access(v)");
     expect(sql).toContain("where id=p_id and sucursal_id=v and estado='pendiente'");
     expect(sql).toContain("revoke all on public.local_reservas from public,anon,authenticated");
+  });
+  it("migra flyers con bucket público de lectura y escritura limitada por agenda y sucursal", () => {
+    const sql = readFileSync(
+      "supabase/migrations/20261224040000_local_evento_flyer_storage.sql",
+      "utf8",
+    );
+    expect(sql).toContain("'landing-flyers'");
+    expect(sql).toContain("BUCKET_LANDING_FLYERS_CONFIGURACION_INESPERADA");
+    expect(sql).not.toContain("on conflict (id) do update");
+    expect(sql).toContain("public.local_agenda_admin_branch(v_slug)");
+    expect(sql).toContain("create policy landing_flyers_insert_authorized on storage.objects");
+    expect(sql).toContain("create policy landing_flyers_delete_authorized on storage.objects");
+    expect(sql).toContain("public.local_evento_guardar_flyer(text, jsonb) to authenticated");
   });
 });

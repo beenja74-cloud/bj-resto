@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import {
   AlertTriangle,
   Archive,
+  CalendarDays,
   ChevronDown,
   ClipboardList,
   CircleDollarSign,
@@ -1005,6 +1006,7 @@ function cumple(s: SaasSucursal, f: Filtro): boolean {
 
 type Pestana =
   | "locales"
+  | "flyers"
   | "demos"
   | "colaboraciones"
   | "portada"
@@ -1019,6 +1021,7 @@ type Pestana =
 
 const PESTANAS: { id: Pestana; texto: string; icono: typeof Store }[] = [
   { id: "locales", texto: "Restaurantes", icono: Store },
+  { id: "flyers", texto: "Flyers y eventos", icono: CalendarDays },
   { id: "demos", texto: "Solicitudes demo", icono: ClipboardList },
   { id: "colaboraciones", texto: "Colaboraciones y auditoría", icono: Globe2 },
   { id: "portada", texto: "Portada de la carta", icono: ImageIcon },
@@ -1118,6 +1121,79 @@ function EquipoYAccesos({
         </Suspense>
       </div>
     </div>
+  );
+}
+
+function FlyersAgendaPanel({
+  sucursales,
+  rol,
+}: {
+  sucursales: SaasSucursal[];
+  rol: RolPanel | null;
+}) {
+  const [sucursalId, setSucursalId] = useState("");
+  const [entrando, setEntrando] = useState(false);
+  const disponibles = sucursales.filter((s) => !s.archivada && !s.restaurante_archivado);
+  const sucursal = disponibles.find((s) => s.id === sucursalId) ?? disponibles[0];
+
+  if (rol !== "superadmin") {
+    return (
+      <div className={card}>Sólo DevTeam superadmin puede abrir la agenda desde este panel.</div>
+    );
+  }
+
+  if (!sucursal) {
+    return <div className={card}>No hay sucursales activas disponibles para gestionar flyers.</div>;
+  }
+
+  return (
+    <section className={`${card} relative space-y-4`} aria-labelledby="flyers-agenda-titulo">
+      <SyncOverlay active={entrando} text={`Abriendo agenda de ${sucursal.nombre}…`} />
+      <div>
+        <p className="flex items-center gap-2 font-display text-xl font-bold">
+          <CalendarDays className="size-5" aria-hidden />
+          <span id="flyers-agenda-titulo">Flyers y eventos de las landings</span>
+        </p>
+        <p className="mt-1 max-w-2xl text-sm text-ink/65">
+          Elige una sucursal para abrir su agenda operativa. Allí puedes cargar la imagen del flyer,
+          programar fechas, publicar u ocultar eventos sin duplicar su administración.
+        </p>
+      </div>
+      <label className="block max-w-xl text-sm font-semibold" htmlFor="devteam-flyer-sucursal">
+        Sucursal
+        <select
+          id="devteam-flyer-sucursal"
+          className={`${input} mt-1`}
+          value={sucursal.id}
+          onChange={(event) => setSucursalId(event.target.value)}
+          disabled={entrando}
+        >
+          {disponibles.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.restaurante} · {s.nombre}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        type="button"
+        className={btn}
+        disabled={entrando}
+        onClick={() => {
+          setEntrando(true);
+          irASucursal(
+            { slug: sucursal.slug, nombre: `${sucursal.restaurante} · ${sucursal.nombre}` },
+            "/admin?tab=agenda",
+          );
+        }}
+      >
+        {entrando ? "Abriendo agenda…" : "Gestionar flyers de esta sucursal"}
+      </button>
+      <p className="text-xs text-ink/55">
+        Las publicaciones visibles se consultan desde la landing de esa sucursal. No se envía
+        correo.
+      </p>
+    </section>
   );
 }
 
@@ -1359,6 +1435,7 @@ function SaasPanel() {
           />
         </Suspense>
       )}
+      {pestana === "flyers" && <FlyersAgendaPanel sucursales={filas} rol={rol} />}
 
       <Suspense fallback={<PanelFallback />}>
         {pestana === "demos" && <DemosPanel onChanged={() => void cargar(true)} />}

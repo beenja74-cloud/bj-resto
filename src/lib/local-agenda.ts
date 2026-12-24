@@ -19,6 +19,18 @@ export const httpsLinkSchema = z
       return false;
     }
   }, "Usa un enlace completo y seguro (https://).");
+export const flyerImagePathSchema = z
+  .string()
+  .trim()
+  .max(128)
+  .refine(
+    (value) =>
+      !value ||
+      /^[a-z0-9]+(?:-[a-z0-9]+)*\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/i.test(
+        value,
+      ),
+    "La imagen del flyer no tiene una ruta válida.",
+  );
 const timestamp = z.string().datetime({ offset: true });
 export const agendaEventSchema = z
   .object({
@@ -29,6 +41,7 @@ export const agendaEventSchema = z
     inicio: timestamp,
     fin: timestamp,
     flyer: httpsLinkSchema,
+    flyer_imagen: flyerImagePathSchema,
     publicado: z.boolean(),
   })
   .refine((v) => Date.parse(v.fin) > Date.parse(v.inicio), {

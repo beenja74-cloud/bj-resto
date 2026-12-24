@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Bell, Check } from "lucide-react";
 import { sucursalSlug } from "@/lib/sucursal";
 import { agendaEventSchema, agendaTypeLabels, type AgendaEvent } from "@/lib/local-agenda";
+import { deleteLocalFlyer, localFlyerPublicUrl, uploadLocalFlyer } from "@/lib/local-flyers";
 import {
   listLocalManagement,
   saveLocalEvent,
@@ -22,6 +23,9 @@ export function AgendaAdmin() {
   const client = useQueryClient();
   const [edit, setEdit] = useState<AgendaEvent | null>(null);
   const [error, setError] = useState("");
+  const [flyerImagen, setFlyerImagen] = useState("");
+  const [errorFlyer, setErrorFlyer] = useState("");
+  const [subiendoFlyer, setSubiendoFlyer] = useState(false);
   const query = useQuery({
     queryKey: ["admin", "local-agenda", slug],
     queryFn: () => listLocalManagement(slug),
@@ -49,9 +53,18 @@ export function AgendaAdmin() {
     ]);
   }
   const save = useMutation({
-    mutationFn: (input: Parameters<typeof saveLocalEvent>[1]) => saveLocalEvent(slug, input),
-    onSuccess: async () => {
+    mutationFn: ({
+      event,
+    }: {
+      event: Parameters<typeof saveLocalEvent>[1];
+      previousFlyer?: string;
+    }) => saveLocalEvent(slug, event),
+    onSuccess: async (_result, { event, previousFlyer }) => {
+      if (previousFlyer && previousFlyer !== event.flyer_imagen) {
+        await deleteLocalFlyer(previousFlyer).catch(() => undefined);
+      }
       setEdit(null);
+      setFlyerImagen("");
       await refresh();
     },
   });
@@ -161,6 +174,7 @@ export function AgendaAdmin() {
                 inicio: iso("inicio"),
                 fin: iso("fin"),
                 flyer: form.get("flyer"),
+                flyer_imagen: form.get("flyer_imagen"),
                 publicado: form.get("publicado") === "on",
               });
               if (!parsed.success) {
@@ -168,7 +182,10 @@ export function AgendaAdmin() {
                 return;
               }
               setError("");
-              save.mutate(parsed.data);
+              save.mutate({
+                event: parsed.data,
+                ...(edit ? { previousFlyer: edit.flyer_imagen } : {}),
+              });
             }}
           >
             <h3 className="font-bold">{edit ? "Editar publicación" : "Nueva publicación"}</h3>
@@ -239,6 +256,77 @@ export function AgendaAdmin() {
                 className={field}
               />
             </label>
+            <div className="space-y-2 rounded-xl border border-ink/15 bg-canvas/60 p-3">
+              <label className="block text-sm font-semibold">
+                Imagen del flyer (JPG, PNG o WebP · hasta 5 MB)
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className={`${field} file:mr-3 file:rounded-md file:border-0 file:bg-butter file:px-2 file:py-1`}
+                  disabled={subiendoFlyer || save.isPending}
+                  onChange={async (event) => {
+                    const fileInput = event.currentTarget;
+                    const file = fileInput.files?.[0];
+                    if (!file) return;
+                    const anterior = flyerImagen;
+                    setErrorFlyer("");
+                    setSubiendoFlyer(true);
+                    try {
+                      const path = await uploadLocalFlyer(slug, file);
+                      setFlyerImagen(path);
+                      if (anterior && anterior !== edit?.flyer_imagen) {
+                        await deleteLocalFlyer(anterior).catch(() => undefined);
+                      }
+                    } catch (uploadError) {
+                      setErrorFlyer(
+                        uploadError instanceof Error
+                          ? uploadError.message
+                          : "No se pudo cargar la imagen.",
+                      );
+                    } finally {
+                      setSubiendoFlyer(false);
+                      fileInput.value = "";
+                    }
+                  }}
+                />
+              </label>
+              <input type="hidden" name="flyer_imagen" value={flyerImagen} />
+              {subiendoFlyer && (
+                <p role="status" className="text-xs">
+                  Subiendo imagen…
+                </p>
+              )}
+              {errorFlyer && (
+                <p role="alert" className="text-xs text-coral">
+                  {errorFlyer}
+                </p>
+              )}
+              {flyerImagen && (
+                <figure className="space-y-2">
+                  <img
+                    src={localFlyerPublicUrl(flyerImagen)}
+                    alt={`Vista previa del flyer de ${edit?.titulo ?? "este evento"}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="max-h-80 w-full max-w-xs rounded-lg border border-ink/15 bg-card object-contain"
+                  />
+                  <button
+                    type="button"
+                    className={btn}
+                    disabled={save.isPending || subiendoFlyer}
+                    onClick={() => {
+                      const actual = flyerImagen;
+                      setFlyerImagen("");
+                      if (actual !== edit?.flyer_imagen) {
+                        void deleteLocalFlyer(actual).catch(() => undefined);
+                      }
+                    }}
+                  >
+                    Quitar imagen
+                  </button>
+                </figure>
+              )}
+            </div>
             <label className="flex gap-2 text-sm">
               <input name="publicado" type="checkbox" defaultChecked={edit?.publicado ?? false} />
               Publicar en la página y la carta del local
@@ -249,11 +337,29 @@ export function AgendaAdmin() {
               </p>
             )}
             <div className="flex gap-2">
-              <button className={`${btn} bg-ink text-canvas`} disabled={save.isPending}>
-                {save.isPending ? "Guardando…" : "Guardar publicación"}
+              <button
+                className={`${btn} bg-ink text-canvas`}
+                disabled={save.isPending || subiendoFlyer}
+              >
+                {save.isPending
+                  ? "Guardando…"
+                  : subiendoFlyer
+                    ? "Subiendo flyer…"
+                    : "Guardar publicación"}
               </button>
               {edit && (
-                <button type="button" className={btn} onClick={() => setEdit(null)}>
+                <button
+                  type="button"
+                  className={btn}
+                  onClick={() => {
+                    if (flyerImagen && flyerImagen !== edit.flyer_imagen) {
+                      void deleteLocalFlyer(flyerImagen).catch(() => undefined);
+                    }
+                    setFlyerImagen("");
+                    setErrorFlyer("");
+                    setEdit(null);
+                  }}
+                >
                   Cancelar edición
                 </button>
               )}
@@ -271,6 +377,15 @@ export function AgendaAdmin() {
                 key={event.id}
                 className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-ink p-3"
               >
+                {event.flyer_imagen && (
+                  <img
+                    src={localFlyerPublicUrl(event.flyer_imagen)}
+                    alt={`Flyer de ${event.titulo}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-14 shrink-0 rounded-lg border border-ink/15 object-cover"
+                  />
+                )}
                 <div className="min-w-0 flex-1">
                   <strong className="break-words">{event.titulo}</strong>
                   <p className="text-xs">
@@ -282,7 +397,9 @@ export function AgendaAdmin() {
                   className={btn}
                   onClick={() => {
                     setEdit(event);
+                    setFlyerImagen(event.flyer_imagen);
                     setError("");
+                    setErrorFlyer("");
                   }}
                 >
                   Editar
@@ -290,7 +407,7 @@ export function AgendaAdmin() {
                 <button
                   className={btn}
                   disabled={save.isPending}
-                  onClick={() => save.mutate({ ...event, publicado: !event.publicado })}
+                  onClick={() => save.mutate({ event: { ...event, publicado: !event.publicado } })}
                 >
                   {event.publicado ? "Ocultar" : "Publicar"}
                 </button>
