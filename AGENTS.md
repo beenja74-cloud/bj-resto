@@ -70,7 +70,7 @@
 | ----------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------- |
 | Plataforma SaaS / kernel            | 63 %   | Transporte durable del bus (outbox) y separación de dominios SaaS; E2E de roles en staging                              |
 | Garzonaje / salón                   | 80 %   | Paridad E2E del salón; comandos offline de mesas sólo con reconciliación definida                                       |
-| Pedidos                             | 45 %   | Consumidores de `pedidos.*` (p. ej. avisos/telemetría); escrituras vía `pedido-service`; precaución reforzada de dinero |
+| Pedidos                             | 50 %   | Vínculo dual probado; falta consumidor acordado, entrega durable y escrituras vía `pedido-service`                                                                       |
 | Cocina                              | 65 %   | Store propio de comandas (salir de `usePos`); aviso realtime entre equipos                                              |
 | Carta / catálogo                    | 65 %   | Aviso de agotado entre equipos (hoy sólo en el equipo que lo marca; requiere realtime/outbox)                           |
 | Inventario                          | 55 %   | RPC atómico `inventory_adjust_stock` con idempotencia (sólo staging); mover el descuento por comanda a ese RPC          |

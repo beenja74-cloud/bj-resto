@@ -12,6 +12,8 @@ vi.mock("@/lib/tenant/pos-scope", () => ({
 
 import { discardOp, getOfflineState, newLocalId, reportNetwork } from "@/lib/offline-queue";
 import type { Order } from "@/lib/pos-data";
+import { domainBus } from "@/platform/events/bus";
+import { mapOrders, mapTicket } from "@/store/pos/mappers";
 import { createOrdersSlice } from "@/store/pos/slices/orders";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -71,8 +73,16 @@ describe("línea recién agregada sin conexión", () => {
     const { line, clientKey } = await addAvocado(store);
     expect(line.id).toMatch(UUID);
     expect(clientKey).toBe(line.id);
+    const events: unknown[] = [];
+    const unsubscribe = domainBus.subscribe("pedidos.linea_anulada", (event) => {
+      events.push(event);
+    });
 
-    await store.slice.removeLine("mesa-q2", line.id, "Cliente cambió el pedido");
+    try {
+      await store.slice.removeLine("mesa-q2", line.id, "Cliente cambió el pedido");
+    } finally {
+      unsubscribe();
+    }
 
     const ops = getOfflineState().ops;
     expect(ops.map((o) => (o.payload as { fn?: string }).fn)).toEqual([
@@ -82,8 +92,60 @@ describe("línea recién agregada sin conexión", () => {
     const anulacion = (ops[1]!.payload as { args: Record<string, unknown> }).args;
     expect(anulacion["p_line_id"]).toBe(clientKey);
     expect(store.orders()[0]!.lines).toHaveLength(0);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      type: "pedidos.linea_anulada",
+      payload: {
+        tableId: "mesa-q2",
+        lineId: line.id,
+        clientKey,
+        queuedOffline: true,
+        reason: "Cliente cambió el pedido",
+      },
+    });
     expect(rpc).not.toHaveBeenCalled();
     expect(from).not.toHaveBeenCalled();
+  });
+
+  it("publica id servidor y clientKey distintos cuando el servidor reasigna el ID", async () => {
+    const store = makeStore();
+    const serverId = "33333333-3333-4333-8333-333333333333";
+    if (typeof navigator !== "undefined") {
+      Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    }
+    reportNetwork(true);
+    rpc.mockResolvedValueOnce({ data: { id: serverId }, error: null });
+    rpc.mockResolvedValueOnce({ data: null, error: null });
+    const events: unknown[] = [];
+    const unsubscribe = domainBus.subscribe("pedidos.linea_anulada", (event) => {
+      events.push(event);
+    });
+    let clientKey = "";
+
+    try {
+      await store.slice.addLine("mesa-q2", item as never, [], null);
+      const line = store.orders()[0]!.lines[0]!;
+      clientKey = line.clientKey ?? "";
+      expect(line.id).toBe(serverId);
+      expect(clientKey).toMatch(UUID);
+      expect(line.clientKey).not.toBe(line.id);
+
+      await store.slice.removeLine("mesa-q2", line.id, "Cliente cambió el pedido");
+    } finally {
+      unsubscribe();
+    }
+
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      type: "pedidos.linea_anulada",
+      payload: {
+        lineId: serverId,
+        clientKey,
+        queuedOffline: false,
+        reason: "Cliente cambió el pedido",
+      },
+    });
+    expect(rpc).toHaveBeenCalledTimes(2);
   });
 
   it("cambiar su prioridad se guarda en la cola, detrás del alta y con el mismo id", async () => {
@@ -113,6 +175,58 @@ describe("línea recién agregada sin conexión", () => {
       Object.defineProperty(crypto, "randomUUID", { value: original, configurable: true });
     }
     expect(newLocalId()).toMatch(UUID);
+  });
+});
+
+describe("mapeo de identidades de líneas", () => {
+  it("recupera id y client_key separados al volver a cargar el pedido", () => {
+    const serverId = "33333333-3333-4333-8333-333333333333";
+    const clientKey = "44444444-4444-4444-8444-444444444444";
+    const [order] = mapOrders(
+      [{ id: "order-1", table_id: "mesa-q2", ticket: "#1" }],
+      [
+        {
+          id: serverId,
+          client_key: clientKey,
+          order_id: "order-1",
+          item_id: "item-1",
+          name: "Avocado Chicken",
+          qty: 1,
+          unit_price: 8000,
+          modifiers: [],
+          sent: true,
+          priority: "normal",
+        },
+      ],
+    );
+
+    expect(order?.lines[0]).toMatchObject({ id: serverId, clientKey });
+  });
+
+  it("hidrata sin perder los dos IDs ya escritos en el JSON de cocina", () => {
+    const ticket = mapTicket(
+      {
+        id: "ticket-1",
+        table_code: "Q2",
+        station: "cocina",
+        status: "pendiente",
+        created_at: "2026-12-23T20:00:00.000Z",
+        lines: [
+          {
+            name: "Avocado Chicken",
+            qty: 1,
+            orderLineId: "33333333-3333-4333-8333-333333333333",
+            orderLineClientKey: "44444444-4444-4444-8444-444444444444",
+          },
+        ],
+      },
+      [],
+    );
+
+    expect(ticket.lines[0]).toMatchObject({
+      orderLineId: "33333333-3333-4333-8333-333333333333",
+      orderLineClientKey: "44444444-4444-4444-8444-444444444444",
+    });
   });
 });
 

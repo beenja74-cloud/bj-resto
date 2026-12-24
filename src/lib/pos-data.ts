@@ -134,6 +134,8 @@ export interface MenuCategory {
 
 export interface OrderLine {
   id: string;
+  /** Clave de creación del equipo; puede diferir del ID asignado por el servidor. */
+  clientKey?: string | null;
   itemId: string;
   name: string;
   qty: number;
@@ -177,9 +179,13 @@ export interface KitchenTicket {
   createdAt: string | null;
 
   lines: {
+    /** ID de order_lines conservado al enviar la línea a cocina. */
+    orderLineId?: string | null | undefined;
+    /** client_key de order_lines, útil si el ID local colisionó en el servidor. */
+    orderLineClientKey?: string | null | undefined;
     name: string;
     qty: number;
-    note?: string | undefined;
+    note?: string | null | undefined;
     priority?: Priority | undefined;
     seat?: number | null | undefined;
     imageUrl?: string | null | undefined;

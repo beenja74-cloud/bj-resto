@@ -50,6 +50,10 @@ export const pedidoLineaAnuladaSchema = z.object({
   payload: z.object({
     tableId: uuidish,
     lineId: uuidish,
+    /** Clave del cliente: puede ser distinta del ID servidor tras una colisión. */
+    clientKey: uuidish.optional(),
+    /** Ausente en productores antiguos; no debe interpretarse como confirmación. */
+    queuedOffline: z.boolean().optional(),
     reason: z.string().min(1).max(500),
   }),
 });

@@ -127,6 +127,27 @@ export function groupByStation(
   return byStation;
 }
 
+/** Serializa una línea de pedido sin perder la correlación entre id y client_key. */
+export function toKitchenTicketLine(
+  line: OrderLine,
+  imageUrl: string | null,
+  sentAt: string,
+): KitchenTicket["lines"][number] {
+  return {
+    orderLineId: line.id,
+    orderLineClientKey: line.clientKey || line.id,
+    name: line.name,
+    qty: line.qty,
+    note: line.modifiers.map((modifier) => modifier.name).join(", ") || null,
+    priority: line.priority ?? "normal",
+    seat: line.seat ?? null,
+    imageUrl,
+    itemId: line.itemId || null,
+    addedAt: line.createdAt ?? null,
+    sentAt,
+  };
+}
+
 /* ----------------------------------------------------------------- caja */
 
 export interface Charge {

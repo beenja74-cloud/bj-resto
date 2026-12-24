@@ -24,7 +24,7 @@ import { resolvePosScope, type PosScope } from "@/lib/tenant/pos-scope";
 
 import { fail } from "../helpers";
 import { emitPosEvent } from "../events";
-import { groupByStation } from "../logic";
+import { groupByStation, toKitchenTicketLine } from "../logic";
 import type { KitchenSlice, PosSlice } from "../types";
 
 /** Escrituras de cocina: siempre por el motor (scope de servidor forzado). */
@@ -81,19 +81,13 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
       status: "pendiente",
       priority: topPriority(lines.map((l) => l.priority)),
       batch_id: newLocalId(),
-      lines: lines.map((l) => ({
-        name: l.name,
-        qty: l.qty,
-        note: l.modifiers.map((m) => m.name).join(", ") || null,
-        priority: l.priority ?? "normal",
-        seat: l.seat ?? null,
-        imageUrl: state.menu.find((m) => m.id === l.itemId)?.imageUrl ?? null,
-        // Producto y tiempos: permiten descontar insumos al entregar y mostrar
-        // el detalle de cuándo se pidió cada cosa (papas antes, bebida después).
-        itemId: l.itemId || null,
-        addedAt: l.createdAt ?? null,
-        sentAt,
-      })),
+      lines: lines.map((line) =>
+        toKitchenTicketLine(
+          line,
+          state.menu.find((item) => item.id === line.itemId)?.imageUrl ?? null,
+          sentAt,
+        ),
+      ),
     }));
 
     const ids = pending.map((l) => l.id);
@@ -110,9 +104,9 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
         lines: r.lines.map((l) => ({
           name: l.name,
           qty: l.qty,
-          note: l.note,
-          priority: l.priority,
-          seat: l.seat,
+          note: l.note ?? null,
+          priority: l.priority ?? "normal",
+          seat: l.seat ?? null,
         })),
       });
     }

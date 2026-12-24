@@ -192,6 +192,7 @@ export function mapWaiterMetrics(r: DbRow): WaiterMetrics {
 function mapOrderLine(l: DbRow): OrderLine {
   return {
     id: str(l["id"]),
+    clientKey: strOrNull(l["client_key"]),
     itemId: str(l["item_id"]),
     name: str(l["name"]),
     qty: num(l["qty"]),

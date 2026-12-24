@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import type { OrderLine } from "@/lib/pos-data";
+
 import {
   buildConsumptionPlan,
   groupByStation,
@@ -7,6 +9,7 @@ import {
   nextStock,
   normalizeCharges,
   planAutoBalance,
+  toKitchenTicketLine,
   ticketPriorityOf,
 } from "./logic";
 
@@ -128,6 +131,48 @@ describe("groupByStation", () => {
     ]);
     expect(grouped["cocina"]).toHaveLength(2);
     expect(grouped["barra"]).toHaveLength(1);
+  });
+});
+
+describe("toKitchenTicketLine", () => {
+  const sourceLine = (clientKey?: string): OrderLine => ({
+    id: "server-line-id",
+    ...(clientKey ? { clientKey } : {}),
+    itemId: "item-1",
+    name: "Avocado Chicken",
+    qty: 2,
+    unitPrice: 8000,
+    modifiers: [],
+    sent: false,
+    createdAt: "2026-12-23T20:00:00.000Z",
+    sentAt: null,
+    priority: "normal",
+    seat: 3,
+  });
+
+  it("conserva las dos identidades y el contenido operativo de la línea", () => {
+    const line = toKitchenTicketLine(
+      sourceLine("client-key-id"),
+      "https://example.test/item.webp",
+      "2026-12-23T20:01:00.000Z",
+    );
+
+    expect(line).toMatchObject({
+      orderLineId: "server-line-id",
+      orderLineClientKey: "client-key-id",
+      name: "Avocado Chicken",
+      qty: 2,
+      itemId: "item-1",
+      seat: 3,
+      imageUrl: "https://example.test/item.webp",
+      addedAt: "2026-12-23T20:00:00.000Z",
+      sentAt: "2026-12-23T20:01:00.000Z",
+    });
+  });
+
+  it("usa el id de línea como clientKey en registros legacy sin clave", () => {
+    const line = toKitchenTicketLine(sourceLine(), null, "2026-12-23T20:01:00.000Z");
+    expect(line.orderLineClientKey).toBe(line.orderLineId);
   });
 });
 
