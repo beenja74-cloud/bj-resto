@@ -321,14 +321,15 @@ function escapeHtml(v: string): string {
 
 /* -------------------------------------------------------- ruteo */
 
-export function pickProfile(profiles: PrinterProfile[], doc: DocKind): PrinterProfile | null {
+export function pickProfile(
+  profiles: PrinterProfile[],
+  doc: DocKind,
+  allowFallback = true,
+): PrinterProfile | null {
   const active = profiles.filter((p) => p.active);
-  return (
-    active.find((p) => p.roles.includes(doc)) ??
-    active.find((p) => p.transport === "navegador") ??
-    active[0] ??
-    null
-  );
+  const matching = active.find((p) => p.roles.includes(doc));
+  if (matching || !allowFallback) return matching ?? null;
+  return active.find((p) => p.transport === "navegador") ?? active[0] ?? null;
 }
 
 export interface PrintResult {
@@ -360,6 +361,7 @@ export async function printReceiptVia(
 export async function printTextDocVia(
   profile: PrinterProfile | null,
   doc: TextDoc,
+  fallbackToBrowser = true,
 ): Promise<PrintResult> {
   if (!profile || profile.transport === "navegador") {
     printHtml(textDocToHtml(doc));
@@ -370,7 +372,7 @@ export async function printTextDocVia(
     for (let i = 0; i < Math.max(1, profile.copies); i += 1) await sendRaw(profile, bytes);
     return { ok: true, profile };
   } catch (e) {
-    printHtml(textDocToHtml(doc));
+    if (fallbackToBrowser) printHtml(textDocToHtml(doc));
     return { ok: false, profile, detail: e instanceof Error ? e.message : "Error de impresión" };
   }
 }

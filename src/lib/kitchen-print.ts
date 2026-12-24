@@ -66,12 +66,11 @@ export function kitchenDoc(batch: KitchenPrintBatch): TextDoc {
 export async function printKitchenBatch(batch: KitchenPrintBatch): Promise<void> {
   try {
     const doc: DocKind = batch.station === "barra" ? "comanda_barra" : "comanda_cocina";
-    const profiles = cachedPrinters().filter((p) => p.active && p.roles.includes(doc));
-    const profile = pickProfile(profiles.length > 0 ? profiles : cachedPrinters(), doc);
+    const profile = pickProfile(cachedPrinters(), doc, false);
     // Sin impresora configurada para comandas no abrimos el diálogo del
     // navegador: interrumpiría la toma de pedido en la tablet.
     if (!profile || profile.transport === "navegador") return;
-    await printTextDocVia(profile, kitchenDoc(batch));
+    await printTextDocVia(profile, kitchenDoc(batch), false);
   } catch {
     /* la comanda ya quedó registrada; el papel se reintenta a mano */
   }
