@@ -187,7 +187,7 @@ function MesasPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sectionFilter, setSectionFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | RestaurantTable["status"]>("all");
-  // Mesas marcadas con el checkbox para revisar su consumo con foto.
+  // Mesas marcadas con el checkbox para preparar un cobro agrupado.
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
   const toggleChecked = (id: string) =>
     setCheckedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -236,11 +236,19 @@ function MesasPage() {
   // Cualquier sesión operativa autenticada puede crear mesas en su sucursal.
   // El backend conserva la autoridad final y el aislamiento por sucursal.
   const isAdmin = can(session, "mesas_crear") || esEquipoDev;
-  const selected = tables.find((t) => t.id === selectedId) ?? tables[0];
+  // No elegir T1 implícitamente: la mesa activa la determina el toque sobre
+  // una tarjeta y el cobro agrupado lo determina el checkbox de cada mesa.
+  const selected = tables.find((t) => t.id === selectedId) ?? null;
   const { cashOpen } = useCashGate();
   const canOperate = canOperateTable(session, selected);
   const order = orders.find((o) => o.tableId === selected?.id);
   const total = orderTotal(order);
+  const checkedTables = tables.filter((table) => checkedIds.includes(table.id));
+  const checkedTotal = checkedTables.reduce(
+    (sum, table) => sum + orderTotal(orders.find((o) => o.tableId === table.id)),
+    0,
+  );
+  const billingTotal = checkedTables.length > 0 ? checkedTotal : total;
   // Una mesa cuyo sector ya no existe se muestra igual, en "Sin sector".
   const validSectionIds = new Set(sections.map((s) => s.id));
   const effectiveSectionId = (t: (typeof tables)[number]) =>
@@ -342,22 +350,27 @@ function MesasPage() {
             </span>
             {loading && <span className="text-ink/50">Sincronizando…</span>}
             {isAdmin && (
-              <BusyButton
-                busyLabel="Repartiendo…"
-                onClick={async () => {
-                  try {
-                    const n = await autoBalance();
-                    toast.success(
-                      n === 0 ? "Todas las mesas ya tienen garzón" : `${n} mesa(s) repartidas`,
-                    );
-                  } catch (e) {
-                    toast.error(e instanceof Error ? e.message : "No se pudo repartir");
-                  }
-                }}
-                className="ml-auto rounded-lg border-2 border-ink bg-lime px-3 py-1.5 text-[11px] font-bold text-lime-foreground"
-              >
-                Repartir mesas
-              </BusyButton>
+              <div className="ml-auto flex items-center gap-1 rounded-lg border-2 border-ink bg-card p-1">
+                <span className="px-1 text-[9px] font-bold uppercase tracking-[0.12em] text-ink/45">
+                  Equipo
+                </span>
+                <BusyButton
+                  busyLabel="…"
+                  onClick={async () => {
+                    try {
+                      const n = await autoBalance();
+                      toast.success(
+                        n === 0 ? "Todas las mesas ya tienen garzón" : `${n} mesa(s) repartidas`,
+                      );
+                    } catch (e) {
+                      toast.error(e instanceof Error ? e.message : "No se pudo repartir");
+                    }
+                  }}
+                  className="rounded-md border border-ink bg-lime px-1.5 py-1 text-[9px] font-bold text-lime-foreground"
+                >
+                  Repartir
+                </BusyButton>
+              </div>
             )}
           </div>
 
@@ -601,8 +614,8 @@ function MesasPage() {
                         <span
                           role="checkbox"
                           aria-checked={checkedIds.includes(table.id)}
-                          aria-label={`Ver detalle de ${table.code}`}
-                          title="Marcar para ver el detalle con fotos"
+                          aria-label={`Seleccionar mesa ${table.code} para cobrar`}
+                          title="Seleccionar esta mesa para cobrar junto a otras"
                           tabIndex={0}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -915,21 +928,43 @@ function MesasPage() {
           <div className="sticky top-0 z-20 border-b-2 border-ink bg-card px-4 py-3">
             <div className="pop flex items-center justify-between rounded-lg border-2 border-ink bg-ink p-2 text-canvas">
               <span className="text-xs font-semibold">Total</span>
-              <span className="font-display text-lg font-bold">{formatCLP(total)}</span>
+              <span className="font-display text-lg font-bold">{formatCLP(billingTotal)}</span>
             </div>
             <div className="mt-2 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-display text-xs font-semibold">Mesa {selected?.code ?? "—"}</p>
+                <p className="font-display text-xs font-semibold">
+                  {checkedTables.length > 1
+                    ? `${checkedTables.length} mesas seleccionadas`
+                    : `Mesa ${selected?.code ?? "—"}`}
+                </p>
                 <p className="truncate text-[10px] text-ink/50">
-                  {selected
-                    ? `${statusLabel[selected.status]} · ${selected.seats} personas`
-                    : "Sin selección"}
+                  {checkedTables.length > 0
+                    ? checkedTables.map((table) => table.code).join(" · ")
+                    : selected
+                      ? `${statusLabel[selected.status]} · ${selected.seats} personas`
+                      : "Sin selección"}
                 </p>
               </div>
               <span className="shrink-0 rounded-md border-2 border-ink bg-butter/40 px-1.5 py-0.5 text-[10px] font-semibold">
-                Ticket {order?.ticket ?? "—"}
+                {checkedTables.length > 1 ? "Cobro agrupado" : `Ticket ${order?.ticket ?? "—"}`}
               </span>
             </div>
+            {checkedTables.length > 0 && (
+              <div
+                className="mt-2 flex flex-wrap gap-1"
+                aria-label="Mesas seleccionadas para cobrar"
+              >
+                {checkedTables.map((table) => (
+                  <span
+                    key={table.id}
+                    className="rounded-md border border-ink bg-lime/35 px-1.5 py-0.5 text-[9px] font-bold"
+                  >
+                    {table.code} ·{" "}
+                    {formatCLP(orderTotal(orders.find((o) => o.tableId === table.id)))}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           {selected && (
@@ -1037,7 +1072,28 @@ function MesasPage() {
           )}
 
           <div className="space-y-2 px-4 py-3">
-            {order && order.lines.length > 0 ? (
+            {checkedTables.length > 0 ? (
+              checkedTables.map((table) => {
+                const tableOrder = orders.find((item) => item.tableId === table.id);
+                return (
+                  <div key={table.id} className="rounded-lg border-2 border-ink bg-canvas p-2">
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold">Mesa {table.code}</p>
+                      <p className="font-display text-xs font-semibold">
+                        {formatCLP(orderTotal(tableOrder))}
+                      </p>
+                    </div>
+                    {tableOrder?.lines.length ? (
+                      <p className="truncate text-[10px] text-ink/60">
+                        {tableOrder.lines.map((line) => `${line.qty}× ${line.name}`).join(" · ")}
+                      </p>
+                    ) : (
+                      <p className="text-[10px] text-ink/50">Sin consumo</p>
+                    )}
+                  </div>
+                );
+              })
+            ) : order && order.lines.length > 0 ? (
               order.lines.map((line) => (
                 <div
                   key={line.id}
@@ -1061,7 +1117,7 @@ function MesasPage() {
               ))
             ) : (
               <p className="rounded-lg border-2 border-dashed border-ink/40 p-3 text-center text-xs text-ink/50">
-                Mesa sin consumo. Abre la mesa para tomar el pedido.
+                Selecciona una mesa para revisar su cuenta.
               </p>
             )}
           </div>
@@ -1082,16 +1138,29 @@ function MesasPage() {
             <div className="mt-3 space-y-2">
               <BusyButton
                 busyLabel="Preparando cuenta…"
-                disabled={total === 0 || !selected || !canOperate}
+                disabled={
+                  billingTotal === 0 ||
+                  (!selected && checkedTables.length === 0) ||
+                  (checkedTables.length === 0 && !canOperate)
+                }
                 onClick={async () => {
-                  if (!selected || !canOperate) return;
-                  const id = selected.id;
-                  await markToPay(id);
-                  await navigate({ to: "/caja", search: { mesa: id } });
+                  const tablesToPrepare =
+                    checkedTables.length > 0 ? checkedTables : selected ? [selected] : [];
+                  const firstTable = tablesToPrepare[0];
+                  if (!firstTable) return;
+                  const blocked = tablesToPrepare.find((table) => !canOperateTable(session, table));
+                  if (blocked) {
+                    toast.error(tableBlockedMessage(waiterName(blocked.waiterId)));
+                    return;
+                  }
+                  for (const table of tablesToPrepare) await markToPay(table.id);
+                  await navigate({ to: "/caja", search: { mesa: firstTable.id } });
                 }}
                 className="pop w-full rounded-xl border-2 border-ink bg-coral py-3 text-sm font-semibold text-coral-foreground disabled:opacity-40"
               >
-                Cobrar cuenta
+                {checkedTables.length > 1
+                  ? `Preparar ${checkedTables.length} cuentas`
+                  : "Cobrar cuenta"}
               </BusyButton>
               {/* Mesa huérfana: quedó abierta y ya no se puede cobrar (por
                   ejemplo, la caja se cerró antes). Sólo admin, con motivo. */}
