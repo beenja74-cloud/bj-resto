@@ -133,12 +133,13 @@ export function toKitchenTicketLine(
   imageUrl: string | null,
   sentAt: string,
 ): KitchenTicket["lines"][number] {
+  const modifiers = line.modifiers.map((modifier) => modifier.name).join(", ");
   return {
     orderLineId: line.id,
     orderLineClientKey: line.clientKey || line.id,
     name: line.name,
     qty: line.qty,
-    note: line.modifiers.map((modifier) => modifier.name).join(", ") || null,
+    note: [modifiers, line.note?.trim()].filter(Boolean).join(" · ") || null,
     priority: line.priority ?? "normal",
     seat: line.seat ?? null,
     imageUrl,

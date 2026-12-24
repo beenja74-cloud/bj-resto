@@ -198,6 +198,7 @@ function mapOrderLine(l: DbRow): OrderLine {
     qty: num(l["qty"]),
     unitPrice: num(l["unit_price"]),
     modifiers: list<ModifierOption>(l["modifiers"]),
+    note: strOrNull(l["note"]),
     sent: Boolean(l["sent"]),
     createdAt: strOrNull(l["created_at"]),
     sentAt: strOrNull(l["sent_at"]),

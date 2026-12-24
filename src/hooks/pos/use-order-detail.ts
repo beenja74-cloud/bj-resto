@@ -115,6 +115,10 @@ export function useOrderDetail({
     changeQty: (lineId: string, delta: number) => changeQtyStore(tableId, lineId, delta),
     setLineSeat: (lineId: string, seat: number | null) =>
       void updateLineStore(tableId, lineId, { seat }),
+    setLineNote: async (lineId: string, note: string) => {
+      await updateLineStore(tableId, lineId, { note });
+      toast.success("Nota del producto guardada");
+    },
     /** Quitar/anular una línea siempre pide motivo: queda en el registro. */
     async removeLine(line: OrderLine) {
       if (

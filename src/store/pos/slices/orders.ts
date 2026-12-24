@@ -286,12 +286,16 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
     }
     const modifiers = patch.modifiers ?? line.modifiers;
     const seat = patch.seat !== undefined ? patch.seat : (line.seat ?? null);
+    const note =
+      patch.note !== undefined ? patch.note?.trim().slice(0, 500) || null : (line.note ?? null);
     set((s) => ({
       orders: s.orders.map((o) =>
         o.id === order.id
           ? {
               ...o,
-              lines: o.lines.map((l) => (l.id === lineId ? { ...l, qty, modifiers, seat } : l)),
+              lines: o.lines.map((l) =>
+                l.id === lineId ? { ...l, qty, modifiers, seat, note } : l,
+              ),
             }
           : o,
       ),
@@ -302,9 +306,9 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
       kind: "update",
       payload: {
         table: "order_lines",
-        patch: { qty, modifiers, seat },
+        patch: { qty, modifiers, seat, note },
         ids: [lineId],
-        optional: ["seat"],
+        optional: ["seat", "note"],
         label: "Línea corregida",
       },
     });

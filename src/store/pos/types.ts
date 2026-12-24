@@ -129,7 +129,12 @@ export interface OrdersSlice {
   updateLine: (
     tableId: string,
     lineId: string,
-    patch: { qty?: number; modifiers?: ModifierOption[]; seat?: number | null },
+    patch: {
+      qty?: number;
+      modifiers?: ModifierOption[];
+      seat?: number | null;
+      note?: string | null;
+    },
   ) => Promise<void>;
   setLinePriority: (tableId: string, lineId: string, priority: Priority) => Promise<void>;
 }

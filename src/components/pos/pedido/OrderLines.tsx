@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { Pencil } from "lucide-react";
 import { BusyButton } from "@/components/pos/Loaders";
 import type { OrderDetail } from "@/hooks/pos/use-order-detail";
 import {
@@ -28,10 +29,22 @@ interface Props {
   detail: OrderDetail;
   onPriority: (lineId: string, priority: OrderLine["priority"]) => void;
   onEdit: (line: OrderLine) => void;
+  onNote: (lineId: string, note: string) => Promise<void>;
 }
 
 /** Listado de la comanda por rondas, con tiempos y estado en cocina. */
-export function OrderLines({ lines, seatNumbers, isAdmin, detail, onPriority, onEdit }: Props) {
+export function OrderLines({
+  lines,
+  seatNumbers,
+  isAdmin,
+  detail,
+  onPriority,
+  onEdit,
+  onNote,
+}: Props) {
+  const [noteLine, setNoteLine] = useState<OrderLine | null>(null);
+  const [noteText, setNoteText] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
   const rounds = useMemo(
     () => groupRounds(lines, (l) => ({ sentAt: l.sentAt, addedAt: l.createdAt })),
     [lines],
@@ -84,6 +97,11 @@ export function OrderLines({ lines, seatNumbers, isAdmin, detail, onPriority, on
                       <p className="break-words text-[11px] text-ink/60">
                         {line.modifiers.map((m) => `+${m.name}`).join(", ") || "Sin modificadores"}
                       </p>
+                      {line.note && (
+                        <p className="mt-1 break-words text-[11px] font-semibold text-ink/75">
+                          Nota: {line.note}
+                        </p>
+                      )}
                     </div>
                   </div>
                   <p className="font-display text-sm font-semibold">{formatCLP(lineTotal(line))}</p>
@@ -181,6 +199,18 @@ export function OrderLines({ lines, seatNumbers, isAdmin, detail, onPriority, on
                   ))}
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNoteLine(line);
+                      setNoteText(line.note ?? "");
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-butter px-2 py-0.5 text-[11px] font-semibold"
+                    aria-label={`Editar nota de ${line.name}`}
+                  >
+                    <Pencil size={12} aria-hidden="true" />
+                    {line.note ? "Editar nota" : "Nota"}
+                  </button>
                   {!line.sent && (
                     <button
                       onClick={() => onEdit(line)}
@@ -209,6 +239,75 @@ export function OrderLines({ lines, seatNumbers, isAdmin, detail, onPriority, on
           })}
         </div>
       ))}
+      {noteLine && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="line-note-title"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !savingNote) setNoteLine(null);
+          }}
+        >
+          <div className="w-full max-w-md rounded-2xl border-2 border-ink bg-card p-4 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p id="line-note-title" className="font-display text-lg font-semibold">
+                  Nota para {noteLine.name}
+                </p>
+                <p className="text-xs text-ink/60">La verá cocina junto a este producto.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNoteLine(null)}
+                disabled={savingNote}
+                className="rounded-lg border-2 border-ink bg-canvas px-2 py-0.5 text-lg font-bold disabled:opacity-40"
+                aria-label="Cerrar nota"
+              >
+                ×
+              </button>
+            </div>
+            <textarea
+              autoFocus
+              value={noteText}
+              maxLength={500}
+              onChange={(event) => setNoteText(event.target.value)}
+              placeholder="Ej.: sin cebolla, bien caliente, alergia…"
+              className="mt-4 min-h-28 w-full resize-y rounded-xl border-2 border-ink bg-canvas p-3 text-sm outline-none focus:ring-2 focus:ring-ink/30"
+              aria-label={`Nota para ${noteLine.name}`}
+            />
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <span className="text-[11px] text-ink/50">{noteText.length}/500</span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNoteText("")}
+                  disabled={savingNote || !noteText}
+                  className="rounded-lg border-2 border-ink bg-canvas px-3 py-2 text-xs font-semibold disabled:opacity-40"
+                >
+                  Limpiar
+                </button>
+                <button
+                  type="button"
+                  disabled={savingNote}
+                  onClick={async () => {
+                    setSavingNote(true);
+                    try {
+                      await onNote(noteLine.id, noteText);
+                      setNoteLine(null);
+                    } finally {
+                      setSavingNote(false);
+                    }
+                  }}
+                  className="rounded-lg border-2 border-ink bg-ink px-4 py-2 text-xs font-semibold text-canvas disabled:opacity-40"
+                >
+                  {savingNote ? "Guardando…" : "Guardar nota"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

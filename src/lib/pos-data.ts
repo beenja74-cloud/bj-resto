@@ -141,6 +141,8 @@ export interface OrderLine {
   qty: number;
   unitPrice: number;
   modifiers: ModifierOption[];
+  /** Instrucción libre para esta línea; cocina la recibe junto al producto. */
+  note?: string | null;
   sent: boolean;
   createdAt: string | null;
   sentAt: string | null;

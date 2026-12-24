@@ -569,21 +569,32 @@ export function CheckoutPanel({ checkout: c, openSession, open, onClose }: Props
             </>
           )}
           {c.efectivo > 0 && (
-            <div className="flex items-end gap-2 border-t-2 border-ink/20 pt-2">
-              <Field label="Efectivo recibido">
-                <input
-                  type="number"
-                  min={0}
-                  value={c.received || ""}
-                  onChange={(e) => c.setReceived(Number(e.target.value))}
-                  className={`${inputCls} w-28`}
-                />
-              </Field>
-              <div className="ml-auto text-right">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">
-                  Vuelto
+            <div className="space-y-3 rounded-xl border-2 border-ink bg-butter/40 p-3">
+              <div>
+                <p className="text-sm font-semibold">Calculadora de vuelto</p>
+                <p className="text-[11px] text-ink/60">
+                  Indica cuánto entrega el cliente. El medio efectivo ya suma{" "}
+                  {formatCLP(c.efectivo)}.
                 </p>
-                <p className="font-display text-lg font-bold">{formatCLP(c.vuelto)}</p>
+              </div>
+              <div className="grid grid-cols-[1fr_auto] items-end gap-3">
+                <Field label="Cliente entrega">
+                  <input
+                    type="number"
+                    min={0}
+                    value={c.received || ""}
+                    onChange={(e) => c.setReceived(Number(e.target.value))}
+                    placeholder="0"
+                    className={`${inputCls} w-full`}
+                    aria-label="Efectivo entregado por el cliente"
+                  />
+                </Field>
+                <div className="min-w-28 rounded-lg border-2 border-ink bg-card px-3 py-2 text-right">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/45">
+                    Vuelto
+                  </p>
+                  <p className="font-display text-lg font-bold">{formatCLP(c.vuelto)}</p>
+                </div>
               </div>
             </div>
           )}

@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { AppShell } from "@/components/pos/AppShell";
 import { DeliveryBoard } from "@/components/pos/DeliveryBoard";
 import { DuplicateAlert } from "@/components/pos/pedido/DuplicateAlert";
-import { FreeTextOrder } from "@/components/pos/pedido/FreeTextOrder";
 import { MenuGrid } from "@/components/pos/pedido/MenuGrid";
 import { ModifierModal } from "@/components/pos/pedido/ModifierModal";
 import {
@@ -55,7 +54,6 @@ function PedidoPage() {
   const posLoaded = usePedidos((s) => s.loaded);
   const posLoading = usePedidos((s) => s.loading);
   const posError = usePedidos((s) => s.error);
-  const updateNote = usePedidos((s) => s.updateNote);
 
   useEffect(() => setPortalReady(true), []);
 
@@ -189,12 +187,6 @@ function PedidoPage() {
             </div>
           )}
 
-          <FreeTextOrder
-            cashOpen={cashOpen}
-            note={order?.note ?? ""}
-            onSave={(note) => updateNote(tableId, note)}
-          />
-
           <MenuGrid
             categories={picker.categories}
             items={picker.items}
@@ -222,6 +214,7 @@ function PedidoPage() {
               detail={detail}
               onPriority={send.setLinePriority}
               onEdit={picker.openEdit}
+              onNote={detail.setLineNote}
             />
           </div>
         </aside>
