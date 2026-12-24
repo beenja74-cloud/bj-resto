@@ -123,6 +123,7 @@ export interface OrdersSlice {
     modifiers: ModifierOption[],
     seat?: number | null,
   ) => Promise<void>;
+  updateNote: (tableId: string, note: string) => Promise<void>;
   changeQty: (tableId: string, lineId: string, delta: number) => Promise<void>;
   removeLine: (tableId: string, lineId: string, reason: string) => Promise<void>;
   updateLine: (

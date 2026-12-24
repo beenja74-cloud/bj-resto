@@ -213,6 +213,7 @@ export function mapOrders(orderRows: DbRow[], lineRows: DbRow[]): Order[] {
     id: str(o["id"]),
     tableId: str(o["table_id"]),
     ticket: str(o["ticket"]),
+    note: strOrNull(o["notes"]),
     waiterId: strOrNull(o["waiter_id"]),
     waiterName: strOrNull(o["waiter_name"]),
     lines: lineRows.filter((l) => str(l["order_id"]) === str(o["id"])).map(mapOrderLine),

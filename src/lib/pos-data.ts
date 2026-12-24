@@ -154,6 +154,8 @@ export interface Order {
   id: string;
   tableId: string;
   ticket: string;
+  /** Instrucción libre del cliente, distinta de una línea de producto. */
+  note?: string | null;
   lines: OrderLine[];
   waiterId: string | null;
   waiterName: string | null;

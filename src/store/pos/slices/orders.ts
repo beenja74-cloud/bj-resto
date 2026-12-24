@@ -40,6 +40,7 @@ async function ensureOrder(set: PosSet, get: PosGet, tableId: string): Promise<O
     id: orderId,
     tableId,
     ticket,
+    note: null,
     lines: [],
     waiterId: actor?.kind === "staff" ? actor.id : null,
     waiterName: actor?.name ?? null,
@@ -172,6 +173,26 @@ export const createOrdersSlice: PosSlice<OrdersSlice> = (set, get) => ({
         },
       });
     }
+  },
+
+  updateNote: async (tableId, note) => {
+    const order = await ensureOrder(set, get, tableId);
+    const normalized = note.trim().slice(0, 500);
+    set((s) => ({
+      orders: s.orders.map((candidate) =>
+        candidate.id === order.id ? { ...candidate, note: normalized || null } : candidate,
+      ),
+    }));
+    await runOrQueue({
+      kind: "update",
+      payload: {
+        table: "orders",
+        patch: { notes: normalized || null },
+        ids: [order.id],
+        optional: ["notes"],
+        label: "Nota del pedido",
+      },
+    });
   },
 
   changeQty: async (tableId, lineId, delta) => {

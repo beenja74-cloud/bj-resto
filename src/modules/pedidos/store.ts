@@ -21,6 +21,7 @@ export type PedidosState = Pick<
   PosState,
   | "orders"
   | "addLine"
+  | "updateNote"
   | "changeQty"
   | "removeLine"
   | "updateLine"
@@ -52,6 +53,7 @@ export function createPedidosStore(initial: Partial<PedidosState> = {}) {
   const empty: PedidosState = {
     orders: [],
     addLine: async () => {},
+    updateNote: async () => {},
     changeQty: async () => {},
     removeLine: async () => {},
     updateLine: async () => {},

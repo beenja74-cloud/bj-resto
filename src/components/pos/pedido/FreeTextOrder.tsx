@@ -1,43 +1,37 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  canSubmitFreeTextOrder,
-  hasCorrectionInstruction,
-  parseFreeTextOrder,
-} from "@/lib/free-text-order";
-import type { MenuItem, ModifierOption } from "@/lib/pos-data";
 
 interface Props {
-  menu: MenuItem[];
   cashOpen: boolean;
-  onAdd: (item: MenuItem, modifiers: ModifierOption[]) => Promise<void>;
+  note: string;
+  onSave: (note: string) => Promise<void>;
 }
 
-/** Escribir el pedido en texto libre: "2 empanadas, 1 coca sin hielo". */
-export function FreeTextOrder({ menu, cashOpen, onAdd }: Props) {
+/** Nota libre del pedido: instrucciones del cliente que no son un producto. */
+export function FreeTextOrder({ cashOpen, note, onSave }: Props) {
   const [open, setOpen] = useState(false);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(note);
   const [busy, setBusy] = useState(false);
-  const parsed = useMemo(() => parseFreeTextOrder(text, menu), [text, menu]);
-  const canSubmit = canSubmitFreeTextOrder(parsed);
+
+  function startEditing() {
+    setText(note);
+    setOpen(true);
+  }
 
   async function submit() {
     if (!cashOpen) {
-      toast.error("Caja cerrada: abre la caja para tomar pedidos.");
+      toast.error("Caja cerrada: abre la caja para editar la nota del pedido.");
       return;
     }
-    if (!canSubmit || busy) return;
+    if (busy) return;
     setBusy(true);
     try {
-      for (const line of parsed) {
-        for (let i = 0; i < line.qty; i++) await onAdd(line.item, line.modifiers);
-      }
-      toast.success(`${parsed.reduce((n, line) => n + line.qty, 0)} producto(s) agregados`);
-      setText("");
+      await onSave(text.trim());
+      toast.success(text.trim() ? "Nota del pedido guardada" : "Nota del pedido eliminada");
       setOpen(false);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo agregar");
+      toast.error(e instanceof Error ? e.message : "No se pudo guardar la nota");
     } finally {
       setBusy(false);
     }
@@ -45,56 +39,50 @@ export function FreeTextOrder({ menu, cashOpen, onAdd }: Props) {
 
   if (!open) {
     return (
-      <Button variant="outline" className="mb-3 w-full sm:w-auto" onClick={() => setOpen(true)}>
-        ✍️ Escribir pedido
-      </Button>
+      <div className="mb-3 space-y-2">
+        <Button variant="outline" className="w-full sm:w-auto" onClick={startEditing}>
+          ✍️ {note ? "Editar nota del pedido" : "Escribir nota del pedido"}
+        </Button>
+        {note && (
+          <div className="rounded-xl border-2 border-ink bg-butter/60 px-3 py-2 text-sm">
+            <p className="mb-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink/55">
+              Nota del pedido
+            </p>
+            <p className="whitespace-pre-wrap">{note}</p>
+          </div>
+        )}
+      </div>
     );
   }
 
   return (
     <div className="mb-4 space-y-2 rounded-xl border-2 border-ink bg-card p-3">
-      <label htmlFor="pedido-texto" className="text-sm font-semibold">
-        Escribe el pedido como te lo dicen
+      <label htmlFor="pedido-nota" className="text-sm font-semibold">
+        Nota para este pedido
       </label>
+      <p className="text-xs text-ink/60">
+        Escribe lo que el cliente pide y no corresponde a un producto: “sangría muy dulce”, “dejar
+        espacio para anotar otra indicación”, etc.
+      </p>
       <textarea
-        id="pedido-texto"
+        id="pedido-nota"
         autoFocus
         rows={3}
+        maxLength={500}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Escape") setOpen(false);
         }}
-        placeholder="Ej: 2 empanadas, 1 coca cola sin hielo y un pisco sour"
+        placeholder="Ej: Sangría muy dulce. Preguntar si quiere agregar algo más."
         className="w-full rounded-lg border-2 border-ink bg-background p-2 text-sm"
       />
-      {hasCorrectionInstruction(text) && (
-        <p role="status" className="rounded-lg border border-ink/20 bg-butter px-3 py-2 text-xs">
-          Detecté una corrección: se toma como válida solo la instrucción posterior. Revisa cada
-          línea antes de agregar.
-        </p>
-      )}
-      {parsed.length > 0 && (
-        <ul className="space-y-1 text-sm" aria-live="polite">
-          {parsed.map((l, i) => (
-            <li key={i} className={l.item ? "" : "text-coral"}>
-              {l.item
-                ? `✓ ${l.qty} × ${l.item.name}${l.modifiers.length ? ` (${l.modifiers.map((m) => m.name).join(", ")})` : ""}`
-                : `✗ Revisa “${l.text}”: no se pudo identificar con seguridad`}
-            </li>
-          ))}
-        </ul>
-      )}
-      {parsed.some((line) => !line.item) && (
-        <p role="status" className="text-xs font-semibold text-coral">
-          No se agregará ninguna parte hasta que todas las líneas estén identificadas.
-        </p>
-      )}
+      <p className="text-right text-[10px] text-ink/45">{text.length}/500</p>
       <div className="flex gap-2">
-        <Button onClick={() => void submit()} disabled={busy || !cashOpen || !canSubmit}>
-          {busy ? "Agregando…" : "Agregar al pedido"}
+        <Button onClick={() => void submit()} disabled={busy || !cashOpen}>
+          {busy ? "Guardando…" : "Guardar nota"}
         </Button>
-        <Button variant="ghost" onClick={() => setOpen(false)}>
+        <Button variant="ghost" onClick={() => setOpen(false)} disabled={busy}>
           Cancelar
         </Button>
       </div>

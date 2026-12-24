@@ -20,7 +20,6 @@ import { useOrderSend } from "@/hooks/pos/use-order-send";
 import { useTableOrder } from "@/hooks/pos/use-table-order";
 import { tableBlockedMessage } from "@/lib/access";
 import { Button } from "@/components/ui/button";
-import { useCarta } from "@/modules/carta/store";
 import { usePedidos } from "@/modules/pedidos/store";
 
 export const Route = createFileRoute("/pedido/$tableId")({
@@ -56,8 +55,7 @@ function PedidoPage() {
   const posLoaded = usePedidos((s) => s.loaded);
   const posLoading = usePedidos((s) => s.loading);
   const posError = usePedidos((s) => s.error);
-  const menu = useCarta((s) => s.menu);
-  const addLine = usePedidos((s) => s.addLine);
+  const updateNote = usePedidos((s) => s.updateNote);
 
   useEffect(() => setPortalReady(true), []);
 
@@ -192,9 +190,9 @@ function PedidoPage() {
           )}
 
           <FreeTextOrder
-            menu={menu}
             cashOpen={cashOpen}
-            onAdd={(item, mods) => addLine(tableId, item, mods, seat).then(() => undefined)}
+            note={order?.note ?? ""}
+            onSave={(note) => updateNote(tableId, note)}
           />
 
           <MenuGrid
