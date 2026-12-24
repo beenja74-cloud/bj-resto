@@ -21,6 +21,7 @@ type MockQuery = {
   order: ReturnType<typeof vi.fn>;
   eq: ReturnType<typeof vi.fn>;
   in: ReturnType<typeof vi.fn>;
+  or: ReturnType<typeof vi.fn>;
   insert: ReturnType<typeof vi.fn>;
   update: ReturnType<typeof vi.fn>;
   delete: ReturnType<typeof vi.fn>;
@@ -34,6 +35,7 @@ function makeDb() {
     q.order = vi.fn(() => q);
     q.eq = vi.fn(() => q);
     q.in = vi.fn(() => q);
+    q.or = vi.fn(() => q);
     q.insert = vi.fn((payload: unknown) => {
       q.payload = payload;
       return q;

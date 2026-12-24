@@ -1,11 +1,15 @@
-import { supabase } from "@/integrations/supabase/client";
+import {
+  applyLineDelivery,
+  applyTicketStatus,
+  createCocinaService,
+} from "@/lib/services/cocina-service";
+import { getTenantContext } from "@/lib/tenant/context";
 import { printKitchenBatch } from "@/lib/kitchen-print";
 import { toast } from "sonner";
 import {
   enqueueOp,
   isNetworkFailure,
   isOffline,
-  matchLineIds,
   newLocalId,
   reportNetwork,
 } from "@/lib/offline-queue";
@@ -18,19 +22,13 @@ import {
 } from "@/lib/pos-data";
 import { resolvePosScope, type PosScope } from "@/lib/tenant/pos-scope";
 
-import { fail, softUpdate } from "../helpers";
+import { fail } from "../helpers";
 import { emitPosEvent } from "../events";
 import { groupByStation } from "../logic";
 import type { KitchenSlice, PosSlice } from "../types";
 
-function missingKitchenColumns(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false;
-  return (
-    error.code === "PGRST204" ||
-    error.code === "42703" ||
-    /column .* does not exist|Could not find the .* column/i.test(error.message ?? "")
-  );
-}
+/** Escrituras de cocina: siempre por el motor (scope de servidor forzado). */
+const cocina = () => createCocinaService(getTenantContext());
 
 /**
  * Avisa que una comanda quedó entregada. Inventario (consumidor en
@@ -170,43 +168,8 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
     }
 
     try {
-      const ins = await supabase
-        .from("kitchen_tickets")
-        .upsert(rows, { onConflict: "batch_id", ignoreDuplicates: true });
-      if (ins.error) {
-        // Sólo una base antigua puede usar el contrato previo. Un 42501 no es
-        // compatibilidad: debe mostrarse como permiso/migración pendiente.
-        if (!missingKitchenColumns(ins.error)) fail(ins.error);
-        fail(
-          (
-            await supabase
-              .from("kitchen_tickets")
-              .insert(rows.map(({ priority: _p, batch_id: _b, ...rest }) => rest))
-          ).error,
-        );
-      }
-
-      const withTime = await matchLineIds(
-        "order_lines",
-        supabase.from("order_lines").update({ sent: true, sent_at: sentAt }),
-        ids,
-      )
-        .eq("tenant_id", scope.tenantId)
-        .eq("sucursal_id", scope.sucursalId);
-      if (withTime.error) {
-        // Base sin la columna sent_at todavía (migración pendiente).
-        fail(
-          (
-            await matchLineIds(
-              "order_lines",
-              supabase.from("order_lines").update({ sent: true }),
-              ids,
-            )
-              .eq("tenant_id", scope.tenantId)
-              .eq("sucursal_id", scope.sucursalId)
-          ).error,
-        );
-      }
+      fail((await cocina().enviarComandas(rows)).error);
+      fail((await cocina().marcarEnviadas(ids, sentAt)).error);
     } catch (e) {
       // Se cayó la red a mitad del envío: la comanda se guarda y se reenvía sola.
       if (!isNetworkFailure(e)) throw e;
@@ -226,23 +189,14 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
     if (!ticket) return;
     const actor = get().actor;
     const at = delivered ? new Date().toISOString() : null;
-    const lines = ticket.lines.map((l, i) =>
-      i === lineIndex
-        ? {
-            ...l,
-            deliveredAt: at,
-            deliveredByName: delivered ? (actor?.name ?? null) : null,
-          }
-        : l,
-    );
     // Si ya quedaron todos los platos en la mesa, la comanda se cierra sola.
-    const todos = lines.length > 0 && lines.every((l) => l.deliveredAt);
-    const status: KitchenStatus = todos
-      ? "entregado"
-      : ticket.status === "entregado"
-        ? "listo"
-        : ticket.status;
-    const deliveredAt = todos ? at : null;
+    const { lines, status, deliveredAt, todos, row } = applyLineDelivery(
+      ticket,
+      lineIndex,
+      delivered,
+      actor,
+      at,
+    );
 
     set((s) => ({
       tickets: s.tickets.map((t) =>
@@ -258,19 +212,7 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
       ),
     }));
 
-    await softUpdate(
-      "kitchen_tickets",
-      {
-        lines,
-        status,
-        delivered_at: deliveredAt,
-        delivered_by_name: todos ? (actor?.name ?? null) : null,
-        delivered_by: todos && actor?.kind === "staff" ? actor.id : null,
-      },
-      ["delivered_at", "delivered_by_name", "delivered_by"],
-      { column: "id", value: ticketId },
-      scope,
-    );
+    fail((await cocina().guardarEntrega(ticketId, row)).error);
 
     if (todos) await announceDelivered(scope, { ...ticket, lines });
   },
@@ -279,16 +221,15 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
     const scope = await resolvePosScope();
     const ticket = get().tickets.find((t) => t.id === ticketId);
     const actor = get().actor;
-    const entregado = status === "entregado";
-    const deliveredAt = entregado ? new Date().toISOString() : null;
     // La comanda entregada NO desaparece: queda en verde para que el garzón
     // vea de un vistazo qué ya llevó a la mesa y qué sigue pendiente.
     // Entregar la comanda completa marca también cada plato (y al deshacer los libera).
-    const lines = (ticket?.lines ?? []).map((l) => ({
-      ...l,
-      deliveredAt,
-      deliveredByName: entregado ? (actor?.name ?? null) : null,
-    }));
+    const { lines, deliveredAt, entregado, row } = applyTicketStatus(
+      ticket,
+      status,
+      actor,
+      status === "entregado" ? new Date().toISOString() : null,
+    );
     set((s) => ({
       tickets: s.tickets.map((t) =>
         t.id === ticketId
@@ -302,21 +243,8 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
           : t,
       ),
     }));
-    const row: Record<string, unknown> = {
-      lines,
-      status,
-      delivered_at: deliveredAt,
-      delivered_by_name: entregado ? (actor?.name ?? null) : null,
-      delivered_by: entregado && actor?.kind === "staff" ? actor.id : null,
-    };
     // Base sin las columnas de entrega todavía (migración 25 pendiente).
-    await softUpdate(
-      "kitchen_tickets",
-      row,
-      ["delivered_at", "delivered_by_name", "delivered_by"],
-      { column: "id", value: ticketId },
-      scope,
-    );
+    fail((await cocina().guardarEntrega(ticketId, row)).error);
 
     // Al entregar se descuentan los insumos: así el stock queda justificado.
     if (entregado && ticket) await announceDelivered(scope, ticket);
@@ -324,20 +252,13 @@ export const createKitchenSlice: PosSlice<KitchenSlice> = (set, get) => ({
 
   /** Alerta de una comanda completa (cocina o garzón). */
   setTicketPriority: async (ticketId, priority, note) => {
-    const scope = await resolvePosScope();
     set((s) => ({
       tickets: s.tickets.map((t) =>
         t.id === ticketId ? { ...t, priority, alertNote: note ?? t.alertNote } : t,
       ),
     }));
     try {
-      await softUpdate(
-        "kitchen_tickets",
-        { priority, alert_note: note ?? null },
-        ["priority", "alert_note"],
-        { column: "id", value: ticketId },
-        scope,
-      );
+      fail((await cocina().guardarPrioridad(ticketId, priority, note ?? null)).error);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "No se pudo guardar la prioridad");
       throw error;

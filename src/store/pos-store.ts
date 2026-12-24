@@ -11,6 +11,7 @@ import type { PosState } from "@/store/pos/types";
 import { sucursalSlug } from "@/lib/sucursal";
 import { wrapStoreActions } from "@/lib/error-engine";
 import { domainBus } from "@/platform/events/bus";
+import { registerCartaConsumers } from "@/store/pos/consumers/carta";
 import { registerInventoryConsumers } from "@/store/pos/consumers/inventory";
 
 export type { PayDetail, PosActor, PosState } from "@/store/pos/types";
@@ -35,6 +36,8 @@ export const usePos = create<PosState>((...a) =>
 
 // Consumidores entre motores: cocina publica, inventario reacciona.
 registerInventoryConsumers(domainBus, usePos.setState, usePos.getState);
+// Carta publica que un producto se agotó; se avisa qué mesas lo tienen sin enviar.
+registerCartaConsumers(domainBus, usePos.getState);
 
 if (typeof window !== "undefined") {
   window.addEventListener("bjresto:tenant-change", () => {
