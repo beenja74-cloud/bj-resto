@@ -198,10 +198,10 @@
 .presentation-photo-veil {
   background: linear-gradient(
     90deg,
-    var(--canvas) 0%,
-    color-mix(in oklab, var(--canvas) 94%, transparent) 24%,
-    color-mix(in oklab, var(--canvas) 72%, transparent) 44%,
-    transparent 72%
+    color-mix(in oklab, var(--canvas) 72%, transparent) 0%,
+    color-mix(in oklab, var(--canvas) 42%, transparent) 26%,
+    color-mix(in oklab, var(--canvas) 14%, transparent) 54%,
+    transparent 78%
   );
 }
 
@@ -209,24 +209,30 @@
 .presentation-variant-1 .presentation-photo-veil {
   background: linear-gradient(
     110deg,
-    var(--canvas) 0%,
-    color-mix(in oklab, var(--canvas) 88%, transparent) 38%,
-    transparent 78%
+    color-mix(in oklab, var(--canvas) 66%, transparent) 0%,
+    color-mix(in oklab, var(--canvas) 30%, transparent) 38%,
+    transparent 80%
   );
 }
 
 .presentation-variant-2 .presentation-photo-veil {
   background: linear-gradient(
     180deg,
-    color-mix(in oklab, var(--canvas) 96%, transparent) 0%,
-    color-mix(in oklab, var(--canvas) 70%, transparent) 58%,
+    color-mix(in oklab, var(--canvas) 70%, transparent) 0%,
+    color-mix(in oklab, var(--canvas) 30%, transparent) 58%,
     transparent 100%
   );
 }
 
 @media (max-width: 767px) {
   .presentation-photo-veil {
-    background: color-mix(in oklab, var(--canvas) 88%, transparent);
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--canvas) 76%, transparent) 0%,
+      color-mix(in oklab, var(--canvas) 50%, transparent) 38%,
+      color-mix(in oklab, var(--canvas) 18%, transparent) 72%,
+      transparent 100%
+    );
   }
 }
 
@@ -4333,10 +4339,6 @@ main > :not(.landing-backdrop):not(.absolute) {
   }
 }
 
-.presentation-demo-short {
-  display: none;
-}
-
 @media (max-width: 899px) {
   .bdm-header-toggle {
     display: inline-flex;
@@ -4370,15 +4372,6 @@ main > :not(.landing-backdrop):not(.absolute) {
   .presentation-header-actions button {
     min-height: 2.75rem;
     padding-inline: 0.65rem;
-  }
-
-  .presentation-header-actions .entry-access-label,
-  .presentation-demo-label {
-    display: none;
-  }
-
-  .presentation-demo-short {
-    display: inline;
   }
 }
 

@@ -310,7 +310,7 @@ function WindowChrome({ children, label }: { children: React.ReactNode; label: s
           </span>
           {label}
         </span>
-        <span className="hidden sm:inline">BJresto / demo en vivo</span>
+        <span className="hidden sm:inline">BJresto / operación en vivo</span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
     </div>
@@ -978,12 +978,12 @@ function RealAppFrame() {
           </span>
           Captura real · carta pública
         </span>
-        <span className="hidden sm:inline">Demo QA · datos de prueba</span>
+        <span className="hidden sm:inline">QA · datos de prueba</span>
       </div>
       <div className="bg-[#efece3] p-2">
         <img
           src="/marketing/carta-real-demo.webp"
-          alt="Captura real de la carta pública de la demo"
+          alt="Captura real de una carta pública de prueba"
           loading="lazy"
           decoding="async"
           width={1200}
@@ -1047,7 +1047,6 @@ const navigationLinks = [
   ["Cómo funciona", "/como-funciona"],
   ["Preguntas frecuentes", "/preguntasfrecuentes"],
   ["La diferencia", "/diferencia"],
-  ["Siguiente paso", "/demo"],
 ] as const;
 
 function CreatorSignature({ compact = false }: { compact?: boolean }) {
@@ -1161,10 +1160,10 @@ export function PresentacionPage() {
         </p>
         <div className="mt-5 flex flex-wrap gap-2.5">
           <Link
-            to="/demo"
+            to="/elproducto"
             className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-ink px-4 py-2.5 text-sm font-bold text-canvas shadow-[4px_4px_0_0_var(--color-coral)] transition-transform hover:-translate-y-0.5"
           >
-            Ver cómo funciona <ArrowRight className="size-4" />
+            Conocer el producto <ArrowRight className="size-4" />
           </Link>
           <Button
             type="button"
@@ -1589,18 +1588,17 @@ export function PresentacionPage() {
           Prueba la operación con tu propio restaurante.
         </h2>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink/70 sm:text-base">
-          Solicita una demo de 7 días. El equipo prepara una configuración inicial y te acompaña
-          para que veas el valor en el turno real.
+          Conversemos sobre tu operación y encuentra el flujo que mejor se adapta a tu restaurante.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
-            to="/demo"
+            to="/contacto"
             className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-ink px-5 py-3 text-sm font-bold text-canvas shadow-[4px_4px_0_0_var(--color-coral)] transition-transform hover:-translate-y-0.5"
           >
-            Quiero mi demo <ArrowRight className="size-4" />
+            Hablar con el equipo <ArrowRight className="size-4" />
           </Link>
           <span className="text-[11px] font-bold text-ink/55">
-            7 días · configuración incluida · sin compromiso
+            Operación conectada · acompañamiento cercano
           </span>
         </div>
         <CreatorSignature />
@@ -1674,14 +1672,6 @@ export function PresentacionPage() {
           </nav>
           <div className="presentation-header-actions hidden shrink-0 flex-wrap justify-end gap-2 xl:flex">
             <EntryAccessLink />
-            <Link
-              to="/demo"
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-lime px-3 py-2 text-xs font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)] transition-transform hover:-translate-y-0.5"
-            >
-              <span className="presentation-demo-label">Solicitar demo</span>
-              <span className="presentation-demo-short">Demo</span>
-              <ArrowRight className="size-3.5" />
-            </Link>
           </div>
         </nav>
 

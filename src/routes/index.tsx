@@ -4,7 +4,7 @@ import { PresentacionPage } from "./presentacion";
 
 const title = "Software para restaurantes: gestión integral | BJresto";
 const description =
-  "Gestiona turnos, mesas, pedidos, cocina, caja e inventario desde una sola plataforma. Conoce BJresto y solicita una demo para tu restaurante.";
+  "Gestiona turnos, mesas, pedidos, cocina, caja e inventario desde una sola plataforma. Conoce BJresto y conecta la operación de tu restaurante.";
 const image = `https://bjresto.com${BJRESTO_SAAS_WORDMARK_URL}`;
 
 export const Route = createFileRoute("/")({

@@ -8,7 +8,6 @@ const productLinks = [
   ["Cómo funciona", "/como-funciona"],
   ["La diferencia", "/diferencia"],
   ["Preguntas frecuentes", "/preguntasfrecuentes"],
-  ["Solicitar demo", "/demo"],
 ] as const;
 
 const companyLinks = [
