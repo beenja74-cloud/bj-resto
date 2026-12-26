@@ -236,82 +236,6 @@
   }
 }
 
-.marketing-story {
-  display: flex;
-  width: 100vw;
-  height: 100svh;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  scroll-behavior: smooth;
-}
-
-.marketing-story::-webkit-scrollbar {
-  display: none;
-}
-
-.marketing-story > nav,
-.marketing-story > section,
-.marketing-story > footer {
-  flex: 0 0 100vw;
-  width: 100vw;
-  min-width: 100vw;
-  height: 100svh;
-  min-height: 0;
-  overflow: hidden;
-  scroll-snap-align: start;
-}
-
-.marketing-story > nav {
-  position: fixed;
-  inset: 0 0 auto;
-  height: auto;
-  min-height: 0;
-  width: 100%;
-  min-width: 0;
-}
-
-.marketing-story > section {
-  text-wrap: balance;
-}
-
-.marketing-story h1,
-.marketing-story h2,
-.marketing-story h3,
-.marketing-story p {
-  text-wrap: balance;
-}
-
-@media (min-width: 1024px) {
-  .marketing-story > section {
-    display: flex;
-    align-items: center;
-  }
-
-  .marketing-story > section > div {
-    width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .marketing-story .story-reveal {
-    animation: story-reveal 520ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  }
-}
-
-@keyframes story-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes loading-slide {
   0% {
     transform: translateX(-100%);
@@ -4375,22 +4299,7 @@ main > :not(.landing-backdrop):not(.absolute) {
   }
 }
 
-@keyframes presentation-section-arrive {
-  from {
-    opacity: 0.84;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .presentation-section-active > .relative {
-    animation: presentation-section-arrive 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
   .faq-accordion > p {
     animation: bj-fade-up 220ms ease-out both;
   }

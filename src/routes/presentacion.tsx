@@ -591,23 +591,13 @@ export function PresentacionPage() {
     (next: number) => {
       const target = Math.min(total - 1, Math.max(0, next));
       setIndex(target);
-      sectionRefs.current[target]?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth";
+      sectionRefs.current[target]?.scrollIntoView({ behavior, block: "start" });
     },
     [total],
   );
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-      if (event.key === "ArrowRight" || event.key === "PageDown") go(index + 1);
-      if (event.key === "ArrowLeft" || event.key === "PageUp") go(index - 1);
-      if (event.key === "Home") go(0);
-      if (event.key === "End") go(total - 1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [go, index, total]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -1219,7 +1209,7 @@ export function PresentacionPage() {
               aria-label={`Presentación: ${slideLabels[i]}`}
               className={`presentation-section relative min-h-[calc(100dvh-5.25rem)] scroll-mt-20 overflow-hidden px-4 py-12 sm:px-8 sm:py-16 ${
                 i === 5 ? "bg-ink text-canvas" : "bg-canvas text-ink"
-              } ${i === index ? "presentation-section-active" : ""}`}
+              }`}
             >
               {i === 0 ? (
                 <div
