@@ -12,7 +12,13 @@ vi.mock("@/lib/fidelidad", () => ({
   fidelidadConfig,
 }));
 
-import { consultarClienteQr, fechaActual, valorQr } from "./ClienteQrPanel";
+import {
+  consultarClienteQr,
+  errorQrNoCompatible,
+  esQrDeMesa,
+  fechaActual,
+  valorQr,
+} from "@/lib/cliente-qr-search";
 
 const cliente = {
   id: "cliente-1",
@@ -29,11 +35,12 @@ describe("ClienteQrPanel · helpers y consulta", () => {
     vi.clearAllMocks();
   });
 
-  it("extrae teléfono desde URLs QR y conserva payloads simples", () => {
+  it("extrae teléfono o correo desde URLs QR y conserva payloads simples", () => {
     expect(valorQr("https://bjresto.com/club?telefono=%2B56912345678")).toBe("+56912345678");
     expect(valorQr("https://bjresto.com/club?phone=56987654321")).toBe("56987654321");
+    expect(valorQr("https://bjresto.com/club?email=ana%40example.com")).toBe("ana@example.com");
     expect(valorQr("  56911112222  ")).toBe("56911112222");
-    expect(valorQr("https://bjresto.com/club")).toBe("https://bjresto.com/club");
+    expect(valorQr("https://bjresto.com/club")).toBe("");
     expect(valorQr("   ")).toBe("");
   });
 
@@ -57,6 +64,27 @@ describe("ClienteQrPanel · helpers y consulta", () => {
       error: null,
     });
     expect(buscarClienteQr).not.toHaveBeenCalled();
+  });
+
+  it("identifica los QR de mesa y no los consulta como clientes", async () => {
+    const tableQr = "https://bjresto.com/carta?mesa=12";
+    expect(esQrDeMesa(tableQr)).toBe(true);
+    expect(esQrDeMesa("Mesa 12")).toBe(true);
+    expect(esQrDeMesa("Mesa T2")).toBe(true);
+    expect(valorQr(tableQr)).toBe("");
+    expect(errorQrNoCompatible(tableQr)).toMatch(/corresponde a una mesa/i);
+    await expect(consultarClienteQr(tableQr)).resolves.toMatchObject({ query: "", cliente: null });
+    await expect(consultarClienteQr("Mesa T2")).resolves.toMatchObject({
+      query: "",
+      cliente: null,
+    });
+    expect(buscarClienteQr).not.toHaveBeenCalled();
+  });
+
+  it("explica cuando un QR no trae identidad de cliente", () => {
+    expect(errorQrNoCompatible("https://bjresto.com/club")).toMatch(
+      /no incluye teléfono o correo/i,
+    );
   });
 
   it("devuelve nombre y sólo beneficios activos del cliente reconocido", async () => {
@@ -87,7 +115,7 @@ describe("ClienteQrPanel · helpers y consulta", () => {
       cliente: null,
       beneficios: [],
       config: null,
-      error: "No encontramos un cliente con ese QR o teléfono.",
+      error: "No encontramos un cliente con ese QR, teléfono o correo en esta sucursal.",
     });
     expect(listarBeneficiosCliente).not.toHaveBeenCalled();
     expect(fidelidadConfig).not.toHaveBeenCalled();

@@ -52,6 +52,8 @@ Instantánea al 24-12-2026 (carta por `carta-service` + evento de disponibilidad
 
 Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 92 % · Fase 2 UI por motor 85 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 80 % · Fase 5 Pedidos/carta/inventario 60 % · Fase 6 Administración 20 % · Fase 7 Caja/pagos 25 % (solo fachada UI) · Fase 8 Servicios independientes y escalamiento horizontal 10 %.
 
+**QR de clientes POS (26-12-2026):** el panel tiene flujo local cámara → lectura → búsqueda por teléfono/correo → confirmación de una ficha existente en la sucursal activa, manejo de errores sanitizados y descarte de búsquedas tardías al cambiar de sucursal. No crea ni fusiona identidades; los perfiles nuevos se vinculan por el portal autenticado. Cámara real, backend/RLS y staging siguen pendientes de validación externa.
+
 ## Modelo de acceso
 
 El equipo de plataforma administra el ámbito autorizado. El administrador del tenant gestiona sus restaurantes y sucursales. El encargado opera piso y caja según la configuración de la sucursal. El garzón sólo ve sus mesas, pedidos y propinas permitidas. Cocina sólo ve la operación necesaria para preparar y despachar pedidos.

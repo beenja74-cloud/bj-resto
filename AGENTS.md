@@ -66,20 +66,27 @@
 - Esta tabla es la guía de continuidad de la refactorización: antes de elegir el siguiente lote, lee el módulo de menor avance no bloqueado y su fila «Qué falta» en `docs/PLAN-ESCALAMIENTO-MODULAR.md`. Al cerrar cada entrega, actualiza en el **mismo commit** esta tabla, la del `README.md` y el registro del plan, con la fecha y el SHA; nunca subas un porcentaje sin evidencia local verificable (tests/build/CI) ni lo presentes como avance de producción.
 - Instantánea al 24-12-2026 (cocina escribe sólo por `cocina-service`; consumidor de agotado en carta, sobre `500a334` en `main`). **Avance global de código: ~75 %** (código local con tests, no producción).
 
-| Módulo / motor                      | Avance | Siguiente paso sugerido                                                                                                 |
-| ----------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Plataforma SaaS / kernel            | 63 %   | Transporte durable del bus (outbox) y separación de dominios SaaS; E2E de roles en staging                              |
-| Garzonaje / salón                   | 80 %   | Paridad E2E del salón; comandos offline de mesas sólo con reconciliación definida                                       |
-| Pedidos                             | 50 %   | Vínculo dual probado; falta consumidor acordado, entrega durable y escrituras vía `pedido-service`                                                                       |
-| Cocina                              | 65 %   | Store propio de comandas (salir de `usePos`); aviso realtime entre equipos                                              |
-| Carta / catálogo                    | 65 %   | Aviso de agotado entre equipos (hoy sólo en el equipo que lo marca; requiere realtime/outbox)                           |
-| Inventario                          | 55 %   | RPC atómico `inventory_adjust_stock` con idempotencia (sólo staging); mover el descuento por comanda a ese RPC          |
-| Administración                      | 30 %   | Paneles `/equipo` y `/saas` sobre servicios de `src/lib/saas/*`; kernel de capacidades                                  |
-| Caja / finanzas                     | 25 %   | Verificar contratos SQL/QA en staging antes de tocar el slice; pagos externos como máquina de estados                   |
-| Offline / coordinador (transversal) | 90 %   | E2E real dos pestañas/dispositivos y reinicio en staging                                                                |
+| Módulo / motor                      | Avance | Siguiente paso sugerido                                                                                        |
+| ----------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------- |
+| Plataforma SaaS / kernel            | 63 %   | Transporte durable del bus (outbox) y separación de dominios SaaS; E2E de roles en staging                     |
+| Garzonaje / salón                   | 80 %   | Paridad E2E del salón; comandos offline de mesas sólo con reconciliación definida                              |
+| Pedidos                             | 50 %   | Vínculo dual probado; falta consumidor acordado, entrega durable y escrituras vía `pedido-service`             |
+| Cocina                              | 65 %   | Store propio de comandas (salir de `usePos`); aviso realtime entre equipos                                     |
+| Carta / catálogo                    | 65 %   | Aviso de agotado entre equipos (hoy sólo en el equipo que lo marca; requiere realtime/outbox)                  |
+| Inventario                          | 55 %   | RPC atómico `inventory_adjust_stock` con idempotencia (sólo staging); mover el descuento por comanda a ese RPC |
+| Administración                      | 30 %   | Paneles `/equipo` y `/saas` sobre servicios de `src/lib/saas/*`; kernel de capacidades                         |
+| Caja / finanzas                     | 25 %   | Verificar contratos SQL/QA en staging antes de tocar el slice; pagos externos como máquina de estados          |
+| Offline / coordinador (transversal) | 90 %   | E2E real dos pestañas/dispositivos y reinicio en staging                                                       |
 
 - Por fase: Fase 0 Inventario 100 % · Fase 1 Fronteras 92 % · Fase 2 UI por motor 85 % · Fase 3 Offline 90 % · Fase 4 Garzonaje 80 % · Fase 5 Pedidos/carta/inventario 60 % · Fase 6 Administración 20 % · Fase 7 Caja/pagos 25 % (solo fachada UI `useCaja`, slice de dinero intacto) · Fase 8 Servicios independientes y escalamiento horizontal 10 %.
 - Orden de continuación recomendado (detalle en `docs/CONTINUIDAD-AGENTES.md` §6): administración por dominio → consumidores de `pedidos.*` y `carta.*` → servicio de estados de cocina → retirar `usePos` del todo (Fase 8) → inventario/caja SQL sólo con staging autorizado. Ya no quedan pantallas sobre `usePos`: ESLint lo prohíbe en `components`/`routes`/`hooks`. Ningún motor se declara cerrado sin E2E en staging, RLS negativo y paridad verificada.
+
+### Escáner QR de clientes POS (flujo local; sin asociación global)
+
+- Flujo UI explícito: cámara → lectura QR → búsqueda en la sucursal activa → confirmar la ficha local. `ClienteQrPanel` usa `pos_cliente_qr_buscar`; formatos compatibles: teléfono/correo simple o URL con `telefono`, `phone` o `email`. Rechaza QR de mesa y URLs sin identidad compatible.
+- El POS sólo reconoce una ficha existente dentro del scope autorizado; no crea clientes, no fusiona perfiles y no vincula identidades entre sucursales/tenants por teléfono o correo. Si no hay ficha local, orientar al cliente a registrarse/vincularse desde su portal con Google, correo verificado y consentimiento explícito. No crear migración ni ampliar el RPC por este flujo.
+- Los errores de cámara, lector, identidad, búsqueda y asociación pasan por `src/lib/cliente-qr-errors.ts` y `reportFlowError`; bitácora/códigos sin teléfono, correo, QR crudo ni mensaje remoto. Ante `bjresto:tenant-change`, limpiar ficha y cancelar resultados pendientes; probar siempre A→B con respuesta tardía de A.
+- El lector necesita contexto seguro, permiso de cámara y `BarcodeDetector`; si el navegador no lo soporta o el usuario deniega permiso, mantener búsqueda manual por teléfono/correo. La implementación local y sus pruebas no prueban cámara física, RLS ni backend desplegado: reportarlos como pendientes hasta verificar navegador y staging autorizado.
 
 ### Futura implementación de tenancy, mensajería e Instagram
 
