@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { listarClientes, listarBeneficiosCliente, fidelidadConfig } = vi.hoisted(() => ({
-  listarClientes: vi.fn(),
+const { buscarClienteQr, listarBeneficiosCliente, fidelidadConfig } = vi.hoisted(() => ({
+  buscarClienteQr: vi.fn(),
   listarBeneficiosCliente: vi.fn(),
   fidelidadConfig: vi.fn(),
 }));
 
 vi.mock("@/lib/fidelidad", () => ({
-  listarClientes,
+  buscarClienteQr,
   listarBeneficiosCliente,
   fidelidadConfig,
 }));
@@ -56,11 +56,11 @@ describe("ClienteQrPanel · helpers y consulta", () => {
       config: null,
       error: null,
     });
-    expect(listarClientes).not.toHaveBeenCalled();
+    expect(buscarClienteQr).not.toHaveBeenCalled();
   });
 
   it("devuelve nombre y sólo beneficios activos del cliente reconocido", async () => {
-    listarClientes.mockResolvedValue({ clientes: [cliente], error: null });
+    buscarClienteQr.mockResolvedValue({ clientes: [cliente], error: null });
     listarBeneficiosCliente.mockResolvedValue([
       { id: "activo", nombre: "Beneficio activo", activo: true, recompensa: "Postre" },
       { id: "inactivo", nombre: "Beneficio antiguo", activo: false, recompensa: "Café" },
@@ -76,13 +76,13 @@ describe("ClienteQrPanel · helpers y consulta", () => {
       config: { activo: true, meta: 10 },
       error: null,
     });
-    expect(listarClientes).toHaveBeenCalledWith("56912345678", 10);
+    expect(buscarClienteQr).toHaveBeenCalledWith("56912345678");
     expect(listarBeneficiosCliente).toHaveBeenCalledOnce();
     expect(fidelidadConfig).toHaveBeenCalledOnce();
   });
 
   it("informa cuando el QR es válido pero no corresponde a un cliente", async () => {
-    listarClientes.mockResolvedValue({ clientes: [], error: null });
+    buscarClienteQr.mockResolvedValue({ clientes: [], error: null });
     await expect(consultarClienteQr("56900000000")).resolves.toMatchObject({
       cliente: null,
       beneficios: [],
@@ -94,7 +94,7 @@ describe("ClienteQrPanel · helpers y consulta", () => {
   });
 
   it("propaga el error de fidelidad para que la vista muestre un estado de alerta", async () => {
-    listarClientes.mockResolvedValue({ clientes: [], error: "Falta aplicar la migración" });
+    buscarClienteQr.mockResolvedValue({ clientes: [], error: "Falta aplicar la migración" });
     await expect(consultarClienteQr("56900000000")).rejects.toThrow("Falta aplicar la migración");
   });
 });

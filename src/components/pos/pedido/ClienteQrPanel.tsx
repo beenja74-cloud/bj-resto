@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, QrCode, Search, X } from "lucide-react";
 import {
   fidelidadConfig,
+  buscarClienteQr,
   listarBeneficiosCliente,
-  listarClientes,
   type BeneficioCliente,
   type Cliente,
   type FidelidadConfig,
@@ -46,7 +46,7 @@ export async function consultarClienteQr(value: string): Promise<{
 }> {
   const query = valorQr(value);
   if (!query) return { query, cliente: null, beneficios: [], config: null, error: null };
-  const result = await listarClientes(query, 10);
+  const result = await buscarClienteQr(query);
   if (result.error) throw new Error(result.error);
   const cliente = result.clientes[0] ?? null;
   if (!cliente) {

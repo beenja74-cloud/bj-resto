@@ -186,6 +186,21 @@ export async function listarClientes(
   return { clientes: rows.map(mapCliente), error: null };
 }
 
+/** Consulta puntual para reconocimiento QR desde pedido; no entrega el listado completo. */
+export async function buscarClienteQr(
+  q: string,
+): Promise<{ clientes: Cliente[]; error: string | null }> {
+  const { data, error } = await supabase.rpc("pos_cliente_qr_buscar", { p_q: q });
+  if (error) {
+    return {
+      clientes: [],
+      error: faltaMigracionFidelidad(error.message) ? AVISO_MIGRACION : error.message,
+    };
+  }
+  const rows = (Array.isArray(data) ? data : []) as Row[];
+  return { clientes: rows.map(mapCliente), error: null };
+}
+
 /** Crea el cliente o actualiza sus datos (identificado por teléfono). */
 export async function guardarCliente(input: {
   telefono: string;
