@@ -45,6 +45,7 @@ export function ClienteClubRegistro({
       p_slug: slug,
       p_nombre: String(form.get("nombre") ?? ""),
       p_telefono: String(form.get("telefono") ?? ""),
+      p_consentimiento_fidelidad: form.get("consentimiento-datos") === "on",
       p_email: String(form.get("email") ?? ""),
       p_newsletter: form.get("newsletter") === "on",
       p_eventos: form.get("eventos") === "on",
@@ -55,9 +56,10 @@ export function ClienteClubRegistro({
       return;
     }
     const row = Array.isArray(data) ? data[0] : data;
+    const tokens = Number(row?.tokens ?? 0);
     setStatus({
       kind: "ok",
-      text: `¡Listo! Ganaste ${Number(row?.tokens ?? 100)} tokens de bienvenida. Te reconoceremos en tus próximas visitas.`,
+      text: `¡Listo! Tu saldo actual es ${tokens} tokens. Te reconoceremos en tus próximas visitas.`,
     });
     formElement.reset();
   }

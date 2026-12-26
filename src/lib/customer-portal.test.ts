@@ -39,6 +39,28 @@ describe("customer portal OAuth redirect", () => {
     );
   });
 
+  it("requires explicit loyalty consent and scopes public registration to an enabled branch", () => {
+    const migration = readFileSync(
+      "supabase/migrations/20261226014255_scope_public_customer_registration.sql",
+      "utf8",
+    );
+    const registrationForm = readFileSync("src/components/public/ClienteClubRegistro.tsx", "utf8");
+
+    expect(migration).toContain(
+      "drop function if exists public.pos_cliente_registro_publico(text, text, text, text, boolean, boolean)",
+    );
+    expect(migration).toContain("p_consentimiento_fidelidad is distinct from true");
+    expect(migration).toContain("s.portal_cliente_habilitado is true");
+    expect(migration).toContain("coalesce(s.archivada, false) is false");
+    expect(migration).toContain("coalesce(r.archivada, false) is false");
+    expect(migration).toContain("if v_email = '' or length(v_email) > 120");
+    expect(migration).toContain("on conflict (sucursal_id, telefono)");
+    expect(migration).toContain("where cliente_actual.tenant_id = excluded.tenant_id");
+    expect(registrationForm).toContain(
+      'p_consentimiento_fidelidad: form.get("consentimiento-datos") === "on"',
+    );
+  });
+
   it("links only one branch-local profile through a confirmed Google email", () => {
     const sql = readFileSync(
       "supabase/migrations/20261224060000_customer_branch_portal.sql",
