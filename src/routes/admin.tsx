@@ -5,8 +5,6 @@ import { TabSkeleton } from "@/components/pos/Loaders";
 import { esJefe } from "@/lib/access";
 import { useAuth } from "@/lib/auth-context";
 import { entryDestination } from "@/lib/entry-routing";
-import { whatsappUrl } from "@/components/soporte/WhatsAppSoporte";
-import { MessageCircle } from "lucide-react";
 
 // Cada pestaña se descarga sólo cuando se necesita (y se adelanta al pasar el
 // mouse o tocar el botón), así el panel abre sin esperar las 8 secciones.
@@ -140,22 +138,6 @@ function AdminPage() {
           </p>
         ) : (
           <Suspense fallback={<TabSkeleton />}>
-            <div className="flex flex-wrap items-center gap-3 border-b-2 border-ink/10 bg-butter/25 px-3 py-2.5 text-[11px] text-ink/70 sm:px-6">
-              <p className="flex-1">
-                Desde «Personal» puedes crear hasta 2 garzones en el plan Básico. Para más cupos o
-                accesos avanzados, solicita ayuda por WhatsApp.
-              </p>
-              <a
-                href={whatsappUrl(
-                  "Hola, necesito solicitar más garzones o accesos avanzados para mi restaurante.",
-                )}
-                target="_blank"
-                rel="noreferrer"
-                className="shrink-0 rounded-lg border-2 border-ink bg-lime px-2.5 py-1.5 text-[11px] font-bold text-lime-foreground transition-transform hover:-translate-y-px"
-              >
-                <MessageCircle className="mr-1 inline size-3.5" aria-hidden /> Solicitar accesos
-              </a>
-            </div>
             {tab === "agenda" ? (
               <div className="p-3 sm:p-6">
                 <AgendaAdmin />

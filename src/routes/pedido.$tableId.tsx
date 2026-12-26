@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 import { AppShell } from "@/components/pos/AppShell";
 import { DeliveryBoard } from "@/components/pos/DeliveryBoard";
+import { ClienteQrPanel } from "@/components/pos/pedido/ClienteQrPanel";
 import { DuplicateAlert } from "@/components/pos/pedido/DuplicateAlert";
 import { MenuGrid } from "@/components/pos/pedido/MenuGrid";
 import { ModifierModal } from "@/components/pos/pedido/ModifierModal";
@@ -128,6 +129,7 @@ function PedidoPage() {
             lines.length > 0 ? "order-2 pb-32 sm:pb-36 lg:order-1" : "order-1 pb-4"
           }`}
         >
+          <ClienteQrPanel />
           {base.editingElsewhere && (
             <div className="mb-4 rounded-xl border-2 border-ink bg-butter px-4 py-3 text-sm font-semibold">
               Mesa en edición por {base.editingElsewhere.deviceName}

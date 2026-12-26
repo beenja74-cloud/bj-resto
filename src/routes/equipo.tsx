@@ -31,12 +31,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-import {
-  BJRESTO_SAAS_ISOTIPO_SIZE,
-  BJRESTO_SAAS_ISOTIPO_URL,
-  BJRESTO_SAAS_WORDMARK_SIZE,
-  BJRESTO_SAAS_WORDMARK_URL,
-} from "@/components/brand-assets";
+import { BJRESTO_SAAS_WORDMARK_SIZE, BJRESTO_SAAS_WORDMARK_URL } from "@/components/brand-assets";
 import { supabase } from "@/integrations/supabase/client";
 import { calcularResumen, ResumenSaas } from "@/components/pos/saas/ResumenSaas";
 
@@ -1322,15 +1317,6 @@ function SaasPanel() {
 
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:flex sm:flex-wrap sm:items-end">
         <div className="flex min-w-0 items-center gap-3 sm:flex-1">
-          <img
-            src={BJRESTO_SAAS_ISOTIPO_URL}
-            {...BJRESTO_SAAS_ISOTIPO_SIZE}
-            decoding="async"
-            fetchPriority="high"
-            alt=""
-            aria-hidden="true"
-            className="size-11 shrink-0 rounded-full bg-white object-contain"
-          />
           <div className="min-w-0">
             <div className="mb-1 w-fit rounded-md bg-white px-2 py-0.5">
               <img
