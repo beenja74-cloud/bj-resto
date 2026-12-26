@@ -197,6 +197,20 @@ La dirección de dependencias es `ui -> application -> domain`. La infraestructu
 - Privacidad ya contempla consentimiento por finalidad/versión y solicitudes de acceso, rectificación, supresión, oposición y portabilidad. Mantener separado el ownership del perfil/contacto y no copiar PII al stream de eventos ni al ledger.
 - `pos_command_outbox` ya da persistencia transaccional, lease y reintentos. La migración revisada no incluye `tenant_id` ni `schema_version` en su fila/enqueue y su unique key actual es sucursal + tipo + idempotency key. Evolucionar ese contrato compatible e incrementalmente; no crear una segunda cola.
 
+#### Contrato transitorio del RPC legado `pos_cliente_canjear`
+
+La frontera comprobable en el repo es `public.pos_cliente_canjear(uuid, text)`: el consumidor `src/lib/fidelidad.ts` envía `p_cliente_id` y `p_por`, y lee de la primera fila los campos `sellos` y `premios`. Su comentario describe el canje del premio de la tarjeta completa. Una migración tenant-aware añade filtros del cliente por `pos_sucursal_actual()`. **Esto no confirma** el tipo SQL de retorno, el cuerpo final, los grants efectivos ni el comportamiento de idempotencia en la base desplegada: la definición no aparece en las migraciones revisadas y debe inspeccionarse en `pg_proc` en QA autorizado.
+
+| Parte del contrato v1 observado | Semántica/limitación | Regla de compatibilidad |
+| --- | --- | --- |
+| Firma | `pos_cliente_canjear(p_cliente_id uuid, p_por text)` | No cambiar, renombrar ni reemplazar in-place mientras exista un consumidor legado |
+| `p_cliente_id` | ID del cliente sobre el que el caller solicita el canje | No es autorización: el servidor debe comprobar pertenencia a Tenant/sucursal vigentes |
+| `p_por` | Cadena que entrega el caller; su semántica exacta no está confirmada | No tratarla como identidad, actor autenticado, rol ni capability |
+| Resultado consumido por UI | Primera fila con `sellos` y `premios`, ambos normalizados a enteros | Es una expectativa del adaptador TS, no prueba del `RETURNS` SQL ni del estado post-canjes vivo |
+| Reintento/error | No recibe `idempotencyKey`; el adaptador expone error textual salvo error reconocido como migración faltante | No reintentar con otra clave, ni afirmar efecto único, ni reutilizarlo para una orden/pago |
+
+El RPC se considera **legacy-only/deprecado** para el flujo nuevo. No puede expresar `rewardId`, reserva/lease, `orderId`, `paymentId`, clave idempotente ni correlación con ledger; por eso no es el adaptador del nuevo modelo. Mantener su comportamiento sólo para los consumidores existentes hasta completar en QA: `pg_get_function_identity_arguments`, `pg_get_function_result`, `pg_get_functiondef`, `prosecdef`, `proconfig`, `proacl`, políticas/RLS y pruebas de sucursal/rol. La nueva aplicación de fidelización debe tener un comando versionado distinto, con clave idempotente estable y actor/scope derivados del servidor; decidir su nombre y firma después de esa verificación, no ampliando silenciosamente este RPC.
+
 #### Frontera del servicio y modelo lógico
 
 El servicio `loyalty-service` (nombre conceptual, validar en ADR) administra programas/reglas, cuentas, saldo proyectado, entradas, recompensas, reservas/canjes y la inbox de eventos. No es dueño de identidad/consentimiento (`pos_clientes` hoy), pedidos/pagos, menú, campañas sociales ni sesión de plataforma. Accede a esos dominios sólo por contratos; no lee sus tablas privadas ni acepta datos financieros calculados en navegador.
@@ -217,32 +231,47 @@ Los nombres físicos, claves exactas, particionado, índices y ubicación de tab
 
 El productor de pedidos/caja emite el evento de compra pagada únicamente después de confirmar el estado financiero canónico. El evento y el cambio de negocio se insertan en el outbox dentro de la misma transacción. Primero se deben verificar los contratos reales de checkout/refund y la capacidad de insertar outbox en esa transacción; no se presume que ya existe un evento de venta pagada. El worker enruta al consumidor de fidelización y este confirma tras persistir inbox + ledger + proyección (y su propio evento de resultado cuando aplique).
 
-Envelope conceptual versionado:
+##### Evento canónico de pago confirmado: `commerce.order.paid`, schema v1
+
+El evento representa **un pago confirmado** asociado a una orden, no un intento de cobro ni una respuesta del navegador. Su productor es `pos_checkout`: insertar `payments`, marcar `orders.status = 'pagada'` y encolar el evento deben ocurrir en la misma transacción PostgreSQL. La clave del evento se deriva del `paymentId` confirmado para permitir un pago nuevo si una orden anulada se reabre y se cobra otra vez. Un replay equivalente debe retornar el mismo pago y no crear otro evento, pero **el checkout actual no cumple aún esa garantía de forma segura**: la auditoría local reporta búsqueda de `idempotency_key` sin filtro de tenant/sucursal e índice único global en `payments`; no hay prueba de conflicto cuando se reutiliza la clave con payload distinto. Hasta reparar y probar ese límite, el evento no está listo para habilitarse. La entrega posterior es al menos una vez; cada consumidor aplica inbox/deduplicación antes de confirmar.
+
+Contrato wire v1:
 
 ```json
 {
-  "eventId": "uuid",
+  "eventId": "<pos_command_outbox.event_id>",
   "eventType": "commerce.order.paid",
   "schemaVersion": 1,
-  "occurredAt": "2026-12-23T20:13:22Z",
-  "tenantId": "uuid-resuelto-en-servidor",
-  "branchId": "uuid",
-  "aggregate": { "type": "order", "id": "uuid" },
-  "idempotencyKey": "order-paid:<payment-id>",
-  "correlationId": "uuid",
-  "causationId": "uuid",
+  "occurredAt": "<payments.created_at>",
+  "tenantId": "<payments.tenant_id>",
+  "branchId": "<pos_command_outbox.sucursal_id>",
+  "aggregate": { "type": "order", "id": "<orders.id>" },
+  "idempotencyKey": "commerce.order.paid:<payments.id>",
+  "correlationId": "<payments.id>",
+  "causationId": null,
   "payload": {
-    "orderId": "uuid",
-    "customerId": "uuid-o-null",
+    "paymentId": "<payments.id>",
+    "customerId": null,
     "currency": "CLP",
-    "eligibleTotalMinor": 24500
+    "chargedTotalMinor": 24900,
+    "netItemsAmountMinor": 20000,
+    "tipAmountMinor": 4900,
+    "discountAmountMinor": 0
   }
 }
 ```
 
-El ejemplo es una plantilla, no una declaración de que el evento o sus campos ya existan. El productor debe incluir sólo hechos ya confirmados y necesarios; sin nombre, teléfono, email, items innecesarios, tokens o notas. `customerId` sólo se propaga si existe vínculo válido y consentimiento aplicable. `tenantId`/`branchId` se derivan y validan en servidor; los valores del navegador nunca autorizan. Consumidores nuevos aceptan únicamente versiones conocidas, registran correlación/causación y fallan de forma observable ante versiones incompatibles.
+Mapeo con el outbox actual: las columnas `event_id`, `event_type`, `sucursal_id`, `aggregate_type`, `aggregate_id` e `idempotency_key` forman la cabecera; `payload` debe llevar `schemaVersion`, `occurredAt`, `tenantId`, `correlationId`, `causationId` y los datos mostrados. El worker reconstruye el envelope con `branchId = sucursal_id`. No confundir `pos_command_outbox.id` (ID de fila) con `event_id` (ID estable del evento). `tenantId` se deriva de la fila de pago/sucursal persistida y se contrasta con la sucursal; no existe columna `tenant_id` en el outbox actual.
 
-Eventos mínimos a acordar y versionar con los productores: `commerce.order.paid`, `commerce.order.refunded`/`commerce.order.voided`, `customer.consent.changed` cuando sea necesario y eventos de salida `loyalty.points.earned`, `loyalty.reward.issued`, `loyalty.redemption.completed`/`loyalty.entry.reversed`. Un evento de compra sólo otorga una vez por combinación de tenant, programa, origen, regla/version y clave idempotente. La semántica, importes elegibles, moneda y tratamiento de propinas/descuentos deben fijarse junto a checkout, nunca inferirse en fidelización.
+Semántica monetaria fijada para schema v1: importes son enteros en la unidad monetaria de `currency`; para `CLP`, `*Minor` significa pesos enteros (sin centavos), pues el checkout vigente guarda `int` y la app formatea CLP. `chargedTotalMinor` refleja `payments.amount` e incluye propina; `tipAmountMinor` y `discountAmountMinor` reflejan sus columnas; `netItemsAmountMinor` es subtotal de líneas activas más modificadores menos descuento, calculado por `pos_checkout`, excluye propina y es la base de gasto del programa v1. Esta base es una nueva semántica canónica, no una afirmación de paridad con el acumulado legado: la auditoría observa que el frontend de `pos_cliente_visita` manda el total con propina y los ítems originales antes del descuento. No migrar ni reconciliar esos acumulados como si representaran `netItemsAmountMinor`. Si el programa cambia qué gasto es elegible, acordarlo como política versionada antes del rollout. No agregar líneas, nombres, teléfono, email, notas, código de canje ni tokens al payload.
+
+`customerId` es nullable; sólo puede llenarse desde una relación cliente-orden/pago persistida y validada por el servidor dentro del mismo Tenant/sucursal. Hoy `orders` y `payments` no declaran ese vínculo y `pos_checkout` no lo recibe; el cliente y el consentimiento quedan en estado de UI y la cola offline tampoco conserva esa asociación estructurada. La selección actual de mesa tampoco garantiza limpiar cliente/cupón/descuento al cambiar de cuenta: antes del rollout se debe limpiar o revalidar ese contexto contra la nueva orden. Hasta cerrar esas brechas debe emitirse `null` y fidelización no otorga puntos a esa venta. Aun con vínculo persistido, no se otorgan puntos si no hay consentimiento de finalidad fidelidad vigente, verificable con su versión/fecha en la fuente autorizada. El evento de pago puede existir para auditoría, pero no debe asociar un cliente por teléfono, por estado del navegador ni por `p_por`.
+
+La clave de outbox es única por `(sucursal_id, event_type, idempotency_key)`; se usa `commerce.order.paid:<paymentId>` porque cada captura confirmada es un hecho distinto, mientras el aggregate sigue siendo la orden. El `pos_outbox_enqueue` revisado hace `ON CONFLICT ... DO UPDATE updated_at` sin comparar el payload y retorna `id`, no `event_id`; **no basta para este contrato**. Antes de usarlo, endurecerlo compatible o añadir un wrapper versionado que devuelva el `event_id` existente si clave, scope y fingerprint coinciden, y rechace con `IDEMPOTENCY_CONFLICT` si agregado/payload difieren. Para la clave de pago de `pos_checkout`, el contrato exigido es: el mismo key, scope y payload canónico produce el mismo resultado; payload distinto o reutilización en otra sucursal/tenant se rechaza con conflicto genérico, sin retornar ni revelar el pago original. El índice global actual no excusa la comparación de scope, y el lookup sin filtro debe corregirse antes del rollout. Probar también reintentos concurrentes y rollback completo si enqueue falla. El worker `bjresto-outbox-worker` actual sólo tiene handlers allowlisted para reservas/avisos y marcaría como completado un evento para el que `sendBdmReservationEmail` devuelve `skipped`; no agregar `commerce.order.paid` al allowlist sin un consumidor real. Fidelización requiere un handler dedicado que confirme el outbox sólo después de commit de inbox + ledger + proyección.
+
+**Gates mínimos de conformidad antes de habilitar el evento** (base local/QA aislada, nunca producción): (1) mismo key/scope/payload y dos llamadas concurrentes producen un pago y un evento; mismo key con payload distinto y key reutilizada desde otro scope fallan sin filtrar datos; (2) fallas inyectadas tras insertar pago, transicionar orden o encolar revierten todo en un único commit; (3) cliente, consentimiento vigente y sucursal quedan enlazados de forma durable, o se conserva explícitamente `customerId: null`; (4) la cola offline no pierde silenciosamente cliente/cupón/consentimiento: o no produce crédito y muestra pendiente, o conserva un contrato estructurado seguro para reconciliar; (5) anulación/reembolso emite un evento compensatorio separado y revierte ledger/cupón de manera idempotente. El flujo actual ejecuta canje de cupón y registro de visita como RPC posteriores e independientes al cobro; no declarar esos efectos atómicos hasta migrarlos al límite transaccional o a estados outbox recuperables. Las pruebas actuales de schemas, cálculos puros y texto SQL no sustituyen estas pruebas de RPC y transacción real.
+
+Eventos mínimos a acordar y versionar con los productores: `commerce.order.paid`, `commerce.order.refunded`/`commerce.order.voided`, `customer.consent.changed` cuando sea necesario y eventos de salida `loyalty.points.earned`, `loyalty.reward.issued`, `loyalty.redemption.completed`/`loyalty.entry.reversed`. Un evento de compra sólo otorga una vez por combinación de tenant, programa, origen, regla/version y clave idempotente. Para `commerce.order.paid` v1, la base de gasto y el tratamiento de propina/descuento quedan definidos arriba; fidelización no los recalcula a partir de importes enviados por UI ni de datos incompletos del legado.
 
 #### Procesamiento, ledger y canje
 

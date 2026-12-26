@@ -102,6 +102,7 @@
 - Mantén ownership: clientes/consentimiento pertenecen al dominio de clientes; compras y pagos, al productor de pedidos/caja; reglas, cuentas de fidelización, ledger y canjes, al motor de fidelización. No leer tablas privadas de otro servicio. `tenantId`/`sucursalId` del browser no autorizan: derivar scope y actor desde la sesión/RPC canónica en servidor.
 - No fusiones historiales de sucursales ni tenants por teléfono/email/nombre. La cuenta compartida por sucursales requiere programa tenant-wide y vínculo explícito de identidad verificada. No propagues contacto, nombre, items completos, notas, tokens ni secretos en eventos/logs.
 - Reutiliza `pos_command_outbox` y su worker; no crees otra cola. Evento de negocio + fila outbox deben persistirse en la misma transacción. El consumidor asume entrega al menos una vez y hace efecto idempotente con inbox durable. Nunca prometas “exactly once”.
+- La frontera legado comprobada de `pos_cliente_canjear(uuid,text)` y el evento canónico `commerce.order.paid` schema v1 están definidos en `docs/PLAN-ESCALAMIENTO-MODULAR.md`. El RPC sólo tiene el contrato observable por su caller (sin idempotency key ni vínculo de pago); no cambiarlo in-place ni usarlo para el ledger. El evento es una especificación, no una integración existente: `pos_checkout` aún no lo encola, no hay vínculo cliente-pago y el worker actual no lo consume. Verificar primero cuerpo/grants del RPC en QA autorizado y corregir idempotencia de pago por scope/payload y deduplicación del outbox antes de cablear.
 - Plantilla de contratos de dominio (renombra sólo después de comprobar las convenciones existentes):
 
 ```ts
@@ -129,12 +130,17 @@ export interface EventEnvelope<TType extends string, TPayload> {
   readonly payload: TPayload;
 }
 
+/** Payload de commerce.order.paid v1; orderId se transporta en aggregate.id. */
 export interface PaidOrderFacts {
-  readonly orderId: UUID;
+  readonly paymentId: UUID;
   readonly customerId: UUID | null;
-  readonly currency: string;
-  /** Importe menor elegible calculado por el productor autorizado, no por UI. */
-  readonly eligibleTotalMinor: number;
+  readonly currency: "CLP";
+  /** Enteros en pesos CLP; charged incluye propina. */
+  readonly chargedTotalMinor: number;
+  /** Subtotal de líneas activas + modificadores - descuento; excluye propina. */
+  readonly netItemsAmountMinor: number;
+  readonly tipAmountMinor: number;
+  readonly discountAmountMinor: number;
 }
 
 export interface LoyaltyAccount {
@@ -204,7 +210,7 @@ export interface RewardRedemption {
 }
 ```
 
-- Los IDs anteriores son aliases de ejemplo: al implementar, importar branded IDs/contracts canónicos del repo si existen. No usar `number` para dinero sin fijar unidad; `eligibleTotalMinor` debe significar unidad menor de moneda y ser calculado en el servicio dueño del cobro. Puntos/sellos deben ser enteros y cada asiento debe identificar programa/unidad.
+- Los IDs anteriores son aliases de ejemplo: al implementar, importar branded IDs/contracts canónicos del repo si existen. No usar `number` para dinero sin fijar unidad; en `commerce.order.paid` v1 los importes `*Minor` son enteros en pesos CLP (sin centavos), y `netItemsAmountMinor` lo calcula el servicio dueño del cobro. Validar importes como enteros seguros no negativos. Puntos/sellos deben ser enteros y cada asiento debe identificar programa/unidad.
 - Plantilla de puertos/aplicación. `transaction` representa la frontera transaccional del adaptador server-side, no una transacción distribuida entre servicios:
 
 ```ts
