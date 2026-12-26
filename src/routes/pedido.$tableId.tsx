@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
 import { AppShell } from "@/components/pos/AppShell";
@@ -52,6 +52,8 @@ function PedidoPage() {
   const navigate = useNavigate();
   const [moreActions, setMoreActions] = useState(false);
   const [portalReady, setPortalReady] = useState(false);
+  const [orderFooterHeight, setOrderFooterHeight] = useState(0);
+  const orderFooterRef = useRef<HTMLDivElement | null>(null);
   const posLoaded = usePedidos((s) => s.loaded);
   const posLoading = usePedidos((s) => s.loading);
   const posError = usePedidos((s) => s.error);
@@ -73,6 +75,29 @@ function PedidoPage() {
   });
   const picker = useMenuPicker({ tableId, lines, seat, cashOpen });
   const send = useOrderSend({ tableId, lines, cashOpen });
+
+  useEffect(() => {
+    if (lines.length === 0 || !portalReady) {
+      setOrderFooterHeight(0);
+      return;
+    }
+
+    const node = orderFooterRef.current;
+    if (!node) return;
+
+    const measure = () => setOrderFooterHeight(Math.ceil(node.getBoundingClientRect().height));
+    measure();
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [lines.length, moreActions, portalReady]);
+
+  const orderFooterStyle =
+    orderFooterHeight > 0
+      ? ({ "--order-footer-height": `${orderFooterHeight}px` } as CSSProperties)
+      : undefined;
 
   if (!table) {
     return (
@@ -126,8 +151,11 @@ function PedidoPage() {
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <section
           className={`min-w-0 flex-1 overflow-auto p-2 sm:p-4 ${
-            lines.length > 0 ? "order-2 pb-32 sm:pb-36 lg:order-1" : "order-1 pb-4"
+            lines.length > 0
+              ? "order-2 pb-[calc(var(--order-footer-height,_9rem)_+_1rem)] sm:pb-[calc(var(--order-footer-height,_9rem)_+_1rem)] lg:order-1 lg:pb-4"
+              : "order-1 pb-4"
           }`}
+          style={orderFooterStyle}
         >
           <ClienteQrPanel />
           {base.editingElsewhere && (
@@ -206,8 +234,9 @@ function PedidoPage() {
             className={`space-y-2 overflow-auto px-3 sm:px-5 ${
               lines.length === 0
                 ? "pb-2 pt-2"
-                : `flex-1 pt-2 ${moreActions ? "pb-2 lg:pb-64" : "pb-2 lg:pb-40"}`
+                : "flex-1 pb-2 pt-2 lg:pb-[calc(var(--order-footer-height,_10rem)_+_1rem)]"
             }`}
+            style={lines.length > 0 ? orderFooterStyle : undefined}
           >
             <OrderLines
               lines={lines}
@@ -224,7 +253,10 @@ function PedidoPage() {
 
       {portalReady && lines.length > 0
         ? createPortal(
-            <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:left-auto lg:right-0 lg:w-[380px] lg:justify-stretch">
+            <div
+              ref={orderFooterRef}
+              className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:left-auto lg:right-0 lg:w-[380px] lg:justify-stretch"
+            >
               <div className="pointer-events-auto w-full max-w-md">
                 <OrderFooter
                   lines={lines}

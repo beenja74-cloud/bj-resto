@@ -25,7 +25,7 @@ interface Props {
   onSetSeat: (n: number | null) => void;
 }
 
-/** Barra flotante: cabecera de comanda (mesa/comensales/asientos), totales, envío a cocina, cobro, precuenta y detalle. */
+/** Barra flotante: cabecera de comanda, productos, total, envío a cocina, cobro, precuenta y detalle. */
 export function OrderFooter({
   lines,
   total,
@@ -96,6 +96,41 @@ export function OrderFooter({
           </button>
         ))}
       </div>
+
+      <div className="mt-2 flex items-center justify-between px-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-ink/50">
+        <span>Productos en la mesa</span>
+        <span>
+          {lines.length} {lines.length === 1 ? "línea" : "líneas"}
+        </span>
+      </div>
+      <ul
+        aria-label="Productos en la comanda"
+        className="mt-1 max-h-[24dvh] space-y-1.5 overflow-y-auto overscroll-contain rounded-xl border border-ink/15 bg-canvas/60 p-2 text-[11px] sm:max-h-40"
+      >
+        {lines.map((line) => (
+          <li
+            key={line.id}
+            className="flex items-start justify-between gap-2 border-b border-ink/10 pb-1.5 last:border-0 last:pb-0"
+          >
+            <span className="min-w-0 break-words">
+              <span className="block font-semibold leading-tight">
+                {line.qty}× {line.name}
+              </span>
+              {line.modifiers.length > 0 && (
+                <span className="block text-[10px] leading-tight text-ink/55">
+                  {line.modifiers.map((modifier) => modifier.name).join(", ")}
+                </span>
+              )}
+              {line.seat ? (
+                <span className="block text-[10px] text-ink/45">Comensal {line.seat}</span>
+              ) : null}
+            </span>
+            <span className="shrink-0 font-display font-semibold">
+              {formatCLP(lineTotal(line))}
+            </span>
+          </li>
+        ))}
+      </ul>
 
       <div className="mt-1.5 flex items-center justify-between gap-2 border-t-2 border-ink/15 px-1 pt-1.5">
         <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/50">

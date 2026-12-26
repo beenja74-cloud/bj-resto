@@ -64,12 +64,12 @@
 ### Avance del escalamiento por módulo y motor (guía permanente para agentes)
 
 - Esta tabla es la guía de continuidad de la refactorización: antes de elegir el siguiente lote, lee el módulo de menor avance no bloqueado y su fila «Qué falta» en `docs/PLAN-ESCALAMIENTO-MODULAR.md`. Al cerrar cada entrega, actualiza en el **mismo commit** esta tabla, la del `README.md` y el registro del plan, con la fecha y el SHA; nunca subas un porcentaje sin evidencia local verificable (tests/build/CI) ni lo presentes como avance de producción.
-- Instantánea al 24-12-2026 (cocina escribe sólo por `cocina-service`; consumidor de agotado en carta, sobre `500a334` en `main`). **Avance global de código: ~75 %** (código local con tests, no producción).
+- Instantánea al 26-12-2026 (pie de pedido con líneas visibles y espacio dinámico para la carta; porcentajes modulares sin cambio). **Avance global de código: ~75 %** (código local con tests, no producción).
 
 | Módulo / motor                      | Avance | Siguiente paso sugerido                                                                                        |
 | ----------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------- |
 | Plataforma SaaS / kernel            | 63 %   | Transporte durable del bus (outbox) y separación de dominios SaaS; E2E de roles en staging                     |
-| Garzonaje / salón                   | 80 %   | Paridad E2E del salón; comandos offline de mesas sólo con reconciliación definida                              |
+| Garzonaje / salón                   | 80 %   | Pie de `/pedido/$tableId` lista líneas y reserva altura real al menú; paridad E2E y reconciliación offline     |
 | Pedidos                             | 50 %   | Vínculo dual probado; falta consumidor acordado, entrega durable y escrituras vía `pedido-service`             |
 | Cocina                              | 65 %   | Store propio de comandas (salir de `usePos`); aviso realtime entre equipos                                     |
 | Carta / catálogo                    | 65 %   | Aviso de agotado entre equipos (hoy sólo en el equipo que lo marca; requiere realtime/outbox)                  |
